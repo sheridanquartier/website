@@ -1,11 +1,11 @@
 # Deployment Notes — Redesign Assets
 
-Status: operational guidance for the redesign package  
-Production URL: <https://sheridanquartier.vercel.app>  
+Status: operational guidance for the redesign package
+Production URL: <https://sheridanquartier.vercel.app>
 Repository: <https://github.com/sheridanquartier/website> (public)
 
 Current runtime target: Neon PostgreSQL, Neon Managed Auth, and a private
-S3-compatible Neon bucket.  
+S3-compatible Neon bucket.
 Current production state: **not switched** to Neon. The existing Vercel production
 still runs the pre-migration deployment, and no production data or identities
 were migrated.
@@ -228,8 +228,8 @@ Also verify:
   adds the `TEXT` auth-principal columns and the hash-keyed durable rate-limit
   table.
 - Correction cycle 2 fixed resident relative image-URL validation and bounded
-  cleanup of expired rate-limit buckets. A final security re-review is still
-  pending; do not treat the package as finally approved.
+  cleanup of expired rate-limit buckets. The final independent review returned
+  **APPROVED** with no remaining BLOCKER or MAJOR finding.
 
 ### Neon deployment path
 
@@ -265,7 +265,7 @@ Also verify:
 | `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS=true` in production | Prototype references ship in the public build | Flag check in release checklist |
 | Force-added image | Public, irreversible disclosure in git history | Ignore rules, review, incident process |
 | Build machine has local `Bilder/` | Accidental copy into a tracked path | Script writes only to ignored target; no build integration |
-| Security review not finally approved | Unreviewed residual risk reaches release | Cycle-1 items and the cycle-2 resident image-URL and IP-bucket-growth corrections are applied; record the final re-review approval before release |
+| Security review | Residual risk reaches release | Final independent verdict is **APPROVED**; retain the documented release gates for source data, identities, image rights, and production cutover |
 | `pg` future SSL-mode configuration | Future dependency upgrade could change SSL verification | Current behavior is verify-full; track the upstream deprecation and pin/verify the config before upgrading |
 | No CI | Leaks or regressions reach production | Add a minimal GitHub Actions workflow after redesign work stabilizes |
 | Legacy `public/images/` rights unknown | Existing legal exposure outside this package | Separate rights audit; do not expand the set |

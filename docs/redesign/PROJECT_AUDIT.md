@@ -1,7 +1,7 @@
 # Project Audit — Sheridan Quartier
 
-Status: historical pre-migration baseline audit for the redesign asset/licensing package  
-Audit date: 2026-12-02  
+Status: historical pre-migration baseline audit for the redesign asset/licensing package
+Audit date: 2026-12-02
 Baseline commit: `a716edd` (`origin/main`, also `main` at audit start)
 
 **Important:** this audit describes the Supabase-era baseline before the Neon

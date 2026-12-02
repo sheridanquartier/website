@@ -1,7 +1,7 @@
 # Design System — Sheridan Quartier
 
-Status: baseline tokens plus redesign rules  
-Source of truth: `app/globals.css`, `tailwind.config.ts`, and the existing components  
+Status: baseline tokens plus redesign rules
+Source of truth: `app/globals.css`, `tailwind.config.ts`, and the existing components
 Audit baseline: `a716edd`
 
 ## 1. Design intent

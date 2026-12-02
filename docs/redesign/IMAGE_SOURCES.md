@@ -1,8 +1,8 @@
 # Image Sources and Rights Status
 
-Status: rights-unresolved asset manifest  
-Manifest date: 2026-12-02  
-Source directory: `Bilder/redesign-sources/` (git-ignored)  
+Status: rights-unresolved asset manifest
+Manifest date: 2026-12-02
+Source directory: `Bilder/redesign-sources/` (git-ignored)
 Local prototype target: `public/prototype-assets/` (git-ignored)
 
 ## 1. Read this first

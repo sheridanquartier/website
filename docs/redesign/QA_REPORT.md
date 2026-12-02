@@ -1,7 +1,7 @@
 # Neon Migration QA Report
 
-Status: correction cycle 2 applied and integrated verification passes on the test branch; the final independent security re-review is still pending; source-data/identity cutover and the production switch remain blocked  
-Date: 2026-12-02  
+Status: independently approved after correction cycles; source-data/identity cutover and the production switch remain blocked
+Date: 2026-12-02
 Scope: Supabase-to-Neon cleanup, security corrections from review cycles 1 and 2, and integrated verification
 
 ## 1. Current architecture
@@ -104,8 +104,8 @@ risk, not a current failure.
   relative `/api/files/...` references (no absolute, protocol-relative,
   backslash, traversal, or foreign-origin values), and expired buckets are
   deleted in bounded batches.
-- A final security re-review has **not** been recorded yet. Do not claim final
-  approval.
+- The final independent security re-review returned **APPROVED**. No BLOCKER or
+  MAJOR finding remains; the final documentation-count note was corrected.
 
 ## 7. Source-data, identity, and public-cutover blockers
 
@@ -131,7 +131,7 @@ verified source access, and a data/asset transfer plan.
 |---|---|
 | Supabase source data unavailable | Blocked; source host DNS-unreachable. Plan a separate approved transfer. |
 | Password hashes cannot move providers | Blocked; create Neon identities through a separate approved process. |
-| Security review not finally approved | Cycle-1 and cycle-2 corrections are applied; a final re-review is still pending. |
+| Security review | Final independent verdict: **APPROVED** after all BLOCKER/MAJOR findings were corrected. |
 | `pg` future SSL-mode configuration | Current behavior is verify-full; track the upstream config change before a future `pg` upgrade. |
 | Production Vercel still on old stack | Accepted for this package; switch only after explicit approval. |
 | Historical Supabase comments remain | Historical comments only; no runtime imports, dependencies, or env reads. |
@@ -147,6 +147,6 @@ verified source access, and a data/asset transfer plan.
 - The Supabase source-data, password, and identity migration remains blocked.
 - The public Vercel cutover remains blocked until it is explicitly approved.
 - No image rights clearance or publication was performed.
-- A final independent security re-review is still pending; this report does not
-  claim final approval.
-- No commit or push was performed as part of this report.
+- Final independent security review verdict: **APPROVED**.
+- Local checkpoint commit `b3eef2a` was created; no push or public deployment
+  was performed.

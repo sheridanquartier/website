@@ -1,7 +1,7 @@
 # Redesign Implementation Plan
 
-Status: planning baseline  
-Audit baseline: `a716edd` (`origin/main`)  
+Status: planning baseline
+Audit baseline: `a716edd` (`origin/main`)
 Production site: <https://sheridanquartier.vercel.app>
 
 Post-migration note (December 2026): the application code now targets Neon
