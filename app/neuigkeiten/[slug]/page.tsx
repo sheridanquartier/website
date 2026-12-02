@@ -1,127 +1,140 @@
+import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import ReactMarkdown from 'react-markdown'
 import { notFound } from 'next/navigation'
-import CommunityBadge from '@/components/CommunityBadge'
-import { createClient } from '@/lib/supabase/server'
+import Container from '@/components/ui/Container'
+import Eyebrow from '@/components/ui/Eyebrow'
+import ProjectTag from '@/components/ui/ProjectTag'
+import { getPublishedBlogPostBySlug } from '@/lib/db/repositories/blog'
+import type { BlogPostRow } from '@/lib/db/types'
 import { formatDateLong } from '@/lib/utils/dateFormat'
-import type { CommunityId } from '@/lib/constants'
 
-interface BlogPost {
-  id: string
-  title: string
-  slug: string
-  content: string
-  image_url: string | null
-  published_at: string
-  community: CommunityId
+interface PageProps {
+  params: Promise<{ slug: string }>
 }
 
 export const revalidate = 60
 
-export default async function BlogPostPage({ params }: { params: { slug: string } }) {
-  const supabase = await createClient()
-  const { data: post, error } = await supabase
-    .from('blog_posts')
-    .select('*')
-    .eq('slug', params.slug)
-    .eq('published', true)
-    .single<BlogPost>()
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params
+  let post: BlogPostRow | null = null
 
-  if (error || !post) notFound()
+  try {
+    post = await getPublishedBlogPostBySlug(slug)
+  } catch {
+    console.error('Beitrag konnte nicht geladen werden.')
+  }
+
+  if (!post) {
+    return { title: 'Beitrag' }
+  }
+
+  return {
+    title: post.title,
+    description: post.excerpt ?? undefined,
+    alternates: { canonical: `/neuigkeiten/${slug}` },
+    openGraph: {
+      type: 'article',
+      title: post.title,
+      description: post.excerpt ?? undefined,
+      images: post.image_url ? [{ url: post.image_url }] : undefined,
+    },
+  }
+}
+
+export default async function BlogPostPage({ params }: PageProps) {
+  const { slug } = await params
+  let post: BlogPostRow | null = null
+
+  try {
+    post = await getPublishedBlogPostBySlug(slug)
+  } catch {
+    console.error('Beitrag konnte nicht geladen werden.')
+  }
+
+  if (!post) notFound()
 
   return (
     <>
-      <div className="app-screen md:hidden">
-        {post.image_url && (
-          <div className="relative h-[285px] overflow-hidden rounded-b-[28px] bg-[#dce5dd]">
-            <Image
-              src={post.image_url}
-              alt={post.title}
-              fill
-              sizes="100vw"
-              className="object-cover"
-              priority
-            />
-            <div className="absolute inset-x-0 bottom-0 h-24 bg-[linear-gradient(180deg,transparent,rgba(15,37,30,0.45))]" />
-          </div>
-        )}
-
-        <section className={`px-4 ${post.image_url ? 'pt-6' : 'pt-4'}`}>
-          <div className="mb-3 flex flex-wrap items-center gap-2">
-            <CommunityBadge community={post.community} size="sm" />
-            <span className="text-[11px] font-semibold text-[var(--muted)]">
-              {formatDateLong(post.published_at)}
-            </span>
-          </div>
-          <h1 className="mb-0 font-sans text-[34px] font-bold leading-[1.06] tracking-[-0.045em]">
-            {post.title}
-          </h1>
-        </section>
-
-        <article className="app-article article-copy mt-6 border-t border-[var(--app-ios-line)] px-4 pt-6">
-          <ReactMarkdown>{post.content}</ReactMarkdown>
-        </article>
-
-        <div className="mx-4 mt-8 border-t border-[var(--app-ios-line)] pt-5">
-          <Link href="/neuigkeiten" className="app-group flex min-h-[50px] items-center justify-between px-4 text-[13px] font-semibold text-[var(--app-ios-accent)]">
-            Alle Neuigkeiten
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <path d="M5 12h14M14 7l5 5-5 5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </Link>
-        </div>
-      </div>
-
-      <div className="hidden min-h-screen pt-16 md:block">
-      <section className="section pb-14 md:pb-18">
-        <div className="container-custom">
-          <div className="section-shell">
-            <Link href="/neuigkeiten" className="subtle-link">
-              Zur Übersicht
+      <article>
+        <header className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+          <Container className="py-12 sm:py-16 lg:py-20">
+            <Link
+              href="/neuigkeiten"
+              className="inline-flex min-h-[44px] items-center gap-2 text-[0.85rem] font-semibold text-[var(--color-accent)] hover:text-[var(--color-primary)]"
+            >
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M19 12H5M10 7l-5 5 5 5" />
+              </svg>
+              Alle Neuigkeiten
             </Link>
 
-            <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(340px,1.1fr)] lg:items-end">
-              <div>
-                <div className="mb-4 flex flex-wrap items-center gap-3">
-                  <CommunityBadge community={post.community} />
-                  <span className="text-[12px] uppercase tracking-[0.08em] text-[#8b7b6c]">
-                    {formatDateLong(post.published_at)}
-                  </span>
-                </div>
-                <h1 className="max-w-[12ch] text-[clamp(2.7rem,5vw,4.7rem)]">{post.title}</h1>
+            <div className="mt-6">
+              <Eyebrow className="mb-4">Aus dem Quartier</Eyebrow>
+              <div className="mb-4 flex flex-wrap items-center gap-2">
+                <ProjectTag community={post.community} />
+                <span className="text-[0.8rem] text-[var(--color-text-muted)]">
+                  {formatDateLong(post.published_at ?? post.created_at)}
+                </span>
               </div>
-
-              <p className="mb-0 max-w-[620px] text-[18px] leading-[1.8] text-[var(--muted)]">
-                Öffentliche Einblicke, Entwicklungen und Geschichten aus dem Sheridan Quartier.
-              </p>
+              <h1 className="max-w-[20ch]">{post.title}</h1>
             </div>
+          </Container>
+        </header>
 
-            {post.image_url && (
-              <div className="mt-8 overflow-hidden rounded-[34px] border border-[var(--line)] shadow-[0_24px_60px_rgba(38,82,62,0.12)]">
-                <Image
-                  src={post.image_url}
-                  alt={post.title}
-                  width={1600}
-                  height={980}
-                  className="h-[220px] w-full object-cover sm:h-[360px] md:h-[480px]"
-                />
-              </div>
-            )}
+        {post.image_url && (
+          <Container className="pt-8 sm:pt-10">
+            <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-muted)]">
+              <Image
+                src={post.image_url}
+                alt={post.title}
+                fill
+                sizes="(min-width: 1280px) 1024px, 100vw"
+                className="object-cover"
+                priority
+                unoptimized
+              />
+            </div>
+          </Container>
+        )}
+
+        <Container size="narrow" className="py-10 sm:py-14">
+          <div className="article-copy">
+            <ReactMarkdown>{post.content}</ReactMarkdown>
           </div>
-        </div>
-      </section>
 
-      <section className="section pt-2">
-        <div className="container-custom">
-          <article className="editorial-panel mx-auto max-w-[860px] px-5 py-6 md:px-10 md:py-10">
-            <div className="article-copy">
-              <ReactMarkdown>{post.content}</ReactMarkdown>
-            </div>
-          </article>
-        </div>
-      </section>
-      </div>
+          <div className="mt-10 border-t border-[var(--color-border)] pt-6">
+            <Link
+              href="/neuigkeiten"
+              className="inline-flex min-h-[44px] items-center gap-2 text-[0.9rem] font-semibold text-[var(--color-accent)] hover:text-[var(--color-primary)]"
+            >
+              Weitere Neuigkeiten lesen
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M5 12h14M14 7l5 5-5 5" />
+              </svg>
+            </Link>
+          </div>
+        </Container>
+      </article>
     </>
   )
 }

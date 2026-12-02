@@ -1,15 +1,24 @@
 # Sheridan Quartier – Entwicklungsdokumentation
 
-Dieses Dokument beschreibt, was in diesem Projekt gebaut wurde und wie es technisch umgesetzt ist.
+Dieses Dokument beschreibt den aktuellen technischen Aufbau der Anwendung. Die
+Supabase-Architektur ist historisch; produktiv relevant sind Neon PostgreSQL,
+Neon Managed Auth und der private Neon-Objektspeicher.
+
+Letzte Aktualisierung: Dezember 2026
 
 ---
 
 ## Projektübersicht
 
-Eine passwortgeschützte Nachbarschaftsplattform für das Sheridan Quartier in Augsburg, die drei Baugemeinschaften verbindet:
-- **Sheridan Park & Junia**
-- **wagnisSHARE**
-- **WOGENAU**
+Passwortgeschützte Nachbarschaftsplattform für das Sheridan Quartier in Augsburg
+mit drei Baugemeinschaften:
+
+- Sheridan Park & Junia (`sheridan-junia`)
+- wagnisSHARE (`wagnisshare`)
+- WOGENAU (`wogenau`)
+
+Die Anwendung hat öffentliche Projekt- und Blogseiten, einen gemeinsamen
+Bewohnerbereich und einen rollenbasierten Adminbereich.
 
 ---
 
@@ -17,253 +26,354 @@ Eine passwortgeschützte Nachbarschaftsplattform für das Sheridan Quartier in A
 
 | Technologie | Zweck |
 |---|---|
-| Next.js 14 (App Router) | Framework, Routing, Server Components |
-| TypeScript | Typsicherheit |
+| Next.js 16 (App Router) | Framework, Routing, Server Components |
+| React 19 + TypeScript | UI und Typsicherheit |
 | Tailwind CSS | Styling |
-| Supabase (PostgreSQL) | Datenbank + Row Level Security |
-| Supabase Auth | Admin-Authentifizierung |
-| jose (JWE) | Cookie-basierte Auth für internen Bereich |
+| Neon PostgreSQL | Datenbank, ausschließlich serverseitig |
+| `pg` + `@vercel/functions` | Connection Pool und Vercel-Lifecycle |
+| Neon Managed Auth (`@neon/auth`) | Admin-Authentifizierung |
+| jose (HS256 JWT) | Cookie-Session für Bewohner |
+| AWS SDK S3 | privater Objektspeicher |
 | date-fns | Datumsformatierung |
-| react-markdown | Markdown-Rendering im Blog |
-| Vercel | Deployment |
+| react-markdown | Markdown im Blog |
+| Vercel | Deployment-Ziel |
+
+Supabase ist keine Laufzeitabhängigkeit mehr. Das frühere `supabase/`-Verzeichnis
+mit den Legacy-SQL-Dateien wurde entfernt. Die einzige verbleibende
+Supabase-Abhängigkeit ist das transitive `@supabase/auth-js` innerhalb von
+`@neon/auth`.
 
 ---
 
-## Projektstruktur
+## Projektstruktur (Auszug)
 
-```
+```text
 /
-├── app/                         # Next.js App Router
-│   ├── layout.tsx               # Root Layout (Navigation + Footer)
-│   ├── page.tsx                 # Startseite
-│   ├── login/page.tsx           # Login für internen Bereich
-│   ├── neuigkeiten/             # Blog (öffentlich)
-│   │   ├── page.tsx             # Übersicht
-│   │   └── [slug]/page.tsx      # Einzelner Beitrag
-│   ├── projekte/                # Projektseiten (öffentlich)
-│   │   ├── sheridan-junia/
-│   │   ├── wagnisshare/
-│   │   └── wogenau/
-│   ├── datenschutz/page.tsx
-│   ├── impressum/page.tsx
-│   ├── intern/                  # Interner Bereich (passwortgeschützt)
-│   │   ├── layout.tsx           # Auth-Guard für internen Bereich
-│   │   ├── dashboard/page.tsx
-│   │   ├── schwarzes-brett/page.tsx
-│   │   ├── tauschboerse/page.tsx
-│   │   ├── verleihpool/page.tsx
-│   │   ├── kalender/page.tsx
-│   │   └── raumbuchungen/
-│   │       ├── page.tsx
-│   │       ├── gaesteappartement/page.tsx
-│   │       └── gemeinschaftsraum/page.tsx
-│   ├── admin/                   # Admin-Bereich (Supabase Auth)
-│   │   ├── (auth)/login/page.tsx
-│   │   └── (protected)/
-│   │       ├── layout.tsx       # Auth-Guard für Admin
-│   │       ├── dashboard/page.tsx
-│   │       ├── blog/page.tsx
-│   │       ├── kalender/page.tsx
-│   │       ├── schwarzes-brett/page.tsx
-│   │       ├── skills/page.tsx
-│   │       └── verleihpool/page.tsx
+├── app/
+│   ├── (öffentliche Seiten, Projektseiten, Blog, Login)
+│   ├── intern/                  # gemeinsamer Bewohnerbereich
+│   ├── admin/                   # Neon-Auth-geschützter Adminbereich
 │   └── api/
-│       ├── auth/login/route.ts  # Cookie-Login für internen Bereich
-│       ├── auth/logout/route.ts
-│       └── admin/logout/route.ts
-├── components/                  # Wiederverwendbare UI-Komponenten
-│   ├── Navigation.tsx
-│   ├── Footer.tsx
-│   ├── CalendarView.tsx
-│   ├── CommunityBadge.tsx
-│   ├── EventCard.tsx
-│   ├── ImageUpload.tsx
-│   ├── LendItemCard.tsx
-│   ├── Modal.tsx
-│   ├── PostCard.tsx
-│   ├── ProjectCard.tsx
-│   └── TradeCard.tsx
+│       ├── auth/[...path]/       # Neon-Auth-Handler
+│       ├── auth/login|logout/    # Bewohner-Cookie-Session
+│       ├── admin/login|logout/   # Admin-Login über Neon Auth
+│       ├── admin/content/...     # Admin-CRUD
+│       ├── intern/posts|trades/  # Bewohner-CRUD
+│       ├── intern/upload-image/  # privater Bild-Upload
+│       └── files/[...key]/       # authentifizierte Bild-Auslieferung
+├── components/                  # öffentliche, interne und Admin-UI
 ├── lib/
-│   ├── supabase/
-│   │   ├── client.ts            # Browser-Client
-│   │   └── server.ts            # Server-Client (für Server Components)
-│   ├── auth/
-│   │   └── cookies.ts           # JWE Cookie-Logik
-│   ├── utils/
-│   │   ├── dateFormat.ts
-│   │   ├── imageUpload.ts
-│   │   └── slugify.ts
-│   └── constants.ts
-├── supabase/
-│   ├── schema.sql               # Haupt-Datenbankschema
-│   ├── create_lend_items_table.sql
-│   ├── add_image_columns.sql
-│   ├── image_upload_setup.sql
-│   ├── restructure_schema.sql
-│   └── setup_storage_policies.sql
-└── middleware.ts                # Route-Schutz für /intern/*
+│   ├── auth/                    # Cookie-, Neon-Auth- und Adminrechte-Logik
+│   ├── db/                      # Pool, Typen und Repositories
+│   ├── security/                # Validierung, Rate-Limit, CSRF, Env-Guards
+│   ├── storage/                 # S3-Client, private Objekte, URL-Helfer
+│   └── utils/                   # Datum, Upload-Helfer, Slugify
+├── migrations/                  # versionierte Neon-SQL-Migrationen
+├── scripts/                     # neon-migrate, neon-smoke, Asset-Vorbereitung
+├── neon.ts                      # Neon-Services-Policy (Auth, privater Bucket)
+└── proxy.ts                     # Next.js Route-Proxy für /intern/*
 ```
 
 ---
 
-## Authentifizierung
+## Authentifizierung und Autorisierung
 
-### Interner Bereich (`/intern/*`)
+### Bewohnerbereich (`/intern/*`)
 
-- **Mechanismus**: Cookie-basiert mit JWE (JSON Web Encryption via `jose`)
-- **Passwort**: Gemeinsames Passwort für alle Bewohner (`INTERNAL_PASSWORD` in `.env.local`)
-- **Middleware** (`middleware.ts`): Schützt alle `/intern/*`-Routen; leitet nicht eingeloggte Nutzer zu `/login` weiter
-- **Login-Flow**:
-  1. `POST /api/auth/login` – prüft Passwort, setzt HttpOnly JWE-Cookie
-  2. Middleware liest Cookie bei jeder Anfrage und validiert
-  3. `POST /api/auth/logout` – löscht Cookie
+- Gemeinsames Passwort aus `INTERNAL_PASSWORD`.
+- Login über `POST /api/auth/login`; die Session wird als signiertes
+  HttpOnly-Cookie `quartier_session` gesetzt (jose, HS256, `COOKIE_SECRET`).
+- `proxy.ts` schützt `/intern/:path*`, prüft das Cookie und leitet bei fehlender
+  oder ungültiger Session nach `/login`.
+- API-Routen prüfen die Session zusätzlich serverseitig.
+- Die Besitzprüfung für Beiträge und Trades basiert auf der validierten Session,
+  nicht auf einem clientseitig manipulierbaren Cookie.
 
-### Admin-Bereich (`/admin/*`)
+### Adminbereich (`/admin/*`)
 
-- **Mechanismus**: Supabase Auth (Email + Passwort)
-- **Community-Isolierung**: Jeder Admin-Account hat `user_metadata.community` gesetzt → RLS-Policies nutzen diesen Wert
-- **Auth-Guard**: `app/admin/(protected)/layout.tsx` prüft Session serverseitig
+- Neon Managed Auth (Better Auth) mit E-Mail/Passwort.
+- Die Catch-all-Route `app/api/auth/[...path]` delegiert an
+  `getNeonAuthHandler()`.
+- `POST /api/admin/login` prüft zusätzlich Rate-Limits, meldet sich bei Neon Auth
+  an und liest anschließend das Profil.
+- Ein gültiges Neon-Login allein gewährt **keine** Adminrechte.
+- `public.user_profiles` enthält `role` (`resident`, `community_admin`,
+  `superadmin`) und `community`. `getAdminAccessFromProfile()` ist die einzige
+  Quelle für Adminrechte.
+- `community_admin` benötigt eine gültige Community. `superadmin` darf alle
+  Communities verwalten.
+- `app/admin/(protected)/layout.tsx` prüft Session und Profil serverseitig und
+  leitet unbefugte Nutzer nach `/admin/login`.
+
+### Getrennte Identitäten
+
+Bewohner- und Admin-Sessions sind unabhängig. Ein Bewohner-Cookie erzeugt keine
+Adminrechte, und eine Neon-Admin-Session ersetzt nicht das gemeinsame
+Bewohnerpasswort.
+
+### Durable Rate-Limits
+
+- Admin-Login-Versuche werden in der dauerhaften Tabelle `rate_limit_buckets`
+  gezählt. Die Buckets sind per SHA-256 gehasht; rohe IP-Adressen und Benutzernamen
+  werden nicht gespeichert.
+- Die Client-IP wird auf Vercel aus `x-vercel-forwarded-for` gelesen, mit dem
+  überschriebenen `x-forwarded-for` als Fallback. Außerhalb Vercel werden
+  Forwarding-Header nur mit explizitem `TRUST_PROXY` vertraut.
+- Abgelaufene Buckets werden bei jedem Verbrauch in begrenzten Stapeln gelöscht,
+  damit die Tabelle nicht unbegrenzt wächst.
 
 ---
 
-## Datenbank (Supabase)
+## Datenbank (Neon PostgreSQL)
+
+### Verbindungen
+
+- Anwendung: `DATABASE_URL` (gepoolt), Pool in `lib/db/pool.ts`.
+- Migrationen: `DATABASE_URL_UNPOOLED` (direkt), ausschließlich in
+  `scripts/neon-migrate.mjs`.
+- Verbindungszeichenfolgen werden nicht geloggt und nicht in Fehlermeldungen
+  ausgegeben.
 
 ### Tabellen
 
-| Tabelle | Beschreibung |
+| Tabelle | Zweck |
 |---|---|
-| `posts` | Schwarzes Brett (Angebote & Gesuche) |
-| `trades` | Tauschbörse (Tausch, Skill-Angebote/-Gesuche) |
-| `events` | Kalender-Events |
-| `blog_posts` | Neuigkeiten (mit `published`-Flag) |
-| `lend_items` | Verleihpool-Artikel |
+| `user_profiles` | Neon-Auth-User-ID, Rolle und Community |
+| `posts` | Schwarzes Brett |
+| `trades` | Tausch- und Skill-Einträge |
+| `events` | Kalender |
+| `blog_posts` | Neuigkeiten mit Veröffentlichungsstatus |
+| `lend_items` | Verleihpool |
+| `room_bookings` | Raumbuchungen mit Konflikt-Schutz |
+| `schema_migrations` | angewendete Migrationen und Prüfsummen |
 
-### Enums
+### Migrationen
 
-```sql
-community_type: 'sheridan-junia' | 'wagnisshare' | 'wogenau'
-post_type:      'angebot' | 'gesuch'
-trade_type:     'tausch' | 'skill-angebot' | 'skill-gesuch'
+```bash
+npm run db:migrate
 ```
 
-### Row Level Security (RLS)
+- `migrations/0001_neon_initial.sql` legt Enums, Tabellen, Indizes, Trigger,
+  die Raumbuchungs-Exclusion-Constraint und serverseitige Rechte an.
+- `migrations/0002_auth_profile_id.sql` stellt `user_profiles.id` auf `TEXT` um,
+  weil Neon-Auth-IDs opake Strings sind. Die Umstellung erfolgt nur bei leerer
+  Tabelle; andernfalls bricht die Migration kontrolliert ab.
+- `migrations/0003_security_corrections.sql` stellt die übrigen
+  Auth-Prinzipal-Spalten (`created_by` u. a.) auf `TEXT` um und legt die
+  dauerhafte, gehashte Rate-Limit-Tabelle `rate_limit_buckets` an.
+- Auf dem isolierten Testbranch `migration-test` sind `0001`, `0002` und `0003`
+  angewendet.
+- `schema_migrations` speichert Dateiname und SHA-256-Prüfsumme. Bereits
+  angewendete, nachträglich geänderte Migrationen werden abgelehnt.
+- Migrationen laufen pro Datei in einer Transaktion; ein Advisory Lock schützt
+  vor parallelen Läufen.
 
-- **Posts / Trades**: Jeder kann lesen und erstellen (kein Admin erforderlich)
-- **Events**: Alle können lesen; nur Ersteller können eigene Events bearbeiten/löschen
-- **Blog-Posts**: Nur `published=true` ist öffentlich; Ersteller sehen alle eigenen Posts
-- **Lend-Items**: Community-basiert – Admins verwalten nur Artikel ihrer Community
+### Rechte und Isolation
 
-### Bild-Upload (Supabase Storage)
+Die Datenbank ist serverseitig. `PUBLIC` erhält keine Schema-, Tabellen- oder
+Sequenzrechte. Die frühere RLS-Isolation wird durch serverseitige
+Anwendungsautorisierung und Repository-Abfragen ersetzt. Community-Filter und
+Besitzprüfungen müssen in jeder API-Route erhalten bleiben.
 
-- Bilder werden in Supabase Storage hochgeladen
-- `lib/utils/imageUpload.ts` – Utility für Upload-Logik
-- `components/ImageUpload.tsx` – Wiederverwendbare Upload-Komponente
-- `supabase/image_upload_setup.sql` + `setup_storage_policies.sql` – Storage-Bucket-Konfiguration und Policies
+### Smoke-Test
+
+```bash
+NEON_SMOKE_TEST=1 npm run test:neon-db
+```
+
+Der Test läuft in einer Transaktion, die immer zurückgerollt wird. Er prüft
+Verbindung, fehlende PUBLIC-Rechte, CRUD, Transaktionen, Raumbuchungs-Konflikte,
+die Freigabe stornierter Zeiträume und die Security-Korrekturen. Er ist
+ausschließlich für den isolierten Testbranch `migration-test` gedacht und darf
+**niemals** gegen die Produktion laufen.
 
 ---
 
-## Features im Detail
+## Privater Objektspeicher
 
-### Öffentliche Seiten
+- Bucket: `uploads`, privat (keine öffentlichen Objekt-URLs).
+- Client: AWS SDK S3 mit `forcePathStyle: true`, weil das Branch-Zertifikat nur
+  den Path-Style-Host abdeckt.
+- Konfiguration ausschließlich serverseitig über `AWS_ACCESS_KEY_ID`,
+  `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`.
+- Upload: `POST /api/intern/upload-image` validiert Dateityp anhand der
+  Magic Bytes, Größe und Ziel-Namespace, schreibt ohne ACL und liefert einen
+  geschützten same-origin Pfad `/api/files/...`.
+- Auslieferung: `GET /api/files/...` prüft die Session, den sicheren Objekt-Key
+  und den Besitz-Namespace; die Antwort ist privat und `no-store`.
+- Löschen: `DELETE /api/files/...` mit derselben Autorisierung.
+- Neue Uploads akzeptieren nur geschützte `/api/files/...`-Pfade. Externe oder
+  historische Provider-URLs werden nicht mehr als neue Bildquelle akzeptiert.
+- Bewohner-Bild-URLs werden ausschließlich als kanonische relative
+  `/api/files/...`-Referenzen akzeptiert; absolute, protokoll-relative,
+  Backslash-, Traversal- und Fremd-Origin-Formen werden abgelehnt.
+- Anonymer direkter Zugriff auf Bucket-Objekte wurde mit HTTP 403 verifiziert.
 
-**Startseite (`/`)**
-- Abwechselndes Bild-Text-Layout für die drei Gemeinschaften (60%/40%)
-- Kennzahlen-Sektion: 260 Wohnungen, 3 Gemeinschaften, 1 Quartier
-- Vorschau der letzten 3 Blog-Beiträge
-- Vorschau der nächsten 3 Events
-- Abwechselnd weiß/hellgrau Sektionen für visuellen Rhythmus
+S3-kompatible Speicherobjekte aus einer früheren Umgebung benötigen einen
+separaten Asset-Transfer. Die Code-Migration kopiert keine Binärdaten.
 
-**Projektseiten (`/projekte/...`)**
-- Detailseiten für jede der drei Baugemeinschaften
-- Galerie, Beschreibungen, Kennzahlen
+---
 
-**Blog (`/neuigkeiten`)**
-- Listenansicht aller veröffentlichten Beiträge
-- Einzelansicht mit Markdown-Rendering
+## Öffentliche Funktionen
 
-### Interner Bereich
+- Startseite mit Projektübersicht und Vorschau der letzten Neuigkeiten/Events
+- Projektseiten mit Galerie und Projektfakten
+- Blog mit Markdown-Rendering
+- Quartiersseite, Impressum, Datenschutz
+- PWA-Manifest, Icons, Service Worker und Installationshinweise
 
-**Schwarzes Brett (`/intern/schwarzes-brett`)**
-- Angebote und Gesuche der Bewohner
-- Kategorisierung nach Typ
-- Einträge haben Ablaufdatum; abgelaufene werden ausgeblendet
-- Community-Badge zeigt Herkunft
+## Bewohnerfunktionen
 
-**Tauschbörse (`/intern/tauschboerse`)**
-- Tausch von Gegenständen
-- Skill-Angebote und Skill-Gesuche
-- Kontaktinformationen sichtbar für eingeloggte Nutzer
+- Schwarzes Brett und Skills/Tausch mit Ablaufdatum
+- Verleihpool mit Verfügbarkeit
+- Kalender mit Listenansicht auf Mobile
+- Raumbuchungs-Übersicht und Gästeappartement/ Gemeinschaftsraum
+- Bild-Upload in den privaten Speicher
 
-**Verleihpool (`/intern/verleihpool`)**
-- Gegenstände zum Ausleihen aus allen drei Gemeinschaften
-- Kategorien: Werkzeug, Garten, Haushalt, Freizeit, Sonstiges
-- Verfügbarkeitsstatus (grün = verfügbar, grau = ausgeliehen)
-- Komponente: `LendItemCard.tsx`
+## Adminfunktionen
 
-**Kalender (`/intern/kalender`)**
-- Events aus dem Quartier
-- Kalenderansicht + Listenansicht (Listenansicht als Standard auf Mobile)
-- Komponente: `CalendarView.tsx`
-
-**Raumbuchungen (`/intern/raumbuchungen`)**
-- Übersicht der buchbaren Räume
-- Gästeappartement (mit Beschreibung, Preis, Buchungslink)
-- Gemeinschaftsraum
-
-### Admin-Bereich (`/admin`)
-
-- **Dashboard**: Übersicht und Navigation
-- **Blog verwalten**: Beiträge erstellen, bearbeiten, veröffentlichen (Entwurf-System)
-- **Kalender verwalten**: Events erstellen und löschen
-- **Schwarzes Brett**: Admin-Verwaltung von Posts
-- **Skills**: Verwaltung
-- **Verleihpool verwalten**: Artikel hinzufügen, bearbeiten, Verfügbarkeit togglen
+- Dashboard und rollenabhängige Navigation
+- Blog, Kalender, Schwarzes Brett, Skills und Verleihpool verwalten
+- Community-Isolation für `community_admin`
+- Superadmin-Zugriff auf alle Communities
 
 ---
 
 ## Umgebungsvariablen
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=       # Supabase Projekt-URL
-NEXT_PUBLIC_SUPABASE_ANON_KEY=  # Supabase Anon Key
-SUPABASE_SERVICE_ROLE_KEY=      # Supabase Service Role Key (nur Server)
-INTERNAL_PASSWORD=              # Passwort für internen Bereich
-COOKIE_SECRET=                  # Min. 32 Zeichen, für JWE-Verschlüsselung
+Die vollständige Namensliste steht in `.env.local.example`. Keine echten Werte
+dort eintragen.
+
+Server-only:
+
+```text
+DATABASE_URL
+DATABASE_URL_UNPOOLED
+NEON_AUTH_BASE_URL
+NEON_AUTH_JWKS_URL
+NEON_AUTH_COOKIE_SECRET
+AWS_ACCESS_KEY_ID
+AWS_SECRET_ACCESS_KEY
+AWS_ENDPOINT_URL_S3
+AWS_REGION
+INTERNAL_PASSWORD
+COOKIE_SECRET
 ```
 
----
+Public (Build-Zeit):
 
-## Deployment
+```text
+NEXT_PUBLIC_SITE_URL
+NEXT_PUBLIC_BASE_URL
+NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS
+```
 
-- **Plattform**: Vercel
-- **Automatisch**: Bei jedem Push auf `main` wird neu deployed
-- Umgebungsvariablen müssen in den Vercel Project Settings hinterlegt werden
-
----
-
-## Wichtige Designentscheidungen
-
-1. **Zwei getrennte Auth-Systeme**: Cookie-Auth für Bewohner (einfach, shared password) vs. Supabase Auth für Admins (sicher, individuell, community-isoliert). Dies verhindert, dass Bewohner Admin-Funktionen sehen.
-
-2. **Server Components by default**: Daten werden serverseitig geladen (Supabase Server Client) – keine unnötigen Client-seitigen Fetches.
-
-3. **RLS als Sicherheitsschicht**: Alle Datenbankzugriffe sind durch RLS-Policies abgesichert, auch wenn die API kompromittiert wäre.
-
-4. **Community-Metadata in Supabase Auth**: `user_metadata.community` auf dem Auth-User ermöglicht RLS-Policies, die automatisch nach Community filtern, ohne dass der Admin selbst angeben muss, welcher Community ein Inhalt gehört.
-
-5. **Ablaufdatum auf Posts/Trades**: Einträge im Schwarzen Brett und der Tauschbörse haben ein `expires_at`-Feld. Die Abfragen filtern automatisch auf `expires_at > NOW()`.
+`NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS` muss für öffentliche Deployments unset
+oder `false` sein. `COOKIE_SECRET` und `NEON_AUTH_COOKIE_SECRET` benötigen
+mindestens 32 Zeichen.
 
 ---
 
-## Supabase-Setup (Reihenfolge)
+## Lokale Entwicklung
 
-1. `schema.sql` ausführen (Basis-Tabellen, Enums, RLS-Policies, Indizes)
-2. `create_lend_items_table.sql` ausführen (Verleihpool-Tabelle)
-3. `add_image_columns.sql` ausführen (Bild-Spalten zu Tabellen hinzufügen)
-4. `image_upload_setup.sql` ausführen (Storage-Bucket erstellen)
-5. `setup_storage_policies.sql` ausführen (Storage-Zugriffspolicies)
-6. Admin-Accounts über Supabase Auth Dashboard anlegen + `community` in `user_metadata` setzen
+```bash
+npm install
+cp .env.local.example .env.local
+npm run dev
+```
+
+Neon-CLI-Ablauf:
+
+```bash
+neon login
+neon init -y
+neon link
+neon branches create migration-test
+neon checkout migration-test
+neon neon-auth enable
+neon buckets create uploads
+neon deploy
+neon connection-string migration-test --pooled
+neon connection-string migration-test
+```
+
+`neon.ts` deklariert Auth und den privaten Bucket `uploads`. Neue
+Nicht-Default-Branches erhalten eine TTL von 7 Tagen. Der Branch
+`migration-test` ist der aktuelle Testbranch, kein Produktionsbranch.
 
 ---
 
-*Letzte Aktualisierung: März 2026*
+## Checks und Deployment
+
+```bash
+npm test
+npx tsc --noEmit
+npm run lint
+npm run build
+npm audit --omit=dev
+npm run db:migrate
+NEON_SMOKE_TEST=1 npm run test:neon-db
+npm run test:e2e
+```
+
+`db:migrate`, `test:neon-db` und `test:e2e` immer gegen den isolierten Branch
+`migration-test` ausführen. Der DB-Smoke-Test ist opt-in und darf niemals gegen
+die Produktion laufen. Aktueller Stand der unabhängigen Lead-Checks: `npm test`
+mit **27 Dateien / 256 Tests**, TypeScript und Lint sauber,
+Produktionsabhängigkeiten ohne bekannte Schwachstellen, Build mit Next.js 16.4.6
+und **38 Seiten**, Playwright **48 bestanden / 1 bewusster Skip** für persistente
+Admin-Zugangsdaten, separater autorisierter Admin-Lauf **3/3** und Axe ohne
+Verstöße. Live geprüft: der dauerhafte IP-Limiter lieferte nach **21** Versuchen
+HTTP **429** (gehashter IP-Bucket mit 21 Anfragen), und ein veröffentlichtes Bild
+war anonym mit **200** abrufbar, nach dem Unpublish sofort mit **401**; alle
+Fixtures wurden bereinigt. Der Build meldet eine `pg`-Warnung zu künftigen
+SSL-Modi; das aktuelle Verhalten ist verify-full, die Warnung ist ein Risiko für
+ein künftiges Dependency-Update, kein aktueller Fehler.
+
+Die Security-Review-Runde 2 hat zwei weitere Probleme gefunden: die relative
+Bildvalidierung im Bewohnerbereich und unbegrenztes Wachstum abgelaufener
+IP-Rate-Limit-Buckets. Beide sind korrigiert; eine abschließende Re-Review steht
+noch aus. Das Paket ist daher nicht final freigegeben.
+
+Vercel:
+
+- Die bestehende Produktion ist noch nicht auf Neon umgestellt.
+- Es wurden keine Änderungen an der Produktionskonfiguration deployed.
+- Vor einer Umstellung müssen Neon-Migrationen, Auth, privater Speicher und alle
+  Rollen-Flows auf dem Zielbranch verifiziert werden.
+- In Vercel dürfen keine Supabase-Variablen mehr gesetzt sein.
+- `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS` muss unset oder `false` bleiben.
+
+---
+
+## Quelldaten- und Identitätsblocker
+
+Die Supabase-Quellumgebung ist per DNS nicht erreichbar. Supabase-Passwort-
+Hashes können nicht in Neon Managed Auth übertragen werden. Daher:
+
+- keine echten Inhalte, Nutzer oder Passwörter migriert,
+- keine Produktionskonten oder Ersatzpasswörter erzeugt,
+- keine Storage-Objekte kopiert,
+- Neon ist technisch verifiziert, aber noch keine Produktionsdatenmigration.
+
+Ein späterer Datenumzug benötigt einen separaten, freigegebenen Prozess mit
+erreichbarer Quelle, geklärten Identitäten und einem expliziten Asset-Transfer.
+
+---
+
+## Bildrechte
+
+Die Redesign-Bilder sind rechteungeklärt und ausschließlich lokales
+Prototypenmaterial. `Bilder/` und `public/prototype-assets/` sind git-ignoriert.
+Das Prototype-Flag muss in jeder öffentlichen Bereitstellung unset oder `false`
+sein. Details und Freigabeprozess: `docs/redesign/IMAGE_SOURCES.md` und
+`docs/redesign/DEPLOYMENT_NOTES.md`.
+
+---
+
+## Historischer Hinweis
+
+Das frühere `supabase/`-Verzeichnis mit den Legacy-SQL-Dateien wurde entfernt und
+ist nur noch in der Git-Historie dokumentiert. Es ist keine aktuelle
+Setup-Anleitung. Aktuelle Architektur und Betriebsanweisungen stehen in diesem
+Dokument, in `README.md` und in `docs/redesign/QA_REPORT.md`.

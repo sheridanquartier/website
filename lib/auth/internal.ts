@@ -1,5 +1,8 @@
 import { cookies } from 'next/headers'
 import { verifyCookie } from '@/lib/auth/cookies'
+import { assertServerOnly } from '@/lib/security/serverOnly'
+
+assertServerOnly('lib/auth/internal')
 
 interface InternalCookiePayload {
   authenticated?: boolean
@@ -28,12 +31,12 @@ export async function getInternalSession() {
   return payload
 }
 
+/**
+ * The owner identity is bound to the authenticated session token. The legacy
+ * `quartier_owner` cookie is still written for backwards compatibility, but it
+ * is never trusted as an independent identity source.
+ */
 export async function getInternalOwner() {
-  const payload = await readPayload('quartier_owner')
-
-  if (!payload?.ownerId) {
-    return null
-  }
-
-  return payload.ownerId
+  const session = await getInternalSession()
+  return session?.ownerId ?? null
 }

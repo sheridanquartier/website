@@ -1,7 +1,6 @@
 import Link from 'next/link'
-import AppIcon from '@/components/AppIcon'
-import CommunityBadge from '@/components/CommunityBadge'
-import type { CommunityId } from '@/lib/constants'
+import { ArrowRight, CheckCircle2, ChevronDown, DoorOpen, Info, MapPin } from 'lucide-react'
+import { COMMUNITIES, type CommunityId } from '@/lib/constants'
 
 interface SharedSpace {
   name: string
@@ -101,74 +100,39 @@ const communitySpaces: CommunitySpaces[] = [
   },
 ]
 
-const communityThemes: Record<CommunityId, {
-  panel: string
-  card: string
-  marker: string
-  divider: string
-  action: string
-}> = {
-  'sheridan-junia': {
-    panel: 'border-[#b9cdf6] bg-[#edf3ff]',
-    card: 'border-[#c4d4f3] border-l-[#2563eb] bg-white/80',
-    marker: 'bg-[#2563eb]',
-    divider: 'border-[#d6e1f7]',
-    action: 'bg-[#1a56db] text-white',
-  },
-  wagnisshare: {
-    panel: 'border-[#f0c5ad] bg-[#fff3ea]',
-    card: 'border-[#f0cfba] border-l-[#e4572e] bg-white/80',
-    marker: 'bg-[#e4572e]',
-    divider: 'border-[#f3ded0]',
-    action: 'bg-[#c94c28] text-white',
-  },
-  wogenau: {
-    panel: 'border-[#b9d8bd] bg-[#edf7ee]',
-    card: 'border-[#c7dfca] border-l-[#299447] bg-white/80',
-    marker: 'bg-[#299447]',
-    divider: 'border-[#d8e9da]',
-    action: 'bg-[#247b3b] text-white',
-  },
-}
-
-function SpaceCard({
-  space,
-  theme,
-}: {
-  space: SharedSpace
-  theme: (typeof communityThemes)[CommunityId]
-}) {
+function SpaceCard({ space }: { space: SharedSpace }) {
   return (
-    <details className={`group overflow-hidden rounded-[18px] border border-l-4 ${theme.card}`}>
-      <summary className="space-summary flex min-h-[58px] cursor-pointer list-none items-center gap-3 px-3.5 py-3 md:min-h-[60px] md:px-4">
-        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${theme.marker}`} aria-hidden="true" />
-        <h3 className="mb-0 min-w-0 flex-1 font-sans text-[15px] font-bold leading-[1.25] tracking-[-0.015em] md:text-[16px]">
-          {space.name}
-        </h3>
-        <AppIcon
-          name="chevron"
-          className="h-[18px] w-[18px] shrink-0 text-[var(--muted)] transition-transform duration-200 group-open:rotate-180"
+    <details className="group overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
+      <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-2.5 px-3.5 py-2.5 transition-colors hover:bg-[var(--color-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-focus)] [&::-webkit-details-marker]:hidden">
+        <DoorOpen aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--color-primary)]" />
+        <span className="min-w-0 flex-1 text-[0.86rem] font-semibold leading-snug">{space.name}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className="h-4 w-4 shrink-0 text-[var(--color-text-muted)] transition-transform duration-200 group-open:rotate-180"
         />
       </summary>
 
-      <div className={`border-t px-4 pb-4 pt-3 ${theme.divider}`}>
-        <p className="mb-0 text-[13px] leading-[1.55] text-[var(--muted)]">
+      <div className="border-t border-[var(--color-border)] px-3.5 pb-3.5 pt-3">
+        <p className="mb-0 text-[0.78rem] leading-relaxed text-[var(--color-text-muted)]">
           {space.description}
         </p>
 
         {space.link ? (
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <span className="text-[12px] font-bold text-[#31594c]">{space.price}</span>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[0.72rem] font-semibold text-[var(--color-text)]">
+              <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5 text-[var(--color-success)]" />
+              Online buchbar · {space.price}
+            </span>
             <Link
               href={space.link}
-              className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-[12px] font-bold shadow-sm transition-transform active:scale-[0.97] ${theme.action}`}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3.5 text-[0.76rem] font-semibold text-[var(--color-on-primary)] transition-colors hover:bg-[var(--color-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]"
             >
               Details & Buchung
-              <AppIcon name="arrow" className="h-4 w-4" />
+              <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
             </Link>
           </div>
         ) : (
-          <p className="mb-0 mt-3 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--muted)]">
+          <p className="mb-0 mt-3 text-[0.68rem] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
             Noch keine Online-Buchung verfügbar
           </p>
         )}
@@ -185,58 +149,64 @@ export default function GemeinschaftsflaechenPage() {
   )
 
   return (
-    <div className="app-screen md:min-h-screen md:pb-24 md:pt-28">
-      <section className="container-custom pt-6 md:pt-12">
-        <div className="max-w-[760px]">
-          <p className="app-kicker">Übersicht</p>
-          <h1 className="mb-3 max-w-[13ch] font-sans text-[34px] font-bold leading-[1.04] tracking-[-0.045em] md:text-[48px]">
-            Räume und Flächen, die wir teilen.
-          </h1>
-          <p className="mb-0 max-w-[58ch] text-[14px] leading-[1.65] text-[var(--muted)] md:text-[17px]">
-            Diese Übersicht zeigt, welche Gemeinschaftsflächen in den drei Projekten vorhanden oder geplant sind.
-            Wo bereits eine Online-Buchung möglich ist, führt die Fläche direkt zu den Details.
-          </p>
-        </div>
+    <div className="space-y-4 sm:space-y-5">
+      <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5">
+        <p className="app-kicker">Übersicht</p>
+        <h1 className="mb-1.5 max-w-[24ch] text-[1.55rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.85rem]">
+          Räume und Flächen, die wir teilen.
+        </h1>
+        <p className="mb-0 max-w-[60ch] text-[0.85rem] leading-relaxed text-[var(--color-text-muted)]">
+          Diese Übersicht zeigt, welche Gemeinschaftsflächen in den drei Projekten vorhanden oder geplant sind.
+          Wo bereits eine Online-Buchung möglich ist, führt die Fläche direkt zu den Details.
+        </p>
 
-        <div className="app-group mt-6 grid grid-cols-3 divide-x divide-[var(--app-ios-line)] py-4 md:max-w-[520px]">
+        <div className="mt-4 grid max-w-[32rem] grid-cols-3 divide-x divide-[var(--color-border)] rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] py-3">
           {[
-            [communitySpaces.length, 'Projekte'],
-            [totalSpaces, 'Flächen'],
-            [bookableSpaces, 'buchbar'],
-          ].map(([value, label]) => (
-            <div key={label} className="text-center">
-              <div className="text-[22px] font-semibold leading-none tracking-[-0.04em] text-[var(--app-ios-ink)]">{value}</div>
-              <div className="mt-1.5 text-[10px] font-medium text-[var(--app-ios-muted)]">{label}</div>
+            { value: communitySpaces.length, label: 'Projekte' },
+            { value: totalSpaces, label: 'Flächen' },
+            { value: bookableSpaces, label: 'buchbar' },
+          ].map((item) => (
+            <div key={item.label} className="text-center">
+              <div className="text-[1.2rem] font-bold leading-none">{item.value}</div>
+              <div className="mt-1 text-[0.66rem] font-semibold uppercase tracking-[0.05em] text-[var(--color-text-muted)]">
+                {item.label}
+              </div>
             </div>
           ))}
         </div>
       </section>
 
-      <div className="container-custom mt-9 space-y-6 md:mt-14 md:space-y-8">
+      <div className="space-y-4 sm:space-y-5">
         {communitySpaces.map((community) => {
           const availableCount = community.spaces.filter((space) => Boolean(space.link)).length
-          const theme = communityThemes[community.id]
 
           return (
             <section
               key={community.id}
-              className={`rounded-[24px] border p-4 md:p-6 ${theme.panel}`}
+              className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5"
+              aria-labelledby={`community-${community.id}`}
             >
-              <div className="mb-4 flex items-start justify-between gap-4">
+              <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
-                  <CommunityBadge community={community.id} />
-                  <p className="mb-0 mt-2 max-w-[54ch] text-[12px] leading-[1.55] text-[var(--muted)] md:text-[14px]">
+                  <div className="mb-1 flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+                    <MapPin aria-hidden="true" className="h-3.5 w-3.5 text-[var(--color-accent)]" />
+                    Projekt
+                  </div>
+                  <h2 id={`community-${community.id}`} className="mb-1 text-[1.1rem] leading-tight">
+                    {COMMUNITIES[community.id].name}
+                  </h2>
+                  <p className="mb-0 max-w-[54ch] text-[0.8rem] leading-relaxed text-[var(--color-text-muted)]">
                     {community.intro}
                   </p>
                 </div>
-                <span className="shrink-0 pt-1 text-[10px] font-bold uppercase tracking-[0.07em] text-[var(--muted)]">
+                <span className="shrink-0 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-2.5 py-1 text-[0.66rem] font-semibold text-[var(--color-text-muted)]">
                   {availableCount > 0 ? `${availableCount} buchbar` : 'Übersicht'}
                 </span>
               </div>
 
               <div className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
                 {community.spaces.map((space) => (
-                  <SpaceCard key={space.name} space={space} theme={theme} />
+                  <SpaceCard key={space.name} space={space} />
                 ))}
               </div>
             </section>
@@ -244,17 +214,15 @@ export default function GemeinschaftsflaechenPage() {
         })}
       </div>
 
-      <section className="container-custom mt-10 md:mt-16">
-        <div className="app-group flex items-start gap-3 p-4 md:max-w-[760px] md:p-5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--app-ios-accent-soft)] text-[var(--app-ios-accent)]">
-            <AppIcon name="people" className="h-5 w-5" />
-          </span>
-          <div>
-            <div className="text-[13px] font-bold">Die Übersicht wächst mit dem Quartier.</div>
-            <p className="mb-0 mt-1 text-[12px] leading-[1.55] text-[var(--muted)] md:text-[13px]">
-              Buchungswege und weitere Details werden ergänzt, sobald sie von den jeweiligen Projekten bereitgestellt werden.
-            </p>
-          </div>
+      <section className="flex items-start gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-info-soft)] text-[var(--color-info)]">
+          <Info aria-hidden="true" className="h-4 w-4" />
+        </span>
+        <div>
+          <h2 className="mb-1 text-[0.86rem] font-bold">Die Übersicht wächst mit dem Quartier.</h2>
+          <p className="mb-0 text-[0.78rem] leading-relaxed text-[var(--color-text-muted)]">
+            Buchungswege und weitere Details werden ergänzt, sobald sie von den jeweiligen Projekten bereitgestellt werden.
+          </p>
         </div>
       </section>
     </div>

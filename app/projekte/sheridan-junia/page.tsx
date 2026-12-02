@@ -1,38 +1,39 @@
 import ProjectShowcasePage from '@/components/ProjectShowcasePage'
+import { projectAssets } from '@/lib/projectAssets'
+
+const assets = projectAssets['sheridan-junia']
 
 export default function SheridanJuniaPage() {
   return (
     <ProjectShowcasePage
-      eyebrow="Baugemeinschaft · Holzbau · Mehrgenerationenwohnen"
+      eyebrow="Baugemeinschaft · Holzbau · Sheridanpark"
       title="Sheridan Park & Junia"
-      subtitle="Gemeinsam wohnen, nachhaltig bauen und im Alltag Verantwortung teilen."
-      heroImage={{
-        src: '/images/SheridanParkUndJunia/Parkansicht.jpg',
-        alt: 'Sheridan Park & Junia im Sheridan Quartier',
-      }}
+      subtitle="Drei Häuser, gemeinschaftlich geplant und im Alltag geteilt – mit Gemeinschaftsraum und Gewerbeeinheiten im Erdgeschoss."
+      heroImage={assets.hero}
       address="Siegfried-Aufhäuser-Str. 15, 17, 19 · 86157 Augsburg"
       intro={[
-        'Sheridan Park & Junia ist eine Baugemeinschaft für nachhaltiges Mehrgenerationenwohnen im Herzen des Sheridanparks. In drei Häusern sind 32 Wohnungen in ökologischer Holzbauweise entstanden, geplant von lattkearchitekten und PLAN-Z Architekten.',
-        'Das Projekt verbindet private Wohnungen mit bewusst geteilten Ressourcen: Gemeinschaftsraum mit Lesenest, Werkstatt, Kulturschuppen, Fahrradwerkstatt und Gästeappartement entlasten den Alltag und schaffen Begegnung jenseits der eigenen Wohnung.',
+        'Sheridan Park & Junia ist eine Baugemeinschaft für nachhaltiges Mehrgenerationenwohnen im Herzen des Sheridanparks. In drei Häusern ist zwischen 2021 und 2024 ein Holzbau über einer Tiefgarage entstanden, geplant von lattkearchitekten und PLAN-Z Architekten.',
+        'Neben den privaten Wohnungen gehören ein Gemeinschaftsraum und Gewerbeeinheiten zum Projekt. Sie machen die Baugemeinschaft auch im Erdgeschoss und im Quartier sichtbar.',
       ]}
       highlights={[
         {
-          label: 'Nachhaltigkeit',
-          text: 'Holzbau, begrünte Dächer und ein durchdachtes Energiekonzept prägen das Projekt.',
+          label: 'Holzbau',
+          text: 'Die drei Häuser sind in Holzbauweise über einer gemeinsamen Tiefgarage realisiert.',
         },
         {
-          label: 'Miteinander',
-          text: 'Gemeinschaftsräume und geteilte Infrastruktur schaffen eine spürbare Alltagsnähe.',
+          label: 'Gemeinschaft',
+          text: 'Ein Gemeinschaftsraum schafft Platz für Treffen und gemeinsame Aktivitäten im Haus.',
         },
         {
-          label: 'Wohnmix',
-          text: 'Von der 1-Zimmer-Wohnung bis zur Familienwohnung ist das Haus bewusst generationenoffen gedacht.',
+          label: 'Erdgeschoss',
+          text: 'Gewerbeeinheiten ergänzen das Wohnen und öffnen das Projekt zum Quartier hin.',
         },
       ]}
       facts={[
-        { label: 'Umfang', value: '3 Häuser · 32 Wohnungen · 4 Gemeinschaftsräume' },
-        { label: 'Planung', value: 'lattkearchitekten + PLAN-Z Architekten' },
-        { label: 'Schwerpunkt', value: 'Nachhaltiges Mehrgenerationenwohnen in ökologischer Holzbauweise' },
+        { label: 'Häuser', value: '3 Häuser' },
+        { label: 'Bauweise', value: 'Holzbau über einer Tiefgarage' },
+        { label: 'Nutzungen', value: 'Gemeinschaftsraum und Gewerbeeinheiten' },
+        { label: 'Realisierung', value: '2021–2024' },
       ]}
       website={{
         href: 'https://www.sheridanparkundjunia.de',
@@ -44,14 +45,7 @@ export default function SheridanJuniaPage() {
         href: 'https://sheridanpark-augsburg.de/gaesteappartement',
         label: 'Zur Buchung',
       }}
-      gallery={[
-        { src: '/images/SheridanParkUndJunia/Parkansicht.jpg', alt: 'Parkansicht des Projekts Sheridan Park & Junia' },
-        { src: '/images/SheridanParkUndJunia/IMG_8493_gallery.jpg', alt: 'Außenansicht von Sheridan Park' },
-        { src: '/images/SheridanParkUndJunia/IMG_8670_gallery.jpg', alt: 'Gemeinschaftsbereich im Projekt' },
-        { src: '/images/SheridanParkUndJunia/IMG_9669_gallery.jpg', alt: 'Innenhof von Sheridan Park & Junia' },
-        { src: '/images/SheridanParkUndJunia/IMG_9675_gallery.jpg', alt: 'Architekturansicht des Projekts' },
-        { src: '/images/SheridanParkUndJunia/IMG_8505_gallery.jpg', alt: 'Detailansicht der Holzarchitektur' },
-      ]}
+      gallery={assets.gallery}
     />
   )
 }

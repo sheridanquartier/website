@@ -1,86 +1,68 @@
-import { createClient } from '@/lib/supabase/client'
+import { buildProtectedFileUrl, extractUploadObjectKey } from '@/lib/storage/fileUrl'
 
-/**
- * Lädt ein Bild zu Supabase Storage hoch
- * @param file Die hochzuladende Datei
- * @param bucket Der Storage Bucket Name (default: 'quartier-images')
- * @returns Die öffentliche URL des hochgeladenen Bildes
- */
-export async function uploadImage(
-  file: File,
-  bucket: string = 'quartier-images'
-): Promise<string> {
-  const supabase = createClient()
-
-  // Einzigartigen Dateinamen generieren
-  const timestamp = Date.now()
-  const sanitizedName = file.name.replace(/[^a-z0-9.]/gi, '-').toLowerCase()
-  const fileName = `${timestamp}-${sanitizedName}`
-
-  // Upload
-  const { data, error } = await supabase.storage
-    .from(bucket)
-    .upload(fileName, file, {
-      contentType: file.type,
-      upsert: false
-    })
-
-  if (error) {
-    throw new Error(`Upload fehlgeschlagen: ${error.message}`)
-  }
-
-  // Öffentliche URL abrufen
-  const { data: { publicUrl } } = supabase.storage
-    .from(bucket)
-    .getPublicUrl(data.path)
-
-  return publicUrl
+interface UploadResponse {
+  error?: string
+  url?: string
+  publicUrl?: string
 }
 
-export async function uploadInternalImage(file: File): Promise<string> {
+async function uploadFileToProtectedStorage(file: File): Promise<string> {
   const formData = new FormData()
   formData.append('file', file)
 
   const response = await fetch('/api/intern/upload-image', {
     method: 'POST',
     body: formData,
+    credentials: 'same-origin',
   })
 
-  let payload: { error?: string; publicUrl?: string } | null = null
+  let payload: UploadResponse | null = null
 
   try {
-    payload = await response.json()
+    payload = (await response.json()) as UploadResponse
   } catch {
     payload = null
   }
 
-  if (!response.ok || !payload?.publicUrl) {
+  const url = payload?.url ?? payload?.publicUrl
+
+  if (!response.ok || !url) {
     throw new Error(payload?.error || 'Upload fehlgeschlagen')
   }
 
-  return payload.publicUrl
+  return url
 }
 
 /**
- * Löscht ein Bild aus Supabase Storage
- * @param url Die URL des zu löschenden Bildes
- * @param bucket Der Storage Bucket Name
+ * Loads an image through the authenticated upload API. The optional bucket
+ * argument is kept for backwards compatibility with existing UI callers; the
+ * bucket is selected server-side and is always the private `uploads` bucket.
  */
-export async function deleteImage(
-  url: string,
-  bucket: string = 'quartier-images'
-): Promise<void> {
-  const supabase = createClient()
+export async function uploadImage(file: File, _legacyBucket?: string): Promise<string> {
+  return uploadFileToProtectedStorage(file)
+}
 
-  // Extrahiere den Dateinamen aus der URL
-  const fileName = url.split('/').pop()
-  if (!fileName) return
+export async function uploadInternalImage(file: File): Promise<string> {
+  return uploadFileToProtectedStorage(file)
+}
 
-  const { error } = await supabase.storage
-    .from(bucket)
-    .remove([fileName])
+/**
+ * Deletes a stored image through the authenticated file API. Legacy remote
+ * URLs are treated as read-only and are intentionally ignored.
+ */
+export async function deleteImage(url: string, _legacyBucket?: string): Promise<void> {
+  const objectKey = extractUploadObjectKey(url)
 
-  if (error) {
-    console.error('Fehler beim Löschen des Bildes:', error)
+  if (!objectKey) {
+    return
+  }
+
+  const response = await fetch(buildProtectedFileUrl(objectKey), {
+    method: 'DELETE',
+    credentials: 'same-origin',
+  })
+
+  if (!response.ok) {
+    throw new Error('Bild konnte nicht gelöscht werden')
   }
 }

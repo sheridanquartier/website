@@ -1,160 +1,217 @@
-import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
-import EventCard from '@/components/EventCard'
+import { redirect } from 'next/navigation'
+import {
+  ArrowRight,
+  CalendarDays,
+  ClipboardList,
+  Newspaper,
+  Package,
+} from 'lucide-react'
 import { formatDateLong } from '@/lib/utils/dateFormat'
 import type { CommunityId } from '@/lib/constants'
 import { COMMUNITIES } from '@/lib/constants'
-import { getAdminAccess } from '@/lib/auth/admin'
+import { getAdminActor } from '@/app/api/admin/_shared/auth'
+import { listUpcomingEvents } from '@/lib/db/repositories/events'
+import { listBlogPosts } from '@/lib/db/repositories/blog'
 
 export const revalidate = 0
 
+const quickLinks = [
+  {
+    href: '/admin/schwarzes-brett',
+    title: 'Schwarzes Brett',
+    description: 'Angebote, Gesuche und Tauschangebote moderieren',
+    icon: ClipboardList,
+  },
+  {
+    href: '/admin/kalender',
+    title: 'Kalender',
+    description: 'Events erstellen und bearbeiten',
+    icon: CalendarDays,
+  },
+  {
+    href: '/admin/blog',
+    title: 'Blog',
+    description: 'Beiträge verfassen und veröffentlichen',
+    icon: Newspaper,
+  },
+  {
+    href: '/admin/verleihpool',
+    title: 'Verleihpool',
+    description: 'Artikel hinzufügen und bearbeiten',
+    icon: Package,
+  },
+]
+
 export default async function AdminDashboardPage() {
-  const supabase = await createClient()
+  const actor = await getAdminActor()
 
-  const { data: { user } } = await supabase.auth.getUser()
-  const access = getAdminAccess(user)
-  const community = access.community as CommunityId | null
-
-  // Nächste 3 Events
-  let eventsQuery = supabase
-    .from('events')
-    .select('*')
-    .gte('starts_at', new Date().toISOString())
-    .order('starts_at', { ascending: true })
-    .limit(3)
-
-  if (!access.isSuperadmin && community) {
-    eventsQuery = eventsQuery.eq('community', community)
+  if (!actor) {
+    redirect('/admin/login')
   }
 
-  const { data: events } = await eventsQuery
+  const community = actor.access.isSuperadmin ? undefined : actor.community ?? undefined
 
-  // Letzte 3 Blog-Posts
-  let postsQuery = supabase
-    .from('blog_posts')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(3)
+  const [events, posts] = await Promise.all([
+    listUpcomingEvents({ community, from: new Date(), limit: 3 }),
+    listBlogPosts({ community, limit: 3 }),
+  ])
 
-  if (!access.isSuperadmin && community) {
-    postsQuery = postsQuery.eq('community', community)
-  }
-
-  const { data: posts } = await postsQuery
+  const roleName = actor.access.isSuperadmin
+    ? 'Superadmin'
+    : actor.community
+      ? COMMUNITIES[actor.community]?.name
+      : 'Admin'
 
   return (
-    <div className="py-16">
-      <div className="container-custom">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2">Hallo, {access.isSuperadmin ? 'Superadmin' : (community ? COMMUNITIES[community]?.name : 'Admin')}</h1>
-          <p className="text-[17px] text-[#6e6e73]">Verwalten Sie die Bereiche Ihrer Gemeinschaft</p>
+    <div className="space-y-5">
+      <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5">
+        <p className="app-kicker">Übersicht</p>
+        <h1 className="mb-1.5 text-[1.5rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.8rem]">
+          Hallo, {roleName}
+        </h1>
+        <p className="mb-0 max-w-[56ch] text-[0.85rem] leading-relaxed text-[var(--color-text-muted)]">
+          Verwalten Sie die Bereiche Ihrer Gemeinschaft. Alle Änderungen wirken sich direkt auf den
+          Bewohnerbereich aus.
+        </p>
+      </section>
+
+      <section aria-labelledby="admin-quick-links">
+        <div className="mb-2.5 flex items-end justify-between gap-3">
+          <h2 id="admin-quick-links" className="mb-0 text-[1.1rem] leading-tight">
+            Bereiche verwalten
+          </h2>
         </div>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          {quickLinks.map((item) => {
+            const Icon = item.icon
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
-          <Link href="/admin/schwarzes-brett">
-            <div className="card hover:shadow-lg transition-shadow cursor-pointer border-l-4 border-[#0071e3]">
-              <h3 className="text-[20px] font-medium mb-2">Schwarzes Brett verwalten</h3>
-              <p className="text-[14px] text-[#6e6e73]">Angebote, Gesuche und Tauschangebote moderieren</p>
-            </div>
-          </Link>
-
-          <Link href="/admin/kalender">
-            <div className="card hover:shadow-lg transition-shadow cursor-pointer border-l-4 border-[#0071e3]">
-              <h3 className="text-[20px] font-medium mb-2">Kalender verwalten</h3>
-              <p className="text-[14px] text-[#6e6e73]">Events erstellen und bearbeiten</p>
-            </div>
-          </Link>
-
-          <Link href="/admin/blog">
-            <div className="card hover:shadow-lg transition-shadow cursor-pointer border-l-4 border-[#0071e3]">
-              <h3 className="text-[20px] font-medium mb-2">Blog verwalten</h3>
-              <p className="text-[14px] text-[#6e6e73]">Beiträge verfassen und veröffentlichen</p>
-            </div>
-          </Link>
-
-          <Link href="/admin/verleihpool">
-            <div className="card hover:shadow-lg transition-shadow cursor-pointer border-l-4 border-[#0071e3]">
-              <h3 className="text-[20px] font-medium mb-2">Verleihpool verwalten</h3>
-              <p className="text-[14px] text-[#6e6e73]">Artikel hinzufügen und bearbeiten</p>
-            </div>
-          </Link>
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="flex min-h-[84px] items-start gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5 transition-colors hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-surface-muted)] text-[var(--color-primary)]">
+                  <Icon aria-hidden="true" className="h-[19px] w-[19px]" strokeWidth={1.9} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[0.88rem] font-semibold leading-tight">{item.title}</span>
+                  <span className="mt-1 block text-[0.74rem] leading-relaxed text-[var(--color-text-muted)]">
+                    {item.description}
+                  </span>
+                </span>
+              </Link>
+            )
+          })}
         </div>
+      </section>
 
-        {/* Nächste Events */}
-        <section className="mb-12">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold">Nächste Events</h2>
-            <Link href="/admin/kalender" className="text-sheridan-blue hover:underline">
-              Alle ansehen →
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5" aria-labelledby="admin-upcoming-events">
+          <div className="mb-3 flex items-end justify-between gap-3">
+            <div>
+              <p className="app-kicker">Termine</p>
+              <h2 id="admin-upcoming-events" className="mb-0 text-[1.1rem] leading-tight">
+                Nächste Events
+              </h2>
+            </div>
+            <Link href="/admin/kalender" className="subtle-link inline-flex min-h-[44px] items-center gap-1">
+              Alle
+              <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
             </Link>
           </div>
 
           {!events || events.length === 0 ? (
-            <div className="card text-center py-8">
-              <p className="text-gray-500">Keine kommenden Events</p>
-              <Link href="/admin/kalender" className="btn-primary mt-4 inline-block">
+            <div className="rounded-xl border border-dashed border-[var(--color-border-strong)] px-4 py-7 text-center">
+              <p className="mb-3 text-[0.82rem] text-[var(--color-text-muted)]">Keine kommenden Events.</p>
+              <Link href="/admin/kalender" className="btn-secondary text-[0.78rem]">
                 Event erstellen
               </Link>
             </div>
           ) : (
-            <div className="space-y-4">
-              {events.map((event: any) => (
-                <EventCard
-                  key={event.id}
-                  title={event.title}
-                  description={event.description}
-                  location={event.location}
-                  startsAt={event.starts_at}
-                  endsAt={event.ends_at}
-                  community={event.community}
-                  compact
-                />
+            <ul className="divide-y divide-[var(--color-border)]">
+              {events.map((event) => (
+                <li key={event.id} className="py-2.5">
+                  <Link
+                    href="/admin/kalender"
+                    className="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]"
+                  >
+                    <span className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg bg-[var(--color-surface-muted)] text-[var(--color-primary)]">
+                      <span className="text-[0.95rem] font-bold leading-none">
+                        {new Date(event.starts_at).toLocaleDateString('de-DE', { day: '2-digit' })}
+                      </span>
+                      <span className="mt-0.5 text-[0.58rem] font-semibold uppercase">
+                        {new Date(event.starts_at).toLocaleDateString('de-DE', { month: 'short' })}
+                      </span>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[0.88rem] font-semibold">{event.title}</span>
+                      <span className="mt-0.5 block truncate text-[0.72rem] text-[var(--color-text-muted)]">
+                        {COMMUNITIES[event.community as CommunityId]?.name}
+                        {event.location ? ` · ${event.location}` : ''}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </section>
 
-        {/* Letzte Blog-Posts */}
-        <section>
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold">Ihre Blog-Beiträge</h2>
-            <Link href="/admin/blog" className="text-sheridan-blue hover:underline">
-              Alle ansehen →
+        <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5" aria-labelledby="admin-recent-posts">
+          <div className="mb-3 flex items-end justify-between gap-3">
+            <div>
+              <p className="app-kicker">Redaktion</p>
+              <h2 id="admin-recent-posts" className="mb-0 text-[1.1rem] leading-tight">
+                Blog-Beiträge
+              </h2>
+            </div>
+            <Link href="/admin/blog" className="subtle-link inline-flex min-h-[44px] items-center gap-1">
+              Alle
+              <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
             </Link>
           </div>
 
           {!posts || posts.length === 0 ? (
-            <div className="card text-center py-8">
-              <p className="text-gray-500">Noch keine Beiträge verfasst</p>
-              <Link href="/admin/blog" className="btn-primary mt-4 inline-block">
+            <div className="rounded-xl border border-dashed border-[var(--color-border-strong)] px-4 py-7 text-center">
+              <p className="mb-3 text-[0.82rem] text-[var(--color-text-muted)]">Noch keine Beiträge verfasst.</p>
+              <Link href="/admin/blog" className="btn-secondary text-[0.78rem]">
                 Ersten Beitrag erstellen
               </Link>
             </div>
           ) : (
-            <div className="space-y-4">
-              {posts.map((post: any) => (
-                <div key={post.id} className="card">
-                  <div className="flex items-center gap-2 mb-2">
-                    {post.published ? (
-                      <span className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded">
-                        Veröffentlicht
+            <ul className="divide-y divide-[var(--color-border)]">
+              {posts.map((post) => (
+                <li key={post.id} className="py-2.5">
+                  <Link
+                    href="/admin/blog"
+                    className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]"
+                  >
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.62rem] font-semibold ${
+                          post.published
+                            ? 'bg-[var(--color-success-soft)] text-[var(--color-success)]'
+                            : 'bg-[var(--color-warning-soft)] text-[var(--color-warning)]'
+                        }`}
+                      >
+                        {post.published ? 'Veröffentlicht' : 'Entwurf'}
                       </span>
-                    ) : (
-                      <span className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded">
-                        Entwurf
+                      <span className="text-[0.68rem] text-[var(--color-text-muted)]">
+                        {post.published_at ? formatDateLong(post.published_at) : formatDateLong(post.created_at)}
+                      </span>
+                    </span>
+                    <span className="mt-1 block text-[0.9rem] font-semibold leading-snug">{post.title}</span>
+                    {post.excerpt && (
+                      <span className="mt-0.5 block line-clamp-2 text-[0.76rem] leading-relaxed text-[var(--color-text-muted)]">
+                        {post.excerpt}
                       </span>
                     )}
-                    <span className="text-sm text-gray-500">
-                      {post.published_at ? formatDateLong(post.published_at) : formatDateLong(post.created_at)}
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-semibold mb-2">{post.title}</h3>
-                  {post.excerpt && (
-                    <p className="text-gray-600 text-sm line-clamp-2">{post.excerpt}</p>
-                  )}
-                </div>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </section>
       </div>

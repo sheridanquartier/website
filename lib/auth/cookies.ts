@@ -1,11 +1,20 @@
 import * as jose from 'jose'
+import { getCookieSecret } from '@/lib/security/env'
+import { assertServerOnly } from '@/lib/security/serverOnly'
 
-const SECRET = new TextEncoder().encode(process.env.COOKIE_SECRET!)
+assertServerOnly('lib/auth/cookies')
+
+const SESSION_DURATION = '7d'
+export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7
 
 export interface SignedCookiePayload extends jose.JWTPayload {
   authenticated?: boolean
   sid?: string
   ownerId?: string
+}
+
+function getSecret(): Uint8Array {
+  return new TextEncoder().encode(getCookieSecret())
 }
 
 /**
@@ -14,9 +23,9 @@ export interface SignedCookiePayload extends jose.JWTPayload {
 export async function signCookie(payload: SignedCookiePayload): Promise<string> {
   return await new jose.SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
-    .setExpirationTime('90d') // 90 Tage wie maxAge
+    .setExpirationTime(SESSION_DURATION)
     .setIssuedAt()
-    .sign(SECRET)
+    .sign(getSecret())
 }
 
 /**
@@ -24,7 +33,7 @@ export async function signCookie(payload: SignedCookiePayload): Promise<string> 
  */
 export async function verifyCookie(token: string): Promise<SignedCookiePayload | null> {
   try {
-    const { payload } = await jose.jwtVerify(token, SECRET)
+    const { payload } = await jose.jwtVerify(token, getSecret())
     return payload as SignedCookiePayload
   } catch (error) {
     return null

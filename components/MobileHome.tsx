@@ -137,6 +137,7 @@ export default function MobileHome({ posts, isLoggedIn }: MobileHomeProps) {
                     fill
                     sizes="(max-width: 768px) 100vw, 520px"
                     className="object-cover"
+                    unoptimized
                   />
                 </div>
               ) : (
@@ -170,7 +171,14 @@ export default function MobileHome({ posts, isLoggedIn }: MobileHomeProps) {
                   >
                     <div className="relative h-[58px] w-[58px] shrink-0 overflow-hidden rounded-[14px] bg-[#e5e5ea]">
                       {post.image_url && (
-                        <Image src={post.image_url} alt="" fill sizes="66px" className="object-cover" />
+                        <Image
+                          src={post.image_url}
+                          alt=""
+                          fill
+                          sizes="66px"
+                          className="object-cover"
+                          unoptimized
+                        />
                       )}
                     </div>
                     <div className="min-w-0 flex-1">

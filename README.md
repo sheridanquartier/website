@@ -1,301 +1,273 @@
-# Sheridan Quartier - Nachbarschaftsplattform
+# Sheridan Quartier – Nachbarschaftsplattform
 
-Eine vollständige Next.js-Webanwendung für das Sheridan Quartier in Augsburg - eine Nachbarschaftsplattform, die drei Baugemeinschaften (Sheridan Park & Junia, wagnisSHARE, WOGENAU) verbindet.
+Next.js-Anwendung für das Sheridan Quartier in Augsburg. Die Plattform verbindet
+die drei Baugemeinschaften Sheridan Park & Junia, wagnisSHARE und WOGENAU mit
+öffentlichen Projektseiten, einem passwortgeschützten Bewohnerbereich und einem
+Adminbereich pro Gemeinschaft.
 
-## 🎯 Features
+Die Anwendung wurde von Supabase auf Neon PostgreSQL, Neon Managed Auth und
+privaten Neon-Objektspeicher migriert. Die bestehende Vercel-Produktion ist noch
+**nicht** auf Neon umgestellt. Es wurden **keine echten Inhalte, Konten oder
+Passwörter** aus Supabase übernommen; dazu siehe
+[Quelldaten-Blocker](#quelldaten-blocker).
 
-### ✨ Neue Features (inspiriert von fuerstenriedwest.de & prinzeugenpark.de)
+## Technik
 
-**Startseite:**
-- **Abwechselndes Bild-Text-Layout**: Gemeinschaften als große Bild-Text-Reihen (60%/40%)
-- **Kennzahlen-Sektion**: 260 Wohnungen, 3 Gemeinschaften, 1 Quartier (typografisch)
-- **Blog-Vorschau**: Letzte 3 Neuigkeiten aus dem Quartier
-- **Events-Vorschau**: Nächste 3 kommende Veranstaltungen
-- **Scroll-Rhythmus**: Abwechselnd weiß/hellgrau für visuellen Fluss
+| Technologie | Zweck |
+|---|---|
+| Next.js 16 (App Router) | Framework, Routing, Server Components |
+| React 19 + TypeScript | UI und Typsicherheit |
+| Tailwind CSS | Styling |
+| Neon PostgreSQL | Datenbank, serverseitig über `pg` |
+| Neon Managed Auth (`@neon/auth`) | Admin-Anmeldung (Better Auth) |
+| jose (HS256 JWT) | Cookie-Session für den gemeinsamen Bewohnerbereich |
+| Privater Neon-Objektspeicher (S3-kompatibel) | Bild-Uploads über AWS SDK |
+| Vercel | Deployment-Ziel |
 
-**Verleihpool (NEU):**
-- Artikel zum Ausleihen aus allen drei Gemeinschaften
-- Kategorien: Werkzeug, Garten, Haushalt, Freizeit, Sonstiges
-- Verfügbarkeitsstatus mit grünem/grauem Punkt
-- Admin-Bereich: CRUD + Toggle für Verfügbarkeit
-- Row Level Security für sichere Verwaltung
+### Architekturregeln
 
-**Services-Seite:**
-- **Gästeappartements**: Aufgewertete Karten mit Beschreibung, Preis, Buchungslink
-- Zwei Apartments für Sheridan & Junia mit allen Details
-- Übersichtliche Darstellung aller gemeinschaftlichen Services
+- PostgreSQL ist ausschließlich serverseitig erreichbar. Die Anwendung nutzt den
+  gepoolten `DATABASE_URL`-String; Migrationen nutzen `DATABASE_URL_UNPOOLED`.
+- Autorisierung passiert in Anwendungscode und wird über
+  `public.user_profiles` (Rolle und Community) abgeleitet. Es gibt keine
+  browserlesbaren Supabase-Clients und keine RLS-Abhängigkeit mehr.
+- Admin-Sessions kommen von Neon Managed Auth. Ein gültiges Login allein gewährt
+  keine Adminrechte; die Rolle muss explizit in `public.user_profiles` stehen.
+- Bewohner melden sich weiterhin mit dem gemeinsamen `INTERNAL_PASSWORD` an. Die
+  Session ist ein signiertes HttpOnly-Cookie auf Basis von `COOKIE_SECRET`.
+- Hochgeladene Bilder liegen im **privaten** Bucket `uploads` und werden nur über
+  die authentifizierte Route `/api/files/...` ausgeliefert. Neue Uploads erzeugen
+  ausschließlich geschützte, same-origin Pfade. Direkter anonymer Zugriff auf den
+  Bucket wird mit HTTP 403 abgewiesen.
+- Das frühere `supabase/`-Verzeichnis mit den Legacy-SQL-Dateien wurde entfernt.
+  Die Laufzeit ist Neon-only; die einzige verbleibende Supabase-Abhängigkeit ist
+  das transitive `@supabase/auth-js` innerhalb von `@neon/auth`.
 
----
+## Öffentliche und interne Bereiche
 
-## 🎯 Features
+### Öffentlich
 
-### Öffentliche Seiten
-- **Startseite**: Hero-Banner, Quartiersbeschreibung, Projekt-Übersicht
-- **Projektseiten**: Detaillierte Informationen zu jeder Baugemeinschaft
-- **Blog**: Neuigkeiten aus dem Quartier (öffentlich lesbar)
-- **Impressum & Datenschutz**
+- `/` – Startseite mit Projektübersicht und Neuigkeiten
+- `/projekte/...` – Projektseiten der drei Gemeinschaften
+- `/neuigkeiten` und `/neuigkeiten/[slug]` – Blog
+- `/quartier`, `/impressum`, `/datenschutz`, `/login`
 
-### Interner Bereich (Passwortgeschützt)
-- **Schwarzes Brett**: Angebote und Gesuche aus dem Quartier
-- **Tauschbörse**: Gegenstände tauschen und Skills anbieten
-- **Verleihpool**: Artikel zum Ausleihen aus den Gemeinschaften (NEU)
-- **Kalender**: Kommende Events im Quartier (Listenansicht auf Mobile)
-- **Services**: Gästeappartements und gemeinschaftliche Angebote
+### Bewohnerbereich (`/intern/*`)
 
-### Admin-Bereich (Supabase Auth)
-- **Event-Verwaltung**: CRUD für Kalender-Events
-- **Blog-Verwaltung**: Beiträge erstellen, bearbeiten und veröffentlichen
-- **Verleihpool-Verwaltung**: Artikel hinzufügen, bearbeiten, Verfügbarkeit togglen (NEU)
-- **Community-basierte RLS**: Jede Community verwaltet nur ihre eigenen Inhalte
+Geschützt durch das gemeinsame Bewohnerpasswort:
 
-## 🛠️ Tech-Stack
+- Dashboard, Schwarzes Brett, Skills, Verleihpool, Kalender
+- Raumbuchungen inklusive Gästeappartement und Gemeinschaftsraum
 
-- **Framework**: Next.js 14 (App Router, TypeScript)
-- **Styling**: Tailwind CSS mit Custom Design System
-- **Datenbank**: Supabase (PostgreSQL + Row Level Security)
-- **Auth**:
-  - Cookie-basiert (jose/JWE) für internen Bereich
-  - Supabase Auth für Admin-Bereich
-- **Deployment**: Vercel
+### Adminbereich (`/admin/*`)
 
-## 📦 Installation
+Geschützt durch Neon Managed Auth und die Rolle in `public.user_profiles`:
 
-### 1. Repository klonen
+- Dashboard, Blog, Kalender, Schwarzes Brett, Skills, Verleihpool
+- `community_admin` sieht und bearbeitet nur die eigene Community;
+  `superadmin` darf alle Communities verwalten.
+
+## Lokale Einrichtung
+
+### 1. Repository und Abhängigkeiten
 
 ```bash
 git clone <repository-url>
 cd Quartiersvernetzung
-```
-
-### 2. Dependencies installieren
-
-```bash
 npm install
 ```
 
-### 3. Umgebungsvariablen konfigurieren
-
-Erstellen Sie eine `.env.local` Datei basierend auf `.env.local.example`:
+### 2. Umgebungsvariablen
 
 ```bash
 cp .env.local.example .env.local
 ```
 
-Füllen Sie die folgenden Variablen aus:
+`.env.local.example` enthält nur Variablennamen und Kommentare, keine Werte.
+Server-only:
 
-```env
-# Supabase Configuration
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+- `DATABASE_URL` – gepoolte Neon-Verbindung für die Anwendung
+- `DATABASE_URL_UNPOOLED` – direkte Verbindung für Migrationen
+- `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`,
+  `NEON_AUTH_COOKIE_SECRET` – Neon Managed Auth
+- `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`,
+  `AWS_REGION` – privater S3-kompatibler Objektspeicher
+- `INTERNAL_PASSWORD`, `COOKIE_SECRET` – Bewohner-Login; das Cookie-Secret muss
+  mindestens 32 Zeichen lang sein
 
-# Internal Area Password
-INTERNAL_PASSWORD=ihr-sicheres-passwort
+Public (werden beim Build in den Browser-Bundle eingebettet):
 
-# Cookie Secret (mindestens 32 Zeichen)
-COOKIE_SECRET=generieren-sie-einen-zufaelligen-string-mit-32-zeichen
-```
+- `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_BASE_URL`
+- `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS` – muss für jede öffentliche
+  Bereitstellung unset oder `false` sein
 
-**Cookie Secret generieren:**
-```bash
-openssl rand -base64 32
-```
+Niemals echte Secrets in `.env.local.example`, Dokumentation, Logs oder
+Client-Bundles schreiben.
 
-### 4. Supabase Setup
+### 3. Neon einrichten
 
-#### 4.1 Supabase Projekt erstellen
-1. Gehen Sie zu [supabase.com](https://supabase.com)
-2. Erstellen Sie ein neues Projekt
-3. Kopieren Sie URL und Keys aus den Projekteinstellungen
-
-#### 4.2 Datenbank-Schema importieren
-1. Öffnen Sie den SQL Editor in Supabase
-2. Führen Sie das komplette Schema aus `supabase/schema.sql` aus
-3. Verifizieren Sie, dass alle Tabellen erstellt wurden:
-   - `posts` (Schwarzes Brett)
-   - `trades` (Tauschbörse)
-   - `events` (Kalender)
-   - `blog_posts` (Neuigkeiten)
-   - `lend_items` (Verleihpool - NEU)
-
-#### 4.3 Admin-Accounts anlegen
-Für jede Community benötigen Sie einen Admin-Account. Führen Sie folgendes SQL aus:
-
-```sql
--- Admin-Account für Sheridan Park & Junia erstellen
--- (Wiederholen Sie dies für alle drei Communities)
-
--- 1. Nutzer wird über Supabase Auth Dashboard angelegt:
--- Email: admin-sheridan@example.com
--- Password: sicheres-passwort
-
--- 2. Nach Erstellung: user_metadata setzen
-UPDATE auth.users
-SET raw_user_meta_data = jsonb_build_object('community', 'sheridan-junia')
-WHERE email = 'admin-sheridan@example.com';
-```
-
-**Communities:**
-- `sheridan-junia`: Sheridan Park & Junia
-- `wagnisshare`: wagnisSHARE
-- `wogenau`: WOGENAU
-
-### 5. Bilder integrieren
-
-Die Bilder befinden sich im Ordner `../Bilder`. Kopieren Sie diese nach `public/images/`:
+Die Neon CLI wird projektbezogen verwendet. Die folgenden Befehle sind die
+übliche Reihenfolge; Details stehen in `neon <command> --help`.
 
 ```bash
-mkdir -p public/images
-cp -r ../Bilder/* public/images/
+neon login
+neon init -y
+neon link
+neon branches create migration-test
+neon checkout migration-test
 ```
 
-**Erwartete Struktur:**
-```
-public/images/
-├── SheridanParkUndJunia/
-│   ├── IMG_9669_hero.jpg
-│   ├── IMG_8623_hero.jpg
-│   ├── IMG_8623_gallery1.jpg
-│   ├── IMG_8624_gallery2.jpg
-│   └── IMG_9669_gallery3.jpg
-├── Wagnis/
-│   └── (Bilder für wagnisSHARE)
-└── Wogenau/
-    └── (Bilder für WOGENAU)
-```
+Der Branch `migration-test` ist der aktuelle Testbranch. `neon.ts` setzt für
+neue Nicht-Default-Branches eine TTL von 7 Tagen; der Testbranch ist damit kein
+Produktionsbranch. Free-Plan-Ressourcen und Branch-TTLs sollten vor jedem
+längeren Testlauf geprüft werden.
 
-### 6. Development Server starten
+Auth und privaten Bucket auf dem Branch bereitstellen:
 
 ```bash
-npm run dev
+neon neon-auth enable
+neon buckets create uploads
 ```
 
-Öffnen Sie [http://localhost:3000](http://localhost:3000) im Browser.
-
-## 🚀 Deployment
-
-### Vercel Deployment
-
-1. **GitHub Repository verbinden**
-   - Pushen Sie Ihren Code zu GitHub
-   - Verbinden Sie das Repository mit Vercel
-
-2. **Umgebungsvariablen setzen**
-   - Gehen Sie zu Project Settings > Environment Variables
-   - Fügen Sie alle Variablen aus `.env.local` hinzu
-
-3. **Deploy**
-   - Vercel deployt automatisch bei jedem Push zu `main`
-   - Custom Domain kann in den Vercel-Einstellungen konfiguriert werden
-
-### Build-Test (lokal)
+Die Datei `neon.ts` deklariert `auth: true` und den Bucket `uploads` als
+`private`; `neon deploy` wendet diese Policy auf den aktuellen Branch an.
 
 ```bash
-npm run build
-npm run start
+neon connection-string migration-test --pooled
+neon connection-string migration-test
 ```
 
-## 📱 Mobile-First Design
+Die erste Ausgabe ist für `DATABASE_URL`, die zweite für
+`DATABASE_URL_UNPOOLED` vorgesehen. Verbindungszeichenfolgen niemals in Issues,
+Logs oder Commits kopieren.
 
-Die Anwendung ist vollständig responsive und mobile-optimiert:
+### 4. Datenbankmigrationen
 
-- **Touch-Targets**: Mindestens 44x44px für alle interaktiven Elemente
-- **Kalender**: Listenansicht als Standard auf Mobile
-- **Navigation**: Hamburger-Menü auf kleinen Bildschirmen
-- **Formulare**: Optimiert für Touch-Eingabe
-- **Typography**: Lesbar ohne Zoom (min. 14-16px)
-
-## 🔐 Sicherheit
-
-### Cookie-basierte Auth (Interner Bereich)
-- Signierte JWT-Cookies (jose/JWE)
-- HttpOnly, Secure, SameSite=Strict
-- 7 Tage Gültigkeit
-
-### Supabase Auth (Admin-Bereich)
-- Email/Password Authentication
-- Row Level Security (RLS) für Daten-Isolation
-- Community-basierte Zugriffskontrollen
-
-### Passwort-Empfehlungen
-- **Interner Bereich**: Mindestens 12 Zeichen, allen Bewohnern bekannt
-- **Admin-Accounts**: Individuelle, sichere Passwörter pro Community
-
-## 📝 Inhalte verwalten
-
-### Als Admin einloggen
-1. Gehen Sie zu `/admin/login`
-2. Melden Sie sich mit Ihrem Community-Account an
-3. Sie sehen nur Inhalte Ihrer eigenen Community
-
-### Events erstellen
-1. Dashboard > Kalender verwalten
-2. Neues Event erstellen
-3. Event erscheint automatisch im internen Kalender
-
-### Blog-Posts erstellen
-1. Dashboard > Blog verwalten
-2. Neuer Beitrag
-3. Als Entwurf speichern ODER direkt veröffentlichen
-4. Markdown-Syntax wird unterstützt
-
-## 🤝 Beitragsregeln
-
-### Schwarzes Brett & Tauschbörse
-- Alle eingeloggten Nutzer können Einträge erstellen
-- Einträge haben eine konfigurierbare Gültigkeitsdauer
-- Abgelaufene Einträge werden automatisch ausgeblendet
-
-### Kalender
-- Nur Admins können Events erstellen
-- Alle eingeloggten Nutzer können Events sehen
-- Mobile-Nutzer sehen standardmäßig die Listenansicht
-
-## 🐛 Troubleshooting
-
-### Build-Fehler
-
-**Problem**: TypeScript-Fehler beim Build
 ```bash
-npm run build
+npm run db:migrate
 ```
-**Lösung**: Prüfen Sie die TypeScript-Konfiguration und stellen Sie sicher, dass alle Types korrekt sind.
 
-### Supabase-Verbindung schlägt fehl
+`scripts/neon-migrate.mjs`:
 
-**Problem**: "Invalid JWT" oder Connection Errors
-**Lösung**:
-- Überprüfen Sie die Supabase-URLs und Keys in `.env.local`
-- Stellen Sie sicher, dass RLS-Policies korrekt konfiguriert sind
+- liest ausschließlich `DATABASE_URL_UNPOOLED`,
+- nimmt ein Advisory Lock für den gesamten Lauf,
+- führt jede Migration in einer eigenen Transaktion aus,
+- speichert Dateiname und SHA-256-Prüfsumme in `schema_migrations`,
+- verweigert bereits angewendete, nachträglich geänderte Migrationen.
 
-### Bilder werden nicht angezeigt
+Auf dem Testbranch `migration-test` angewendet sind aktuell:
 
-**Problem**: 404 für Bilder
-**Lösung**:
-- Prüfen Sie, ob `public/images/` existiert und Bilder enthält
-- Restart des Dev-Servers nach Hinzufügen neuer Bilder
+- `migrations/0001_neon_initial.sql` – Tabellen, Enums, Indizes, Trigger,
+  Raumbuchungs-Exclusion-Constraint und serverseitige Rechte
+- `migrations/0002_auth_profile_id.sql` – `user_profiles.id` als TEXT für
+  opake Neon-Auth-IDs
+- `migrations/0003_security_corrections.sql` – weitere Auth-Prinzipal-Spalten
+  als TEXT sowie die gehashte, dauerhafte Rate-Limit-Tabelle
+  `rate_limit_buckets`
 
-### Login funktioniert nicht
+Der DB-Smoke-Test ist opt-in und läuft vollständig in einer zurückgerollten
+Transaktion. Er ist **nur** für den isolierten Testbranch `migration-test`
+gedacht und darf **niemals** gegen die Produktion laufen:
 
-**Interner Bereich:**
-- Prüfen Sie `INTERNAL_PASSWORD` in `.env.local`
-- Prüfen Sie `COOKIE_SECRET` (muss gesetzt sein)
+```bash
+NEON_SMOKE_TEST=1 npm run test:neon-db
+```
 
-**Admin-Bereich:**
-- Verifizieren Sie, dass `user_metadata.community` im Supabase Dashboard gesetzt ist
-- Prüfen Sie Supabase Auth-Logs
+## Lokale Befehle und Prüfungen
 
-## 📚 Weitere Ressourcen
+```bash
+npm run dev                      # lokaler Entwicklungsserver
+npm test                         # Vitest-Unit-/Integrationstests
+npx tsc --noEmit                 # TypeScript-Prüfung
+npm run lint                     # ESLint
+npm run build                    # Produktionsbuild
+npm audit --omit=dev             # Laufzeit-Abhängigkeiten prüfen
+npm run db:migrate               # Migrationen über DATABASE_URL_UNPOOLED anwenden
+NEON_SMOKE_TEST=1 npm run test:neon-db   # DB-Smoke-Test, nur Testbranch
+npm run test:e2e                 # Playwright-End-to-End-Tests
+```
 
-- [Next.js Documentation](https://nextjs.org/docs)
-- [Supabase Documentation](https://supabase.com/docs)
-- [Tailwind CSS Documentation](https://tailwindcss.com/docs)
-- [Vercel Documentation](https://vercel.com/docs)
+`db:migrate`, `test:neon-db` und `test:e2e` immer gegen den isolierten Branch
+`migration-test` ausführen. Der DB-Smoke-Test ist opt-in und darf niemals gegen
+die Produktion laufen.
 
-## 📄 Lizenz
+Aktueller integrierter Stand der unabhängigen Lead-Checks: `npm test` mit
+**27 Dateien / 256 Tests**, TypeScript und Lint sauber, Produktionsabhängigkeiten
+ohne bekannte Schwachstellen, Build mit **38 Seiten**, Playwright **48 bestanden /
+1 bewusster Skip** für persistente Admin-Zugangsdaten, separater autorisierter
+Admin-Lauf **3/3** und Axe ohne Verstöße.
+
+Der Build ist ohne echte Remote-Dienste möglich, weil Servermodule ihre
+Umgebung erst zur Laufzeit validieren. Für echte Upload-, Auth- und DB-Flows
+werden die Neon-Werte in `.env.local` benötigt.
+
+## Deployment auf Vercel
+
+Die bestehende Vercel-Produktion läuft weiterhin auf dem bisherigen Stand und
+wurde **nicht** auf Neon umgestellt. Ein Neon-Deploy auf Vercel ist ein separater,
+bewusster Schritt:
+
+1. Neon-Projekt und Branch (`migration-test`) verifizieren.
+2. Migrationen mit `npm run db:migrate` anwenden.
+3. In Vercel alle Server- und Public-Variablen aus `.env.local.example` setzen.
+   Keine Supabase-Variablen mehr konfigurieren.
+4. `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS` unset oder `false` lassen.
+5. Erst nach erfolgreichen Checks und einer bewussten Freigabe den Vercel-
+   Produktionsbranch auf den Neon-Stand umstellen.
+6. Öffentliche Routen, Bewohner-Login, Admin-Login und je einen Lese-/Schreib-
+   Flow pro Rolle smoke-testen.
+
+Der Lead hat für die bisherige Produktionskonfiguration **keine Änderungen**
+deployt. Es gibt weiterhin keine echte Datenübernahme und keine umgestellte
+Produktions-Domain.
+
+Die Security-Review-Runde 2 hat zwei weitere Probleme gefunden: die relative
+Bildvalidierung im Bewohnerbereich und unbegrenztes Wachstum abgelaufener
+IP-Rate-Limit-Buckets. Beide sind korrigiert. Eine abschließende Re-Review steht
+noch aus; das Paket ist daher nicht final freigegeben.
+
+## Quelldaten-Blocker
+
+Die Supabase-Quellumgebung ist nicht erreichbar: Der Quellhost löst per DNS nicht
+auf. Zusätzlich lassen sich Supabase-Passwort-Hashes nicht in Neon Managed Auth
+übernehmen, weil die Auth-Provider unterschiedliche Hash- und Identitätsmodelle
+verwenden.
+
+Deshalb gilt:
+
+- Es wurden **keine echten Nutzer, Passwörter, Inhalte oder Bilder** migriert.
+- Es wurden keine Ersatz-Passwörter oder Produktionskonten erzeugt.
+- Vorhandene Supabase-Objekte in Storage benötigen einen separaten, manuell
+  geplanten Asset-Transfer. Das ist nicht Teil dieser Code-Migration.
+- Die Neon-Umgebung ist technisch verifiziert, aber noch keine Produktions-
+  Datenmigration.
+
+## Bildrechte und öffentliche Bereitstellung
+
+**Warnung:** Die neu gesammelten Redesign-Bilder haben ungeklärte Rechte. Sie
+sind ausschließlich lokales Prototypenmaterial und dürfen weder committet noch
+öffentlich bereitgestellt oder hotlinkt werden.
+
+- Originale liegen nur in `Bilder/redesign-sources/` (git-ignoriert).
+- Lokale Kopien liegen nur in `public/prototype-assets/` (git-ignoriert).
+- `scripts/prepare-redesign-assets.mjs` kopiert ausschließlich in den ignorierten
+  Zielordner und unterstützt `--dry-run` sowie `--force`.
+- `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS=true` ist nur für lokale Vorschauen
+  erlaubt und muss in jeder öffentlichen Bereitstellung unset oder `false` sein.
+- Vor einer Veröffentlichung muss für jedes Bild eine schriftliche Freigabe für
+  die konkrete Nutzung, Dauer, Region, Credit-Angabe und Bearbeitung dokumentiert
+  sein. Details stehen in `docs/redesign/IMAGE_SOURCES.md`.
+
+Diese Sperre gilt zusätzlich zu den technischen Checks. Ein erfolgreicher Build
+ist keine Freigabe für ungeklärte Bildrechte.
+
+## Weitere Dokumentation
+
+- `ENTWICKLUNG.md` – technische Entwicklungsdokumentation
+- `docs/redesign/QA_REPORT.md` – verifizierter Migrations- und QA-Stand
+- `docs/redesign/DEPLOYMENT_NOTES.md` – Deployment- und Asset-Regeln
+- `docs/redesign/IMAGE_SOURCES.md` – Rechte- und Quellenmanifest
+
+## Lizenz
 
 Dieses Projekt ist für das Sheridan Quartier Augsburg entwickelt worden.
-
-## 👥 Kontakt
-
-Bei Fragen oder Problemen wenden Sie sich bitte an die Quartiersverwaltung.

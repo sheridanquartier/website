@@ -1,5 +1,5 @@
-import type { User } from '@supabase/supabase-js'
-import type { CommunityId } from '@/lib/constants'
+import { COMMUNITIES, type CommunityId } from '@/lib/constants'
+import type { UserProfileRow } from '@/lib/db/types'
 
 export type AdminRole = 'community_admin' | 'superadmin'
 
@@ -10,14 +10,45 @@ export interface AdminAccess {
   isCommunityAdmin: boolean
 }
 
-export function getAdminAccess(user: User | null): AdminAccess {
-  const appMeta = user?.app_metadata ?? {}
-  const role = (appMeta.role || null) as AdminRole | null
-  const community = (appMeta.community || null) as CommunityId | null
+const ADMIN_ROLES = new Set<AdminRole>(['community_admin', 'superadmin'])
+const COMMUNITY_IDS = new Set<string>(Object.keys(COMMUNITIES))
 
-  if (role === 'superadmin') {
+function isAdminRole(value: string): value is AdminRole {
+  return ADMIN_ROLES.has(value as AdminRole)
+}
+
+function isCommunityId(value: string): value is CommunityId {
+  return COMMUNITY_IDS.has(value)
+}
+
+function noAdminAccess(): AdminAccess {
+  return {
+    role: null,
+    community: null,
+    isSuperadmin: false,
+    isCommunityAdmin: false,
+  }
+}
+
+/**
+ * Maps a server-side `public.user_profiles` row to admin access.
+ *
+ * Neon session validity alone never grants access. The role must be an explicit
+ * `community_admin` (with a valid community) or `superadmin`; a community value
+ * without a role is ignored.
+ */
+export function getAdminAccessFromProfile(profile: UserProfileRow | null): AdminAccess {
+  if (!profile || !isAdminRole(profile.role)) {
+    return noAdminAccess()
+  }
+
+  const community = profile.community && isCommunityId(profile.community)
+    ? profile.community
+    : null
+
+  if (profile.role === 'superadmin') {
     return {
-      role,
+      role: profile.role,
       community,
       isSuperadmin: true,
       isCommunityAdmin: false,
@@ -26,17 +57,12 @@ export function getAdminAccess(user: User | null): AdminAccess {
 
   if (community) {
     return {
-      role: 'community_admin',
+      role: profile.role,
       community,
       isSuperadmin: false,
       isCommunityAdmin: true,
     }
   }
 
-  return {
-    role: null,
-    community: null,
-    isSuperadmin: false,
-    isCommunityAdmin: false,
-  }
+  return noAdminAccess()
 }

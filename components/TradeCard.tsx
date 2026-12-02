@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { ArrowLeftRight, CalendarDays, Lightbulb, Mail, Search } from 'lucide-react'
 import CommunityBadge from './CommunityBadge'
 import { formatDate } from '@/lib/utils/dateFormat'
 import type { CommunityId } from '@/lib/constants'
@@ -17,6 +18,24 @@ interface TradeCardProps {
   createdAt: string
 }
 
+const typeStyles = {
+  tausch: {
+    label: 'Tausch',
+    icon: ArrowLeftRight,
+    className: 'bg-[var(--color-warning-soft)] text-[var(--color-warning)]',
+  },
+  'skill-angebot': {
+    label: 'Skill-Angebot',
+    icon: Lightbulb,
+    className: 'bg-[var(--color-success-soft)] text-[var(--color-success)]',
+  },
+  'skill-gesuch': {
+    label: 'Skill-Gesuch',
+    icon: Search,
+    className: 'bg-[var(--color-info-soft)] text-[var(--color-info)]',
+  },
+}
+
 export default function TradeCard({
   title,
   description,
@@ -28,73 +47,85 @@ export default function TradeCard({
   contactName,
   contactInfo,
   expiresAt,
-  createdAt
+  createdAt,
 }: TradeCardProps) {
-  const typeLabels = {
-    'tausch': 'Tausch',
-    'skill-angebot': 'Skill-Angebot',
-    'skill-gesuch': 'Skill-Gesuch'
-  }
-
-  const typeStyles = {
-    'tausch': 'bg-[#f7ecdf] text-[#a85f1f]',
-    'skill-angebot': 'bg-[#e8f5e9] text-[#166534]',
-    'skill-gesuch': 'bg-[#e8f0fe] text-[#1a56db]'
-  }
+  const typeMeta = typeStyles[type]
+  const TypeIcon = typeMeta.icon
 
   return (
-    <div className="overflow-hidden rounded-[22px] border border-[var(--app-ios-line)] bg-white p-0 shadow-[0_1px_2px_rgba(15,23,20,0.04)]">
+    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
       {imageUrl && (
-        <div className="relative h-[170px] w-full bg-[#f5f5f7] md:h-[180px]">
+        <div className="relative h-[170px] w-full bg-[var(--color-surface-muted)]">
           <Image
             src={imageUrl}
             alt={title}
             fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
             className="object-cover"
+            unoptimized
           />
         </div>
       )}
-      <div className="p-4 md:p-6">
-        <div className="mb-3 flex flex-wrap gap-2">
+      <div className="flex flex-1 flex-col p-4">
+        <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
           <CommunityBadge community={community} size="sm" />
-          <span className={`rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.04em] ${typeStyles[type]}`}>
-            {typeLabels[type]}
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.64rem] font-semibold uppercase tracking-[0.04em] ${typeMeta.className}`}
+          >
+            <TypeIcon aria-hidden="true" className="h-3 w-3" />
+            {typeMeta.label}
           </span>
         </div>
 
-        <h3 className="mb-2 text-[20px] font-semibold leading-[1.25] text-[#1d1d1f] md:text-[22px]">{title}</h3>
-        <p className="mb-4 text-[15px] leading-[1.65] text-[#6e6e73] md:text-[16px] line-clamp-3">{description}</p>
+        <h3 className="mb-1.5 text-[1.08rem] font-bold leading-snug">{title}</h3>
+        <p className="mb-3 line-clamp-3 text-[0.84rem] leading-relaxed text-[var(--color-text-muted)]">
+          {description}
+        </p>
 
         {(offer || seek) && (
-          <div className="mb-4 space-y-3 rounded-[16px] bg-[#f2f2f7] p-4">
+          <dl className="mb-3 grid gap-2 rounded-lg bg-[var(--color-bg)] p-3">
             {offer && (
               <div>
-                <span className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#1d1d1f]">Ich biete</span>
-                <p className="mt-1 mb-0 text-[14px] leading-[1.6] text-[#6e6e73]">{offer}</p>
+                <dt className="text-[0.66rem] font-bold uppercase tracking-[0.06em] text-[var(--color-text)]">
+                  Ich biete
+                </dt>
+                <dd className="mb-0 mt-0.5 text-[0.8rem] leading-relaxed text-[var(--color-text-muted)]">
+                  {offer}
+                </dd>
               </div>
             )}
             {seek && (
               <div>
-                <span className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#1d1d1f]">Ich suche</span>
-                <p className="mt-1 mb-0 text-[14px] leading-[1.6] text-[#6e6e73]">{seek}</p>
+                <dt className="text-[0.66rem] font-bold uppercase tracking-[0.06em] text-[var(--color-text)]">
+                  Ich suche
+                </dt>
+                <dd className="mb-0 mt-0.5 text-[0.8rem] leading-relaxed text-[var(--color-text-muted)]">
+                  {seek}
+                </dd>
               </div>
             )}
-          </div>
+          </dl>
         )}
 
-        <div className="mt-4 border-t border-[var(--app-ios-line)] pt-4">
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <p className="mb-0 text-[14px] text-[#1d1d1f]">
-              <span className="font-medium">Kontakt:</span> {contactName}
+        <div className="mt-auto border-t border-[var(--color-border)] pt-3">
+          <div className="flex items-start justify-between gap-3">
+            <p className="mb-0 flex min-w-0 items-center gap-1.5 text-[0.8rem] font-medium">
+              <Mail aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)]" />
+              <span className="min-w-0">
+                {contactName}
+                <span className="block truncate text-[0.74rem] font-normal text-[var(--color-text-muted)]">
+                  {contactInfo}
+                </span>
+              </span>
             </p>
-            <span className="text-[12px] text-[#8b7b6c]">{formatDate(createdAt)}</span>
+            <span className="shrink-0 text-[0.68rem] text-[var(--color-text-muted)]">{formatDate(createdAt)}</span>
           </div>
-          <p className="mb-1 text-[14px] text-[#6e6e73]">{contactInfo}</p>
-          <p className="mb-0 text-[12px] text-[#6e6e73]">
+          <p className="mb-0 mt-2 flex items-center gap-1.5 text-[0.68rem] text-[var(--color-text-muted)]">
+            <CalendarDays aria-hidden="true" className="h-3 w-3 shrink-0" />
             Gültig bis {formatDate(expiresAt)}
           </p>
         </div>
       </div>
-    </div>
+    </article>
   )
 }

@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { middleware } from '@/middleware'
+import { proxy } from '@/proxy'
 import { verifyCookie } from '@/lib/auth/cookies'
 
 vi.mock('@/lib/auth/cookies', () => ({
@@ -15,7 +15,7 @@ describe('middleware auth guard', () => {
   it('redirects internal routes without a session cookie', async () => {
     const request = new NextRequest('https://quartier.test/intern/dashboard')
 
-    const response = await middleware(request)
+    const response = await proxy(request)
 
     expect(response.status).toBe(307)
     expect(response.headers.get('location')).toBe('https://quartier.test/login')
@@ -29,7 +29,7 @@ describe('middleware auth guard', () => {
       },
     })
 
-    const response = await middleware(request)
+    const response = await proxy(request)
 
     expect(response.status).toBe(307)
     expect(response.headers.get('location')).toBe('https://quartier.test/login')
@@ -47,7 +47,7 @@ describe('middleware auth guard', () => {
       },
     })
 
-    const response = await middleware(request)
+    const response = await proxy(request)
 
     expect(response.status).toBe(200)
     expect(response.headers.get('location')).toBeNull()

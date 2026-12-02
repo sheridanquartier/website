@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { rejectCrossOriginRequest } from '@/lib/security/csrf'
 
 /**
  * Logout-Endpoint für internen Bereich
  * Löscht Cookie und leitet zu Startseite weiter
  */
 export async function POST(request: NextRequest) {
-  const response = NextResponse.redirect(new URL('/', request.url))
+  const crossOrigin = rejectCrossOriginRequest(request)
+  if (crossOrigin) {
+    return crossOrigin
+  }
+
+  const response = NextResponse.redirect(new URL('/', request.url), 303)
 
   response.cookies.set('quartier_session', '', {
     httpOnly: true,

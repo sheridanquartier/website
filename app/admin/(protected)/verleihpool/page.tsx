@@ -1,13 +1,20 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import {
+  CheckCircle2,
+  CircleSlash,
+  Loader2,
+  Package,
+  Pencil,
+  Plus,
+  Trash2,
+} from 'lucide-react'
 import Modal from '@/components/Modal'
 import ImageUpload from '@/components/ImageUpload'
 import { uploadImage, deleteImage } from '@/lib/utils/imageUpload'
-import CommunityBadge from '@/components/CommunityBadge'
 import { COMMUNITIES, type CommunityId } from '@/lib/constants'
-import { getAdminAccess } from '@/lib/auth/admin'
+import { adminApiFetch, adminSession } from '@/app/api/admin/_shared/client'
 
 interface LendItem {
   id: string
@@ -48,21 +55,32 @@ export default function AdminVerleihpoolPage() {
     available: true
   })
 
-  const [supabase] = useState(() => createClient())
-
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      const access = getAdminAccess(data.user)
-      setIsSuperadmin(access.isSuperadmin)
-      if (access.isSuperadmin) {
-        setCommunityFilter('alle')
-      } else if (access.community) {
-        setCommunity(access.community)
-        setCommunityFilter(access.community)
+    let active = true
+
+    adminSession().then((result) => {
+      if (!active) {
+        return
       }
+
+      if (result.ok) {
+        setIsSuperadmin(result.data.isSuperadmin)
+
+        if (result.data.isSuperadmin) {
+          setCommunityFilter('alle')
+        } else if (result.data.community) {
+          setCommunity(result.data.community)
+          setCommunityFilter(result.data.community)
+        }
+      }
+
       setAccessResolved(true)
     })
-  }, [supabase])
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   const fetchItems = useCallback(async () => {
     if (!accessResolved) {
@@ -71,26 +89,27 @@ export default function AdminVerleihpoolPage() {
 
     setLoading(true)
 
-    let query = supabase
-      .from('lend_items')
-      .select('*')
-      .order('created_at', { ascending: false })
+    const params = new URLSearchParams()
 
     if (!isSuperadmin) {
-      query = query.eq('community', community)
+      params.set('community', community)
     } else if (communityFilter !== 'alle') {
-      query = query.eq('community', communityFilter)
+      params.set('community', communityFilter)
     }
 
-    const { data, error } = await query
+    const query = params.toString()
+    const result = await adminApiFetch<LendItem[]>(
+      `/api/admin/content/lend${query ? `?${query}` : ''}`
+    )
 
-    if (error) {
-      console.error('Error fetching items:', error)
+    if (result.ok) {
+      setItems(result.data)
     } else {
-      setItems(data || [])
+      console.error('Error fetching items:', result.error)
     }
+
     setLoading(false)
-  }, [supabase, communityFilter, community, isSuperadmin, accessResolved])
+  }, [communityFilter, community, isSuperadmin, accessResolved])
 
   useEffect(() => {
     fetchItems()
@@ -153,36 +172,24 @@ export default function AdminVerleihpoolPage() {
         community
       }
 
-      if (editingItem) {
-        const { error } = await supabase
-          .from('lend_items')
-          .update(itemData)
-          .eq('id', editingItem.id)
+      const result = editingItem
+        ? await adminApiFetch(`/api/admin/content/lend/${editingItem.id}`, {
+            method: 'PATCH',
+            body: JSON.stringify(itemData),
+          })
+        : await adminApiFetch('/api/admin/content/lend', {
+            method: 'POST',
+            body: JSON.stringify(itemData),
+          })
 
-        if (error) {
-          console.error('Error updating item:', error)
-          alert(`Fehler beim Aktualisieren: ${error.message}`)
-          return
-        }
-      } else {
-        const { data: { user }, error: userError } = await supabase.auth.getUser()
-
-        if (userError || !user) {
-          console.error('User error:', userError)
-          alert('Fehler: Benutzer nicht authentifiziert')
-          return
-        }
-
-        const { error } = await supabase.from('lend_items').insert({
-          ...itemData,
-          created_by: user.id
-        })
-
-        if (error) {
-          console.error('Error creating item:', error)
-          alert(`Fehler beim Erstellen: ${error.message}`)
-          return
-        }
+      if (!result.ok) {
+        console.error('Error saving item:', result.error)
+        alert(
+          editingItem
+            ? `Fehler beim Aktualisieren: ${result.error}`
+            : `Fehler beim Erstellen: ${result.error}`
+        )
+        return
       }
 
       setIsModalOpen(false)
@@ -198,13 +205,12 @@ export default function AdminVerleihpoolPage() {
   const handleDelete = async (id: string) => {
     if (!confirm('Artikel wirklich löschen?')) return
 
-    const { error } = await supabase
-      .from('lend_items')
-      .delete()
-      .eq('id', id)
+    const result = await adminApiFetch(`/api/admin/content/lend/${id}`, {
+      method: 'DELETE',
+    })
 
-    if (error) {
-      console.error('Error deleting item:', error)
+    if (!result.ok) {
+      console.error('Error deleting item:', result.error)
       alert('Fehler beim Löschen')
       return
     }
@@ -213,13 +219,13 @@ export default function AdminVerleihpoolPage() {
   }
 
   const toggleAvailable = async (item: LendItem) => {
-    const { error } = await supabase
-      .from('lend_items')
-      .update({ available: !item.available })
-      .eq('id', item.id)
+    const result = await adminApiFetch(`/api/admin/content/lend/${item.id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ available: !item.available }),
+    })
 
-    if (error) {
-      console.error('Error toggling availability:', error)
+    if (!result.ok) {
+      console.error('Error toggling availability:', result.error)
       alert('Fehler beim Aktualisieren')
       return
     }
@@ -228,23 +234,37 @@ export default function AdminVerleihpoolPage() {
   }
 
   return (
-    <div className="pt-12 min-h-screen">
-      <section className="section bg-white">
-        <div className="container-custom">
-          <div className="flex justify-between items-center mb-8">
-            <h1 className="mb-0">Verleihpool verwalten</h1>
-            <button onClick={openCreateModal} className="btn-primary">
-              + Neuer Artikel
-            </button>
+    <div className="space-y-4 sm:space-y-5">
+      <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="app-kicker">Teilen</p>
+            <h1 className="mb-1.5 text-[1.5rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.8rem]">
+              Verleihpool verwalten
+            </h1>
+            <p className="mb-0 max-w-[48rem] text-[0.85rem] leading-relaxed text-[var(--color-text-muted)]">
+              Artikel hinzufügen, bearbeiten und den Verfügbarkeitsstatus pflegen.
+            </p>
           </div>
+          <button onClick={openCreateModal} className="btn-primary w-full shrink-0 sm:w-auto">
+            <Plus aria-hidden="true" className="h-4 w-4" />
+            Neuer Artikel
+          </button>
+        </div>
+      </section>
 
+      <section className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5 sm:p-4" aria-label="Artikel filtern">
+        <div className={`grid grid-cols-1 gap-3 ${isSuperadmin ? 'md:grid-cols-2' : ''}`}>
           {isSuperadmin && (
-            <div className="card mb-8">
-              <label className="block text-sm font-medium mb-2">Gemeinschaft</label>
+            <div>
+              <label htmlFor="admin-lend-community-filter" className="mb-1.5 block text-[0.75rem] font-semibold">
+                Gemeinschaft
+              </label>
               <select
+                id="admin-lend-community-filter"
                 value={communityFilter}
                 onChange={(e) => setCommunityFilter(e.target.value)}
-                className="input max-w-md"
+                className="input"
               >
                 <option value="alle">Alle</option>
                 <option value="sheridan-junia">Sheridan Park & Junia</option>
@@ -253,169 +273,206 @@ export default function AdminVerleihpoolPage() {
               </select>
             </div>
           )}
+          <div className="flex items-end text-[0.75rem] text-[var(--color-text-muted)]">
+            {loading ? 'Artikel werden geladen …' : `${items.length} Artikel`}
+          </div>
+        </div>
+      </section>
 
-          {!accessResolved || loading ? (
-            <div className="text-center py-12">
-              <p className="text-[#6e6e73]">Lädt...</p>
-            </div>
-          ) : items.length === 0 ? (
-            <div className="card text-center py-16">
-              <p className="text-[#6e6e73]">Noch keine Artikel erstellt</p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {items.map((item) => (
-                <div key={item.id} className="card flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex flex-wrap items-center gap-3 mb-2">
-                      <h3 className="text-[20px] font-medium text-[#1d1d1f] mb-0">{item.name}</h3>
-                      <CommunityBadge community={item.community} size="sm" />
-                      <span className="text-[12px] px-3 py-1 rounded-full bg-[#f5f5f7] text-[#6e6e73] font-medium">
-                        {CATEGORY_LABELS[item.category]}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <div className={`w-2 h-2 rounded-full ${item.available ? 'bg-[#34c759]' : 'bg-[#8e8e93]'}`} />
-                        <span className="text-[12px] text-[#6e6e73]">
-                          {item.available ? 'Verfügbar' : 'Vergeben'}
-                        </span>
-                      </div>
-                    </div>
-                    {item.description && (
-                      <p className="text-[14px] text-[#6e6e73] mb-2">{item.description}</p>
-                    )}
-                    {item.contact && (
-                      <p className="text-[14px] text-[#6e6e73]">Kontakt: {item.contact}</p>
-                    )}
+      {!accessResolved || loading ? (
+        <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-10 text-[0.84rem] text-[var(--color-text-muted)]">
+          <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+          Artikel werden geladen …
+        </div>
+      ) : items.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface)] px-5 py-10 text-center">
+          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-surface-muted)] text-[var(--color-primary)]">
+            <Package aria-hidden="true" className="h-5 w-5" />
+          </span>
+          <h2 className="mb-1.5 text-[1.15rem] leading-tight">Noch keine Artikel erstellt</h2>
+          <p className="mb-4 text-[0.82rem] text-[var(--color-text-muted)]">
+            Der erste Artikel erscheint im Verleihpool des Bewohnerbereichs.
+          </p>
+          <button onClick={openCreateModal} className="btn-primary text-[0.8rem]">
+            <Plus aria-hidden="true" className="h-4 w-4" />
+            Artikel erstellen
+          </button>
+        </div>
+      ) : (
+        <ul className="space-y-2.5">
+          {items.map((item) => (
+            <li key={item.id} className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5 sm:p-4">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                    <h2 className="mb-0 text-[0.98rem] font-semibold leading-snug">{item.name}</h2>
+                    <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-0.5 text-[0.62rem] font-semibold text-[var(--color-text-muted)]">
+                      {COMMUNITIES[item.community].name}
+                    </span>
+                    <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-0.5 text-[0.62rem] font-semibold text-[var(--color-text-muted)]">
+                      {CATEGORY_LABELS[item.category]}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.62rem] font-semibold ${
+                        item.available
+                          ? 'bg-[var(--color-success-soft)] text-[var(--color-success)]'
+                          : 'bg-[var(--color-warning-soft)] text-[var(--color-warning)]'
+                      }`}
+                    >
+                      {item.available ? (
+                        <CheckCircle2 aria-hidden="true" className="h-3 w-3" />
+                      ) : (
+                        <CircleSlash aria-hidden="true" className="h-3 w-3" />
+                      )}
+                      {item.available ? 'Verfügbar' : 'Vergeben'}
+                    </span>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      onClick={() => toggleAvailable(item)}
-                      className="btn-secondary text-[14px] px-4 py-2"
-                    >
-                      {item.available ? 'Als vergeben' : 'Als verfügbar'}
-                    </button>
-                    <button
-                      onClick={() => openEditModal(item)}
-                      className="btn-secondary text-[14px] px-4 py-2"
-                    >
-                      Bearbeiten
-                    </button>
-                    <button
-                      onClick={() => handleDelete(item.id)}
-                      className="btn bg-[#ff3b30] text-white hover:bg-[#ff2d1f] text-[14px] px-4 py-2 rounded-full transition-colors"
-                    >
-                      Löschen
-                    </button>
-                  </div>
+                  {item.description && (
+                    <p className="mb-1 line-clamp-2 text-[0.78rem] leading-relaxed text-[var(--color-text-muted)]">{item.description}</p>
+                  )}
+                  {item.contact && (
+                    <p className="mb-0 text-[0.74rem] text-[var(--color-text-muted)]">
+                      <strong className="font-semibold text-[var(--color-text)]">Kontakt:</strong> {item.contact}
+                    </p>
+                  )}
                 </div>
+                <div className="grid shrink-0 grid-cols-3 gap-1.5 lg:grid-cols-1">
+                  <button onClick={() => toggleAvailable(item)} className="btn-secondary text-[0.72rem]">
+                    {item.available ? (
+                      <>
+                        <CircleSlash aria-hidden="true" className="h-3.5 w-3.5" />
+                        Als vergeben
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
+                        Als verfügbar
+                      </>
+                    )}
+                  </button>
+                  <button onClick={() => openEditModal(item)} className="btn-secondary text-[0.72rem]">
+                    <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+                    Bearbeiten
+                  </button>
+                  <button onClick={() => handleDelete(item.id)} className="btn-danger text-[0.72rem]">
+                    <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                    Löschen
+                  </button>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={editingItem ? 'Artikel bearbeiten' : 'Neuer Artikel'}
+        size="lg"
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label htmlFor="admin-lend-name" className="mb-1.5 block text-[0.78rem] font-semibold">Name *</label>
+            <input
+              id="admin-lend-name"
+              type="text"
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              className="input"
+              required
+            />
+          </div>
+
+          <div>
+            <label htmlFor="admin-lend-description" className="mb-1.5 block text-[0.78rem] font-semibold">Beschreibung</label>
+            <textarea
+              id="admin-lend-description"
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              className="input min-h-[100px]"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="admin-lend-category" className="mb-1.5 block text-[0.78rem] font-semibold">Kategorie *</label>
+            <select
+              id="admin-lend-category"
+              value={formData.category}
+              onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+              className="input"
+              required
+            >
+              {CATEGORIES.map(cat => (
+                <option key={cat} value={cat}>{CATEGORY_LABELS[cat]}</option>
               ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="admin-lend-contact" className="mb-1.5 block text-[0.78rem] font-semibold">Kontaktinfo</label>
+            <input
+              id="admin-lend-contact"
+              type="text"
+              value={formData.contact}
+              onChange={(e) => setFormData({ ...formData, contact: e.target.value })}
+              className="input"
+              placeholder="E-Mail oder Name"
+            />
+          </div>
+
+          <div>
+            <span className="mb-1.5 block text-[0.78rem] font-semibold">Bild (optional, max. 1 MB)</span>
+            <ImageUpload
+              onImageSelect={setImageFile}
+              currentImage={editingItem?.image_url || null}
+            />
+          </div>
+
+          {isSuperadmin && (
+            <div>
+              <label htmlFor="admin-lend-community" className="mb-1.5 block text-[0.78rem] font-semibold">Gemeinschaft *</label>
+              <select
+                id="admin-lend-community"
+                value={community}
+                onChange={(e) => setCommunity(e.target.value as CommunityId)}
+                className="input"
+                required
+              >
+                {Object.entries(COMMUNITIES).map(([key, value]) => (
+                  <option key={key} value={key}>{value.name}</option>
+                ))}
+              </select>
             </div>
           )}
 
-          <Modal
-            isOpen={isModalOpen}
-            onClose={() => setIsModalOpen(false)}
-            title={editingItem ? 'Artikel bearbeiten' : 'Neuer Artikel'}
-            size="lg"
-          >
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-[14px] font-medium mb-2 text-[#1d1d1f]">Name *</label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="input"
-                  required
-                />
-              </div>
+          <div>
+            <label htmlFor="admin-lend-available" className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5">
+              <input
+                id="admin-lend-available"
+                type="checkbox"
+                checked={formData.available}
+                onChange={(e) => setFormData({ ...formData, available: e.target.checked })}
+                className="h-5 w-5 rounded border-[var(--color-border-strong)]"
+              />
+              <span className="text-[0.82rem] font-medium">Verfügbar</span>
+            </label>
+          </div>
 
-              <div>
-                <label className="block text-[14px] font-medium mb-2 text-[#1d1d1f]">Beschreibung</label>
-                <textarea
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="input min-h-[100px]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[14px] font-medium mb-2 text-[#1d1d1f]">Kategorie *</label>
-                <select
-                  value={formData.category}
-                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="input"
-                  required
-                >
-                  {CATEGORIES.map(cat => (
-                    <option key={cat} value={cat}>{CATEGORY_LABELS[cat]}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[14px] font-medium mb-2 text-[#1d1d1f]">Kontaktinfo</label>
-                <input
-                  type="text"
-                  value={formData.contact}
-                  onChange={(e) => setFormData({ ...formData, contact: e.target.value })}
-                  className="input"
-                  placeholder="E-Mail oder Name"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[14px] font-medium mb-2 text-[#1d1d1f]">Bild (optional, max. 1 MB)</label>
-                <ImageUpload
-                  onImageSelect={setImageFile}
-                  currentImage={editingItem?.image_url || null}
-                />
-              </div>
-
-              {isSuperadmin && (
-                <div>
-                  <label className="block text-[14px] font-medium mb-2 text-[#1d1d1f]">Gemeinschaft *</label>
-                  <select
-                    value={community}
-                    onChange={(e) => setCommunity(e.target.value as CommunityId)}
-                    className="input"
-                    required
-                  >
-                    {Object.entries(COMMUNITIES).map(([key, value]) => (
-                      <option key={key} value={key}>{value.name}</option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              <div>
-                <label className="flex items-center gap-3">
-                  <input
-                    type="checkbox"
-                    checked={formData.available}
-                    onChange={(e) => setFormData({ ...formData, available: e.target.checked })}
-                    className="w-5 h-5 rounded border-[#d2d2d7]"
-                  />
-                  <span className="text-[14px] font-medium text-[#1d1d1f]">Verfügbar</span>
-                </label>
-              </div>
-
-              <div className="flex gap-3 pt-4">
-                <button type="submit" className="btn-primary flex-1">
-                  {editingItem ? 'Aktualisieren' : 'Erstellen'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="btn-secondary"
-                >
-                  Abbrechen
-                </button>
-              </div>
-            </form>
-          </Modal>
-        </div>
-      </section>
+          <div className="flex flex-col gap-2 border-t border-[var(--color-border)] pt-4 sm:flex-row">
+            <button type="submit" className="btn-primary flex-1">
+              {editingItem ? 'Aktualisieren' : 'Erstellen'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              className="btn-secondary"
+            >
+              Abbrechen
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   )
 }

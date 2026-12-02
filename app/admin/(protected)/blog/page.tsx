@@ -1,14 +1,22 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import {
+  Loader2,
+  Newspaper,
+  Pencil,
+  Plus,
+  Send,
+  Trash2,
+  Undo2,
+} from 'lucide-react'
 import Modal from '@/components/Modal'
 import ImageUpload from '@/components/ImageUpload'
 import { slugify } from '@/lib/utils/slugify'
 import { formatDate } from '@/lib/utils/dateFormat'
 import { uploadImage, deleteImage } from '@/lib/utils/imageUpload'
 import { COMMUNITIES, type CommunityId } from '@/lib/constants'
-import { getAdminAccess } from '@/lib/auth/admin'
+import { adminApiFetch, adminSession } from '@/app/api/admin/_shared/client'
 
 interface BlogPost {
   id: string
@@ -40,22 +48,32 @@ export default function AdminBlogPage() {
     excerpt: ''
   })
 
-  const [supabase] = useState(() => createClient())
-
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      const access = getAdminAccess(data.user)
-      setIsSuperadmin(access.isSuperadmin)
+    let active = true
 
-      if (access.isSuperadmin) {
-        setCommunityFilter('alle')
-      } else if (access.community) {
-        setCommunity(access.community)
-        setCommunityFilter(access.community)
+    adminSession().then((result) => {
+      if (!active) {
+        return
       }
+
+      if (result.ok) {
+        setIsSuperadmin(result.data.isSuperadmin)
+
+        if (result.data.isSuperadmin) {
+          setCommunityFilter('alle')
+        } else if (result.data.community) {
+          setCommunity(result.data.community)
+          setCommunityFilter(result.data.community)
+        }
+      }
+
       setAccessResolved(true)
     })
-  }, [supabase])
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   const fetchPosts = useCallback(async () => {
     if (!accessResolved) {
@@ -64,27 +82,27 @@ export default function AdminBlogPage() {
 
     setLoading(true)
 
-    let query = supabase
-      .from('blog_posts')
-      .select('*')
-      .order('created_at', { ascending: false })
+    const params = new URLSearchParams()
 
     if (!isSuperadmin) {
-      query = query.eq('community', community)
+      params.set('community', community)
     } else if (communityFilter !== 'alle') {
-      query = query.eq('community', communityFilter)
+      params.set('community', communityFilter)
     }
 
-    const { data, error } = await query
+    const query = params.toString()
+    const result = await adminApiFetch<BlogPost[]>(
+      `/api/admin/content/blog${query ? `?${query}` : ''}`
+    )
 
-    if (error) {
-      console.error('Error fetching posts:', error)
+    if (result.ok) {
+      setPosts(result.data)
     } else {
-      setPosts(data || [])
+      console.error('Error fetching posts:', result.error)
     }
 
     setLoading(false)
-  }, [supabase, communityFilter, community, isSuperadmin, accessResolved])
+  }, [communityFilter, community, isSuperadmin, accessResolved])
 
   useEffect(() => {
     fetchPosts()
@@ -153,49 +171,26 @@ export default function AdminBlogPage() {
         community
       }
 
-      if (editingPost) {
-        // Update
-        const updateData: any = { ...postData }
+      const result = editingPost
+        ? await adminApiFetch(`/api/admin/content/blog/${editingPost.id}`, {
+            method: 'PATCH',
+            body: JSON.stringify(postData),
+          })
+        : await adminApiFetch('/api/admin/content/blog', {
+            method: 'POST',
+            body: JSON.stringify(postData),
+          })
 
-        // Wenn von Entwurf zu published wechseln, setze published_at
-        if (publish && !editingPost.published) {
-          updateData.published_at = new Date().toISOString()
+      if (!result.ok) {
+        console.error('Error saving post:', result.error)
+
+        if (result.status === 409) {
+          alert('Ein Beitrag mit diesem Titel existiert bereits')
+        } else {
+          alert(`Fehler beim Speichern: ${result.error}`)
         }
 
-        const { error } = await supabase
-          .from('blog_posts')
-          .update(updateData)
-          .eq('id', editingPost.id)
-
-        if (error) {
-          console.error('Error updating post:', error)
-          alert(`Fehler beim Aktualisieren: ${error.message}`)
-          return
-        }
-      } else {
-        // Create
-        const { data: { user } } = await supabase.auth.getUser()
-
-        const insertData: any = {
-          ...postData,
-          created_by: user?.id
-        }
-
-        if (publish) {
-          insertData.published_at = new Date().toISOString()
-        }
-
-        const { error } = await supabase.from('blog_posts').insert(insertData)
-
-        if (error) {
-          console.error('Error creating post:', error)
-          if (error.code === '23505') {
-            alert('Ein Beitrag mit diesem Titel existiert bereits')
-          } else {
-            alert(`Fehler beim Erstellen: ${error.message}`)
-          }
-          return
-        }
+        return
       }
 
       setIsModalOpen(false)
@@ -210,13 +205,12 @@ export default function AdminBlogPage() {
   const handleDelete = async (id: string) => {
     if (!confirm('Beitrag wirklich löschen?')) return
 
-    const { error } = await supabase
-      .from('blog_posts')
-      .delete()
-      .eq('id', id)
+    const result = await adminApiFetch(`/api/admin/content/blog/${id}`, {
+      method: 'DELETE',
+    })
 
-    if (error) {
-      console.error('Error deleting post:', error)
+    if (!result.ok) {
+      console.error('Error deleting post:', result.error)
       alert('Fehler beim Löschen')
       return
     }
@@ -227,21 +221,13 @@ export default function AdminBlogPage() {
   const togglePublish = async (post: BlogPost) => {
     const newPublished = !post.published
 
-    const updateData: any = {
-      published: newPublished
-    }
+    const result = await adminApiFetch(`/api/admin/content/blog/${post.id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ published: newPublished }),
+    })
 
-    if (newPublished && !post.published_at) {
-      updateData.published_at = new Date().toISOString()
-    }
-
-    const { error } = await supabase
-      .from('blog_posts')
-      .update(updateData)
-      .eq('id', post.id)
-
-    if (error) {
-      console.error('Error toggling publish:', error)
+    if (!result.ok) {
+      console.error('Error toggling publish:', result.error)
       alert('Fehler beim Aktualisieren')
       return
     }
@@ -250,159 +236,204 @@ export default function AdminBlogPage() {
   }
 
   return (
-    <div className="py-16">
-      <div className="container-custom">
-        <div className="flex justify-between items-center mb-8">
-          <h1 className="text-4xl font-bold">Blog verwalten</h1>
-          <button onClick={openCreateModal} className="btn-primary">
-            + Neuer Beitrag
+    <div className="space-y-4 sm:space-y-5">
+      <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="app-kicker">Redaktion</p>
+            <h1 className="mb-1.5 text-[1.5rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.8rem]">
+              Blog verwalten
+            </h1>
+            <p className="mb-0 max-w-[48rem] text-[0.85rem] leading-relaxed text-[var(--color-text-muted)]">
+              Beiträge verfassen, als Entwurf speichern und für die Gemeinschaft veröffentlichen.
+            </p>
+          </div>
+          <button onClick={openCreateModal} className="btn-primary w-full shrink-0 sm:w-auto">
+            <Plus aria-hidden="true" className="h-4 w-4" />
+            Neuer Beitrag
           </button>
         </div>
+      </section>
 
-        {isSuperadmin && (
-          <div className="card mb-8">
-            <label className="block text-sm font-medium mb-2">Gemeinschaft</label>
-            <select
-              value={communityFilter}
-              onChange={(e) => setCommunityFilter(e.target.value)}
-              className="input max-w-md"
-            >
-              <option value="alle">Alle</option>
-              <option value="sheridan-junia">Sheridan Park & Junia</option>
-              <option value="wagnisshare">wagnisSHARE</option>
-              <option value="wogenau">WOGENAU</option>
-            </select>
+      <section className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5 sm:p-4" aria-label="Beiträge filtern">
+        <div className={`grid grid-cols-1 gap-3 ${isSuperadmin ? 'md:grid-cols-2' : ''}`}>
+          {isSuperadmin && (
+            <div>
+              <label htmlFor="blog-community-filter" className="mb-1.5 block text-[0.75rem] font-semibold">
+                Gemeinschaft
+              </label>
+              <select
+                id="blog-community-filter"
+                value={communityFilter}
+                onChange={(e) => setCommunityFilter(e.target.value)}
+                className="input"
+              >
+                <option value="alle">Alle</option>
+                <option value="sheridan-junia">Sheridan Park & Junia</option>
+                <option value="wagnisshare">wagnisSHARE</option>
+                <option value="wogenau">WOGENAU</option>
+              </select>
+            </div>
+          )}
+          <div className="flex items-end text-[0.75rem] text-[var(--color-text-muted)]">
+            {loading ? 'Beiträge werden geladen …' : `${posts.length} ${posts.length === 1 ? 'Beitrag' : 'Beiträge'}`}
           </div>
-        )}
+        </div>
+      </section>
 
-        {!accessResolved || loading ? (
-          <div className="text-center py-12">
-            <p className="text-gray-500">Lädt...</p>
-          </div>
-        ) : posts.length === 0 ? (
-          <div className="card text-center py-12">
-            <p className="text-gray-500">Noch keine Beiträge erstellt</p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {posts.map((post) => (
-              <div key={post.id} className="card">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      {post.published ? (
-                        <span className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded">
-                          Veröffentlicht
-                        </span>
-                      ) : (
-                        <span className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded">
-                          Entwurf
-                        </span>
-                      )}
-                      <span className="text-sm text-gray-500">
-                        {post.published_at ? formatDate(post.published_at) : formatDate(post.created_at)}
-                      </span>
-                    </div>
-                    <h3 className="text-xl font-semibold mb-2">{post.title}</h3>
-                    {post.excerpt && (
-                      <p className="text-gray-600 text-sm line-clamp-2">{post.excerpt}</p>
+      {!accessResolved || loading ? (
+        <div className="flex items-center justify-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-10 text-[0.84rem] text-[var(--color-text-muted)]">
+          <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+          Beiträge werden geladen …
+        </div>
+      ) : posts.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface)] px-5 py-10 text-center">
+          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-surface-muted)] text-[var(--color-primary)]">
+            <Newspaper aria-hidden="true" className="h-5 w-5" />
+          </span>
+          <h2 className="mb-1.5 text-[1.15rem] leading-tight">Noch keine Beiträge erstellt</h2>
+          <p className="mb-4 text-[0.82rem] text-[var(--color-text-muted)]">
+            Der erste Beitrag erscheint nach dem Veröffentlichen im öffentlichen Bereich.
+          </p>
+          <button onClick={openCreateModal} className="btn-primary text-[0.8rem]">
+            <Plus aria-hidden="true" className="h-4 w-4" />
+            Beitrag erstellen
+          </button>
+        </div>
+      ) : (
+        <ul className="space-y-2.5">
+          {posts.map((post) => (
+            <li key={post.id} className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5 sm:p-4">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                    <span
+                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[0.62rem] font-semibold ${
+                        post.published
+                          ? 'bg-[var(--color-success-soft)] text-[var(--color-success)]'
+                          : 'bg-[var(--color-warning-soft)] text-[var(--color-warning)]'
+                      }`}
+                    >
+                      {post.published ? 'Veröffentlicht' : 'Entwurf'}
+                    </span>
+                    <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-0.5 text-[0.62rem] font-semibold text-[var(--color-text-muted)]">
+                      {COMMUNITIES[post.community].name}
+                    </span>
+                    <span className="text-[0.68rem] text-[var(--color-text-muted)]">
+                      {post.published_at ? formatDate(post.published_at) : formatDate(post.created_at)}
+                    </span>
+                  </div>
+                  <h2 className="mb-1 text-[1rem] font-semibold leading-snug">{post.title}</h2>
+                  {post.excerpt && (
+                    <p className="mb-0 line-clamp-2 text-[0.78rem] leading-relaxed text-[var(--color-text-muted)]">
+                      {post.excerpt}
+                    </p>
+                  )}
+                </div>
+
+                <div className="grid shrink-0 grid-cols-3 gap-1.5 lg:grid-cols-1">
+                  <button
+                    onClick={() => togglePublish(post)}
+                    className={post.published ? 'btn-secondary text-[0.74rem]' : 'btn-primary text-[0.74rem]'}
+                  >
+                    {post.published ? (
+                      <>
+                        <Undo2 aria-hidden="true" className="h-3.5 w-3.5" />
+                        Zurückziehen
+                      </>
+                    ) : (
+                      <>
+                        <Send aria-hidden="true" className="h-3.5 w-3.5" />
+                        Veröffentlichen
+                      </>
                     )}
-                  </div>
-
-                  <div className="flex flex-col gap-2 min-w-[140px]">
-                    <button
-                      onClick={() => togglePublish(post)}
-                      className={post.published ? 'btn-secondary text-sm' : 'btn bg-green-600 text-white hover:bg-green-700 text-sm'}
-                    >
-                      {post.published ? 'Zurückziehen' : 'Veröffentlichen'}
-                    </button>
-                    <button
-                      onClick={() => openEditModal(post)}
-                      className="btn-secondary text-sm"
-                    >
-                      Bearbeiten
-                    </button>
-                    <button
-                      onClick={() => handleDelete(post.id)}
-                      className="btn-danger text-sm"
-                    >
-                      Löschen
-                    </button>
-                  </div>
+                  </button>
+                  <button onClick={() => openEditModal(post)} className="btn-secondary text-[0.74rem]">
+                    <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+                    Bearbeiten
+                  </button>
+                  <button onClick={() => handleDelete(post.id)} className="btn-danger text-[0.74rem]">
+                    <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                    Löschen
+                  </button>
                 </div>
               </div>
-            ))}
-          </div>
-        )}
+            </li>
+          ))}
+        </ul>
+      )}
 
-        {/* Modal */}
-        <Modal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          title={editingPost ? 'Beitrag bearbeiten' : 'Neuer Beitrag'}
-          size="full"
-        >
-          <form className="space-y-4">
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={editingPost ? 'Beitrag bearbeiten' : 'Neuer Beitrag'}
+        size="full"
+      >
+        <form className="space-y-4">
+          <div>
+            <label htmlFor="blog-title" className="mb-1.5 block text-[0.78rem] font-semibold">Titel *</label>
+            <input
+              id="blog-title"
+              type="text"
+              value={formData.title}
+              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              className="input"
+              required
+            />
+            {formData.title && (
+              <p className="mb-0 mt-1.5 text-[0.72rem] text-[var(--color-text-muted)]">
+                Slug: {slugify(formData.title)}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="blog-excerpt" className="mb-1.5 block text-[0.78rem] font-semibold">Excerpt (Kurzbeschreibung)</label>
+            <textarea
+              id="blog-excerpt"
+              value={formData.excerpt}
+              onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
+              className="input min-h-[80px]"
+              placeholder="Kurze Zusammenfassung für die Übersicht …"
+            />
+          </div>
+
+          <div>
+            <span className="mb-1.5 block text-[0.78rem] font-semibold">Titelbild (optional)</span>
+            <ImageUpload
+              onImageSelect={setImageFile}
+              currentImage={editingPost?.image_url || null}
+            />
+          </div>
+
+          {isSuperadmin && (
             <div>
-              <label className="block text-sm font-medium mb-2">Titel *</label>
-              <input
-                type="text"
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              <label htmlFor="blog-community" className="mb-1.5 block text-[0.78rem] font-semibold">Gemeinschaft *</label>
+              <select
+                id="blog-community"
+                value={community}
+                onChange={(e) => setCommunity(e.target.value as CommunityId)}
                 className="input"
                 required
-              />
-              {formData.title && (
-                <p className="text-xs text-gray-500 mt-1">
-                  Slug: {slugify(formData.title)}
-                </p>
-              )}
+              >
+                {Object.entries(COMMUNITIES).map(([key, value]) => (
+                  <option key={key} value={key}>{value.name}</option>
+                ))}
+              </select>
             </div>
+          )}
 
-            <div>
-              <label className="block text-sm font-medium mb-2">Excerpt (Kurzbeschreibung)</label>
-              <textarea
-                value={formData.excerpt}
-                onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
-                className="input min-h-[80px]"
-                placeholder="Kurze Zusammenfassung für die Übersicht..."
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-2">Titelbild (optional)</label>
-              <ImageUpload
-                onImageSelect={setImageFile}
-                currentImage={editingPost?.image_url || null}
-              />
-            </div>
-
-            {isSuperadmin && (
-              <div>
-                <label className="block text-sm font-medium mb-2">Gemeinschaft *</label>
-                <select
-                  value={community}
-                  onChange={(e) => setCommunity(e.target.value as CommunityId)}
-                  className="input"
-                  required
-                >
-                  {Object.entries(COMMUNITIES).map(([key, value]) => (
-                    <option key={key} value={key}>{value.name}</option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            <div>
-              <label className="block text-sm font-medium mb-2">
-                Inhalt (Markdown unterstützt) *
-              </label>
-              <textarea
-                value={formData.content}
-                onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                className="input min-h-[400px] font-mono text-sm"
-                required
-                placeholder="Markdown-Text hier eingeben...
+          <div>
+            <label htmlFor="blog-content" className="mb-1.5 block text-[0.78rem] font-semibold">
+              Inhalt (Markdown unterstützt) *
+            </label>
+            <textarea
+              id="blog-content"
+              value={formData.content}
+              onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+              className="input min-h-[400px] font-mono text-sm"
+              required
+              placeholder="Markdown-Text hier eingeben...
 
 Beispiele:
 # Überschrift
@@ -414,35 +445,34 @@ Beispiele:
 - Punkt 2
 
 [Link](https://example.com)"
-              />
-            </div>
+            />
+          </div>
 
-            <div className="flex gap-3 pt-4 border-t">
-              <button
-                type="button"
-                onClick={handleSaveDraft}
-                className="btn-secondary flex-1"
-              >
-                Als Entwurf speichern
-              </button>
-              <button
-                type="button"
-                onClick={handlePublish}
-                className="btn bg-green-600 text-white hover:bg-green-700 flex-1"
-              >
-                {editingPost?.published ? 'Aktualisieren' : 'Veröffentlichen'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="btn-secondary"
-              >
-                Abbrechen
-              </button>
-            </div>
-          </form>
-        </Modal>
-      </div>
+          <div className="flex flex-col gap-2 border-t border-[var(--color-border)] pt-4 sm:flex-row">
+            <button
+              type="button"
+              onClick={handleSaveDraft}
+              className="btn-secondary flex-1"
+            >
+              Als Entwurf speichern
+            </button>
+            <button
+              type="button"
+              onClick={handlePublish}
+              className="btn-primary flex-1"
+            >
+              {editingPost?.published ? 'Aktualisieren' : 'Veröffentlichen'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              className="btn-secondary"
+            >
+              Abbrechen
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   )
 }

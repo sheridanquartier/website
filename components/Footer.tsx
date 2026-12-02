@@ -1,99 +1,115 @@
 import Link from 'next/link'
+import Container from '@/components/ui/Container'
+
+const quickLinks = [
+  { href: '/quartier', label: 'Quartier' },
+  { href: '/projekte', label: 'Wohnprojekte' },
+  { href: '/neuigkeiten', label: 'Aktuelles' },
+  { href: '/login', label: 'Bewohnerportal' },
+]
+
+const projectLinks = [
+  { href: '/projekte/sheridan-junia', label: 'Sheridan Park & Junia' },
+  { href: '/projekte/wagnisshare', label: 'wagnisSHARE' },
+  { href: '/projekte/wogenau', label: 'WOGENAU' },
+]
 
 export default function Footer() {
   return (
-    <footer className="mt-28 hidden border-t border-[var(--line)] bg-[linear-gradient(180deg,rgba(247,244,238,0.96)_0%,rgba(232,240,232,0.96)_100%)] py-18 md:block">
-      <div className="container-custom">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-[1.2fr_0.85fr_0.85fr_0.9fr]">
+    <footer className="border-t border-[var(--color-border)] bg-[var(--color-surface)] pb-[calc(6rem+env(safe-area-inset-bottom))] pt-12 md:pb-10">
+      <Container>
+        <div className="grid gap-10 md:grid-cols-[1.4fr_0.8fr_0.9fr_0.7fr]">
           <div>
-            <div className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
-              Sheridan Quartier
+            <div className="flex items-center gap-3">
+              <span className="app-mark" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+              <span className="text-[0.95rem] font-bold tracking-[-0.02em] text-[var(--color-text)]">
+                Sheridan Quartier
+              </span>
             </div>
-            <h3 className="mb-4 mt-3 text-[34px] leading-[1]">Drei Gemeinschaften. Ein gemeinsamer Rhythmus.</h3>
-            <p className="max-w-[440px] text-[15px] leading-[1.8] text-[var(--muted)]">
-              Die Plattform verbindet die drei Projekte im Sheridanpark mit einer ruhigen,
-              verständlichen Struktur für Neuigkeiten, Orientierung und den Alltag im Quartier.
+            <p className="mt-4 max-w-[38ch] text-[0.9rem] leading-relaxed text-[var(--color-text-muted)]">
+              Drei Wohnprojekte im Augsburger Sheridanpark – verbunden durch gemeinsame Räume,
+              geteilte Ressourcen und eine nachbarschaftliche Plattform.
             </p>
           </div>
 
-          <div>
-            <h4 className="mb-4 text-[13px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">Schnellzugriff</h4>
-            <ul className="space-y-3">
-              <li>
-                <Link href="/" className="text-[15px] text-[var(--ink)] hover:text-[var(--accent)]">
-                  Startseite
-                </Link>
-              </li>
-              <li>
-                <Link href="/quartier" className="text-[15px] text-[var(--ink)] hover:text-[var(--accent)]">
-                  Quartierskarte
-                </Link>
-              </li>
-              <li>
-                <Link href="/neuigkeiten" className="text-[15px] text-[var(--ink)] hover:text-[var(--accent)]">
-                  Neuigkeiten
-                </Link>
-              </li>
-              <li>
-                <Link href="/login" className="text-[15px] text-[var(--ink)] hover:text-[var(--accent)]">
-                  Interner Bereich
-                </Link>
-              </li>
+          <nav aria-label="Footer-Navigation">
+            <h2 className="mb-3 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-[var(--color-text-muted)]">
+              Entdecken
+            </h2>
+            <ul className="space-y-1">
+              {quickLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="flex min-h-[44px] items-center text-[0.9rem] text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)] md:min-h-0 md:py-1"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
-          </div>
+          </nav>
 
-          <div>
-            <h4 className="mb-4 text-[13px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">Projekte</h4>
-            <ul className="space-y-3">
-              <li>
-                <Link href="/projekte/sheridan-junia" className="text-[15px] text-[var(--ink)] hover:text-[var(--accent)]">
-                  Sheridan Park & Junia
-                </Link>
-              </li>
-              <li>
-                <Link href="/projekte/wagnisshare" className="text-[15px] text-[var(--ink)] hover:text-[var(--accent)]">
-                  wagnisSHARE
-                </Link>
-              </li>
-              <li>
-                <Link href="/projekte/wogenau" className="text-[15px] text-[var(--ink)] hover:text-[var(--accent)]">
-                  WOGENAU
-                </Link>
-              </li>
+          <nav aria-label="Wohnprojekte">
+            <h2 className="mb-3 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-[var(--color-text-muted)]">
+              Wohnprojekte
+            </h2>
+            <ul className="space-y-1">
+              {projectLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="flex min-h-[44px] items-center text-[0.9rem] text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)] md:min-h-0 md:py-1"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
-          </div>
+          </nav>
 
-          <div>
-            <h4 className="mb-4 text-[13px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">Rechtliches</h4>
-            <ul className="space-y-3">
+          <nav aria-label="Rechtliches">
+            <h2 className="mb-3 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-[var(--color-text-muted)]">
+              Rechtliches
+            </h2>
+            <ul className="space-y-1">
               <li>
-                <Link href="/impressum" className="text-[15px] text-[var(--ink)] hover:text-[var(--accent)]">
+                <Link
+                  href="/impressum"
+                  className="flex min-h-[44px] items-center text-[0.9rem] text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)] md:min-h-0 md:py-1"
+                >
                   Impressum
                 </Link>
               </li>
               <li>
-                <Link href="/datenschutz" className="text-[15px] text-[var(--ink)] hover:text-[var(--accent)]">
+                <Link
+                  href="/datenschutz"
+                  className="flex min-h-[44px] items-center text-[0.9rem] text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)] md:min-h-0 md:py-1"
+                >
                   Datenschutz
                 </Link>
               </li>
-              <li>
-                <Link href="/admin/login" className="text-[15px] text-[var(--ink)] hover:text-[var(--accent)]">
-                  Projekt-Admin
-                </Link>
-              </li>
             </ul>
-          </div>
+          </nav>
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-[var(--line)] pt-6 md:flex-row md:items-center md:justify-between">
-          <p className="mb-0 text-[12px] uppercase tracking-[0.08em] text-[var(--muted)]">
-            © {new Date().getFullYear()} Sheridan Quartier
-          </p>
-          <p className="mb-0 text-[13px] text-[var(--muted)]">
-            Gemeinschaftlich wohnen, organisieren und sichtbar bleiben.
-          </p>
+        <div className="mt-10 flex flex-col gap-3 border-t border-[var(--color-border)] pt-5 text-[0.78rem] text-[var(--color-text-muted)] sm:flex-row sm:items-center sm:justify-between">
+          <p className="mb-0">© {new Date().getFullYear()} Sheridan Quartier</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>Gemeinsam wohnen. Ressourcen teilen.</span>
+            <Link
+              href="/admin/login"
+              className="text-[0.72rem] text-[var(--color-text-muted)] underline decoration-transparent underline-offset-4 transition-colors hover:text-[var(--color-text)] hover:decoration-current"
+            >
+              Projekt-Admin
+            </Link>
+          </div>
         </div>
-      </div>
+      </Container>
     </footer>
   )
 }

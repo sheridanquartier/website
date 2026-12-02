@@ -1,4 +1,5 @@
 import { CATEGORIES, COMMUNITIES, type CommunityId } from '@/lib/constants'
+import { isAllowedImageUrl } from '@/lib/security/imageValidation'
 
 const MAX_TITLE_LENGTH = 120
 const MAX_DESCRIPTION_LENGTH = 3000
@@ -139,18 +140,18 @@ function validateImageUrl(value: unknown): ValidationResult<string | null> {
     return { success: false, error: 'Bild-URL ist ungültig' }
   }
 
-  try {
-    const url = new URL(value)
-    const isSupabaseStorage = /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//i.test(url.href)
-
-    if (!isSupabaseStorage) {
-      return { success: false, error: 'Bild-URL ist ungültig' }
-    }
-
-    return { success: true, data: url.toString() }
-  } catch {
+  // Resident uploads always return the canonical relative protected path.
+  // Absolute, protocol-relative and backslash forms are not part of that
+  // contract and are rejected instead of being normalized into another origin.
+  if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) {
     return { success: false, error: 'Bild-URL ist ungültig' }
   }
+
+  if (!isAllowedImageUrl(value)) {
+    return { success: false, error: 'Bild-URL ist ungültig' }
+  }
+
+  return { success: true, data: value }
 }
 
 export function validatePostPayload(body: unknown): ValidationResult<ValidatedPostPayload> {

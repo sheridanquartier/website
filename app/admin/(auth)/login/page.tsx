@@ -1,6 +1,8 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
+import { ArrowLeft, LockKeyhole, ShieldCheck, UserRound } from 'lucide-react'
 
 export default function AdminLoginPage() {
   const [username, setUsername] = useState('')
@@ -36,81 +38,114 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-warm-white px-4 pb-24 pt-20 md:pb-12">
-      <div className="container-custom max-w-5xl">
-        <div className="section-shell overflow-hidden">
-          <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-8">
-            <div>
-              <span className="eyebrow mb-5">Projektverwaltung</span>
-              <h1 className="max-w-[9ch]">Admin-Bereich</h1>
-              <p className="max-w-[44ch] text-[16px] leading-[1.75] text-[var(--muted)] md:text-[17px] md:leading-[1.8]">
-                Zugang für Community-Admins und Superadmin. Bitte melden Sie sich mit Ihrem
-                Admin-Benutzernamen an, nicht mit dem normalen Bewohnerzugang.
-              </p>
-            </div>
+    <div className="flex min-h-svh flex-col bg-[var(--color-bg)]">
+      <header className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+        <div className="mx-auto flex min-h-14 w-full max-w-[84rem] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <Link
+            href="/admin/login"
+            className="flex min-h-[44px] min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]"
+            aria-label="Administration Sheridan Quartier"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-primary)] text-[var(--color-on-primary)]">
+              <ShieldCheck aria-hidden="true" className="h-[19px] w-[19px]" />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-[0.82rem] font-bold leading-tight">Sheridan Quartier</span>
+              <span className="block truncate text-[0.68rem] font-medium leading-tight text-[var(--color-text-muted)]">
+                Administration
+              </span>
+            </span>
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-[0.76rem] font-semibold text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]"
+          >
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            Zur Website
+          </Link>
+        </div>
+      </header>
 
-            <div className="editorial-panel p-4 md:p-8">
-              <div className="mb-5 rounded-[24px] border border-[var(--line)] bg-white/74 px-4 py-4 md:hidden">
-                <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
-                  Admin-Zugang
-                </p>
-                <p className="mb-0 text-[14px] leading-[1.55] text-[var(--ink)]">
-                  Bitte mit Admin-Benutzername anmelden, nicht mit dem normalen Bewohnerzugang.
-                </p>
-              </div>
+      <main className="flex flex-1 items-center justify-center px-4 py-8">
+        <div className="w-full max-w-[26rem]">
+          <div className="mb-5 text-center">
+            <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--color-surface-muted)] text-[var(--color-primary)]">
+              <LockKeyhole aria-hidden="true" className="h-5 w-5" />
+            </span>
+            <h1 className="mb-1.5 text-[1.5rem] font-bold leading-tight">Admin-Anmeldung</h1>
+            <p className="mb-0 text-[0.82rem] leading-relaxed text-[var(--color-text-muted)]">
+              Für Community-Admins und Superadmin. Dieser Zugang ist nicht der normale Bewohnerbereich.
+            </p>
+          </div>
 
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div>
-                  <label htmlFor="username" className="mb-2 block text-[13px] font-semibold uppercase tracking-[0.06em] text-[#1d1d1f]">
-                    Benutzername
-                  </label>
+          <form onSubmit={handleSubmit} className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5">
+            <div className="space-y-4">
+              <div>
+                <label htmlFor="username" className="mb-1.5 block text-[0.78rem] font-semibold">
+                  Benutzername
+                </label>
+                <div className="relative">
+                  <UserRound aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-muted)]" />
                   <input
                     id="username"
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="input min-h-[56px] rounded-[20px] text-[17px]"
-                    placeholder="WagnisShare"
+                    className="input pl-9"
+                    placeholder="Admin-Benutzername"
                     required
                     autoFocus
                     autoCapitalize="none"
                     autoCorrect="off"
+                    autoComplete="username"
                   />
                 </div>
+              </div>
 
-                <div>
-                  <label htmlFor="password" className="mb-2 block text-[13px] font-semibold uppercase tracking-[0.06em] text-[#1d1d1f]">
-                    Passwort
-                  </label>
+              <div>
+                <label htmlFor="password" className="mb-1.5 block text-[0.78rem] font-semibold">
+                  Passwort
+                </label>
+                <div className="relative">
+                  <LockKeyhole aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-muted)]" />
                   <input
                     id="password"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="input min-h-[56px] rounded-[20px] text-[17px]"
+                    className="input pl-9"
                     placeholder="Passwort"
                     required
+                    autoComplete="current-password"
                   />
                 </div>
+              </div>
 
-                {error && (
-                  <div className="rounded-[20px] border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700">
-                    {error}
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="btn-primary w-full min-h-[56px] rounded-[20px] text-[15px]"
+              {error && (
+                <div
+                  role="alert"
+                  aria-live="assertive"
+                  className="rounded-lg border border-[var(--color-error)] bg-[var(--color-error-soft)] px-3.5 py-2.5 text-[0.8rem] text-[var(--color-error)]"
                 >
-                  {loading ? 'Wird angemeldet...' : 'Anmelden'}
-                </button>
-              </form>
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {loading ? 'Wird angemeldet …' : 'Anmelden'}
+              </button>
             </div>
-          </div>
+          </form>
+
+          <p className="mb-0 mt-4 text-center text-[0.72rem] leading-relaxed text-[var(--color-text-muted)]">
+            Bewohnerinnen und Bewohner nutzen den gemeinsamen Zugang über die Startseite.
+          </p>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

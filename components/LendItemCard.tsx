@@ -38,6 +38,7 @@ export default function LendItemCard({
             alt={name}
             fill
             className="object-cover"
+            unoptimized
           />
         </div>
       )}

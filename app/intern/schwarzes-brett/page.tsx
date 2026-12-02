@@ -1,14 +1,14 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { ClipboardList, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import PostCard from '@/components/PostCard'
 import Modal from '@/components/Modal'
 import ImageUpload from '@/components/ImageUpload'
+import FilterBar from '@/components/FilterBar'
+import Toast from '@/components/Toast'
 import { uploadInternalImage } from '@/lib/utils/imageUpload'
 import { COMMUNITIES, CATEGORIES, type CommunityId } from '@/lib/constants'
-import AppListSkeleton from '@/components/AppListSkeleton'
-import AppEmptyState from '@/components/AppEmptyState'
 
 interface Post {
   id: string
@@ -65,8 +65,6 @@ export default function SchwarzesBrettPage() {
     expires_days: '30',
   })
 
-  const [supabase] = useState(() => createClient())
-
   useEffect(() => {
     const stored = window.localStorage.getItem(OWNED_POSTS_KEY)
     if (stored) {
@@ -108,30 +106,35 @@ export default function SchwarzesBrettPage() {
   const fetchPosts = useCallback(async () => {
     setLoading(true)
 
-    let query = supabase
-      .from('posts')
-      .select('id, title, description, type, category, offer, seek, community, contact_name, contact_info, expires_at, created_at, image_url')
-      .gt('expires_at', new Date().toISOString())
-      .order('created_at', { ascending: false })
+    try {
+      const params = new URLSearchParams()
 
-    if (typeFilter !== 'alle') {
-      query = query.eq('type', typeFilter)
-    }
+      if (typeFilter !== 'alle') {
+        params.set('type', typeFilter)
+      }
 
-    if (communityFilter !== 'alle') {
-      query = query.eq('community', communityFilter)
-    }
+      if (communityFilter !== 'alle') {
+        params.set('community', communityFilter)
+      }
 
-    const { data, error } = await query
+      const queryString = params.toString()
+      const response = await fetch(
+        `/api/intern/posts${queryString ? `?${queryString}` : ''}`,
+        { cache: 'no-store' }
+      )
 
-    if (error) {
+      if (!response.ok) {
+        console.error('Error fetching posts:', response.status)
+      } else {
+        const data = await response.json()
+        setPosts(Array.isArray(data) ? (data as Post[]) : [])
+      }
+    } catch (error) {
       console.error('Error fetching posts:', error)
-    } else {
-      setPosts((data || []) as Post[])
+    } finally {
+      setLoading(false)
     }
-
-    setLoading(false)
-  }, [supabase, typeFilter, communityFilter])
+  }, [typeFilter, communityFilter])
 
   useEffect(() => {
     fetchPosts()
@@ -238,212 +241,261 @@ export default function SchwarzesBrettPage() {
   }
 
   return (
-    <div className="pt-[calc(4.5rem+env(safe-area-inset-top))] pb-24 md:pt-28">
-      <div className="container-custom space-y-6 md:space-y-8">
-        <div className="section-shell">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <span className="eyebrow mb-4 hidden md:inline-flex">Teilen & Finden</span>
-              <h1 className="mb-3 hidden max-w-[12ch] md:block">Schwarzes Brett im Quartier.</h1>
-              <p className="mb-0 max-w-[38rem] text-[14px] leading-[1.55] text-[var(--muted)] md:text-[18px] md:leading-[1.7]">
-                Angebote, Gesuche und Tauschangebote schnell durchsuchen oder direkt selbst einstellen.
-              </p>
+    <div className="space-y-4 sm:space-y-5">
+      <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="app-kicker">Teilen & Finden</p>
+            <h1 className="mb-1.5 text-[1.55rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.85rem]">
+              Schwarzes Brett
+            </h1>
+            <p className="mb-0 max-w-[42rem] text-[0.85rem] leading-relaxed text-[var(--color-text-muted)]">
+              Angebote, Gesuche und Tauschangebote aus der Nachbarschaft durchsuchen oder selbst etwas einstellen.
+            </p>
+          </div>
+          <button onClick={openCreateModal} className="btn-primary w-full shrink-0 sm:w-auto">
+            <Plus aria-hidden="true" className="h-4 w-4" />
+            Neuer Eintrag
+          </button>
+        </div>
+      </section>
+
+      <FilterBar
+        title="Einträge filtern"
+        description={loading ? 'Einträge werden geladen …' : `${posts.length} aktive Einträge in dieser Auswahl`}
+        actions={
+          (typeFilter !== 'alle' || communityFilter !== 'alle') ? (
+            <button
+              type="button"
+              onClick={() => { setTypeFilter('alle'); setCommunityFilter('alle') }}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-[0.75rem] font-semibold text-[var(--color-accent)] transition-colors hover:bg-[var(--color-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]"
+            >
+              <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
+              Zurücksetzen
+            </button>
+          ) : null
+        }
+      >
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label htmlFor="post-type-filter" className="mb-1.5 block text-[0.75rem] font-semibold text-[var(--color-text)]">
+              Art
+            </label>
+            <select
+              id="post-type-filter"
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              className="input"
+            >
+              <option value="alle">Alle</option>
+              <option value="angebot">Angebote</option>
+              <option value="gesuch">Gesuche</option>
+              <option value="tausch">Tauschangebote</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="post-community-filter" className="mb-1.5 block text-[0.75rem] font-semibold text-[var(--color-text)]">
+              Gemeinschaft
+            </label>
+            <select
+              id="post-community-filter"
+              value={communityFilter}
+              onChange={(e) => setCommunityFilter(e.target.value)}
+              className="input"
+            >
+              <option value="alle">Alle</option>
+              {Object.entries(COMMUNITIES).map(([key, value]) => (
+                <option key={key} value={key}>{value.name}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </FilterBar>
+
+      {loading ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Einträge werden geladen">
+          {[0, 1, 2].map((index) => (
+            <div key={index} className="animate-pulse rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+              <div className="mb-3 flex gap-2">
+                <div className="h-6 w-24 rounded-full bg-[var(--color-surface-muted)]" />
+                <div className="h-6 w-16 rounded-full bg-[var(--color-surface-muted)]" />
+              </div>
+              <div className="mb-2 h-6 w-4/5 rounded bg-[var(--color-surface-muted)]" />
+              <div className="mb-1.5 h-4 w-full rounded bg-[var(--color-surface-muted)]" />
+              <div className="mb-1.5 h-4 w-5/6 rounded bg-[var(--color-surface-muted)]" />
+              <div className="mt-4 h-4 w-1/2 rounded bg-[var(--color-surface-muted)]" />
             </div>
-            <button onClick={openCreateModal} className="btn-primary w-full md:w-auto">
-              + Neuer Eintrag
+          ))}
+        </div>
+      ) : posts.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface)] px-5 py-10 text-center">
+          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-surface-muted)] text-[var(--color-primary)]">
+            <ClipboardList aria-hidden="true" className="h-5 w-5" />
+          </span>
+          <h2 className="mb-1.5 text-[1.2rem] leading-tight">Noch keine passenden Einträge</h2>
+          <p className="mx-auto mb-5 max-w-[34rem] text-[0.84rem] leading-relaxed text-[var(--color-text-muted)]">
+            Für diese Auswahl ist gerade nichts aktiv. Setzen Sie die Filter zurück oder stellen Sie direkt selbst etwas ein.
+          </p>
+          <div className="flex flex-col justify-center gap-2 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => { setTypeFilter('alle'); setCommunityFilter('alle') }}
+              className="btn-secondary"
+            >
+              Filter zurücksetzen
+            </button>
+            <button type="button" onClick={openCreateModal} className="btn-primary">
+              <Plus aria-hidden="true" className="h-4 w-4" />
+              Eintrag erstellen
             </button>
           </div>
         </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {posts.map((post) => (
+            <div key={post.id} className="space-y-2.5">
+              <PostCard
+                title={post.title}
+                description={post.description}
+                type={post.type}
+                category={post.category}
+                offer={post.offer}
+                seek={post.seek}
+                community={post.community}
+                contactName={post.contact_name}
+                contactInfo={post.contact_info}
+                expiresAt={post.expires_at}
+                createdAt={post.created_at}
+                imageUrl={post.image_url}
+              />
+              {ownedPostIds.includes(post.id) && (
+                <div className="grid grid-cols-2 gap-2">
+                  <button onClick={() => openEditModal(post)} className="btn-secondary text-[0.78rem]">
+                    <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+                    Bearbeiten
+                  </button>
+                  <button onClick={() => handleDelete(post.id)} className="btn-danger text-[0.78rem]">
+                    <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                    Löschen
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
 
-        <div className="editorial-panel p-4 md:p-6">
-          <div className="mb-4 flex items-center justify-between gap-4">
-            <div>
-              <div className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
-                Filter
-              </div>
-              <p className="mb-0 text-[14px] text-[var(--muted)]">
-                {loading ? 'Lädt Einträge…' : `${posts.length} aktive Einträge`}
-              </p>
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false)
+          resetForm()
+        }}
+        title={editingPost ? 'Eintrag bearbeiten' : 'Neuer Eintrag'}
+        size="lg"
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {formError && (
+            <div
+              role="alert"
+              className="rounded-lg border border-[var(--color-error)] bg-[var(--color-error-soft)] px-3.5 py-2.5 text-[0.8rem] text-[var(--color-error)]"
+            >
+              {formError}
             </div>
+          )}
+
+          <div>
+            <label htmlFor="post-title" className="mb-1.5 block text-[0.78rem] font-semibold">Titel *</label>
+            <input id="post-title" type="text" value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} className="input" required />
+            <p className="mb-0 mt-1.5 text-[0.72rem] text-[var(--color-text-muted)]">Beschreiben Sie kurz und konkret, worum es geht.</p>
           </div>
-          <div className="grid grid-cols-2 gap-2.5 md:gap-4">
+
+          <div>
+            <label htmlFor="post-description" className="mb-1.5 block text-[0.78rem] font-semibold">Beschreibung *</label>
+            <textarea id="post-description" value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} className="input min-h-[120px]" required />
+          </div>
+
+          <div>
+            <label htmlFor="post-type" className="mb-1.5 block text-[0.78rem] font-semibold">Art *</label>
+            <select id="post-type" value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value as Post['type'] })} className="input" required>
+              <option value="angebot">Angebot</option>
+              <option value="gesuch">Gesuch</option>
+              <option value="tausch">Zum Tausch anbieten</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="post-category" className="mb-1.5 block text-[0.78rem] font-semibold">Kategorie *</label>
+            <select id="post-category" value={formData.category} onChange={(e) => setFormData({ ...formData, category: e.target.value })} className="input" required>
+              {CATEGORIES.map((category) => (
+                <option key={category} value={category}>{category}</option>
+              ))}
+            </select>
+          </div>
+
+          {formData.type === 'tausch' && (
+            <fieldset className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <legend className="mb-2 text-[0.78rem] font-semibold">Tauschdetails</legend>
+              <div>
+                <label htmlFor="post-offer" className="mb-1.5 block text-[0.78rem] font-semibold">Ich biete</label>
+                <input id="post-offer" type="text" value={formData.offer} onChange={(e) => setFormData({ ...formData, offer: e.target.value })} className="input" />
+              </div>
+              <div>
+                <label htmlFor="post-seek" className="mb-1.5 block text-[0.78rem] font-semibold">Ich suche</label>
+                <input id="post-seek" type="text" value={formData.seek} onChange={(e) => setFormData({ ...formData, seek: e.target.value })} className="input" />
+              </div>
+            </fieldset>
+          )}
+
+          <div>
+            <span className="mb-1.5 block text-[0.78rem] font-semibold">Bild (optional)</span>
+            <ImageUpload onImageSelect={setImageFile} currentImage={editingPost?.image_url || null} />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium mb-2">Art</label>
-              <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="input">
-                <option value="alle">Alle</option>
-                <option value="angebot">Angebote</option>
-                <option value="gesuch">Gesuche</option>
-                <option value="tausch">Tauschangebote</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-2">Gemeinschaft</label>
-              <select value={communityFilter} onChange={(e) => setCommunityFilter(e.target.value)} className="input">
-                <option value="alle">Alle</option>
+              <label htmlFor="post-community" className="mb-1.5 block text-[0.78rem] font-semibold">Gemeinschaft *</label>
+              <select id="post-community" value={formData.community} onChange={(e) => setFormData({ ...formData, community: e.target.value as CommunityId })} className="input" required>
                 {Object.entries(COMMUNITIES).map(([key, value]) => (
                   <option key={key} value={key}>{value.name}</option>
                 ))}
               </select>
             </div>
-          </div>
-        </div>
-
-        {loading ? (
-          <AppListSkeleton count={3} />
-        ) : posts.length === 0 ? (
-          <AppEmptyState
-            title="Noch keine passenden Einträge"
-            description="Für diese Auswahl ist gerade nichts aktiv. Sie können die Filter zurücksetzen oder direkt selbst etwas einstellen."
-            secondaryLabel="Filter zurücksetzen"
-            onSecondary={() => { setTypeFilter('alle'); setCommunityFilter('alle') }}
-            primaryLabel="Suchen, anbieten oder tauschen"
-            onPrimary={openCreateModal}
-          />
-        ) : (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 md:gap-6">
-            {posts.map((post) => (
-              <div key={post.id} className="space-y-3">
-                <PostCard
-                  title={post.title}
-                  description={post.description}
-                  type={post.type}
-                  category={post.category}
-                  offer={post.offer}
-                  seek={post.seek}
-                  community={post.community}
-                  contactName={post.contact_name}
-                  contactInfo={post.contact_info}
-                  expiresAt={post.expires_at}
-                  createdAt={post.created_at}
-                  imageUrl={post.image_url}
-                />
-                {ownedPostIds.includes(post.id) && (
-                  <div className="grid grid-cols-2 gap-3">
-                    <button onClick={() => openEditModal(post)} className="btn-secondary flex-1 text-sm">
-                      Bearbeiten
-                    </button>
-                    <button onClick={() => handleDelete(post.id)} className="btn-danger flex-1 text-sm">
-                      Löschen
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-
-        <Modal
-          isOpen={isModalOpen}
-          onClose={() => {
-            setIsModalOpen(false)
-            resetForm()
-          }}
-          title={editingPost ? 'Eintrag bearbeiten' : 'Neuer Eintrag'}
-          size="lg"
-        >
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {formError && (
-              <div className="rounded-2xl border border-[#ff3b30] bg-[#ff3b30]/10 px-4 py-3 text-[14px] text-[#b42318]">
-                {formError}
-              </div>
-            )}
-
             <div>
-              <label className="block text-sm font-medium mb-2">Titel *</label>
-              <input type="text" value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} className="input" required />
-              <p className="mt-2 text-[13px] text-[var(--muted)]">Beschreiben Sie kurz und konkret, worum es geht.</p>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-2">Beschreibung *</label>
-              <textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} className="input min-h-[120px]" required />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-2">Art *</label>
-              <select value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value as Post['type'] })} className="input" required>
-                <option value="angebot">Angebot</option>
-                <option value="gesuch">Gesuch</option>
-                <option value="tausch">Zum Tausch anbieten</option>
+              <label htmlFor="post-expires" className="mb-1.5 block text-[0.78rem] font-semibold">Gültig für *</label>
+              <select id="post-expires" value={formData.expires_days} onChange={(e) => setFormData({ ...formData, expires_days: e.target.value })} className="input" required>
+                <option value="7">7 Tage</option>
+                <option value="14">14 Tage</option>
+                <option value="30">30 Tage</option>
+                <option value="60">60 Tage</option>
+                <option value="90">90 Tage</option>
               </select>
             </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-2">Kategorie *</label>
-              <select value={formData.category} onChange={(e) => setFormData({ ...formData, category: e.target.value })} className="input" required>
-                {CATEGORIES.map((category) => (
-                  <option key={category} value={category}>{category}</option>
-                ))}
-              </select>
-            </div>
-
-            {formData.type === 'tausch' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium mb-2">Ich biete</label>
-                  <input type="text" value={formData.offer} onChange={(e) => setFormData({ ...formData, offer: e.target.value })} className="input" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Ich suche</label>
-                  <input type="text" value={formData.seek} onChange={(e) => setFormData({ ...formData, seek: e.target.value })} className="input" />
-                </div>
-              </div>
-            )}
-
-            <div>
-              <label className="block text-sm font-medium mb-2">Bild (optional)</label>
-              <ImageUpload onImageSelect={setImageFile} currentImage={editingPost?.image_url || null} />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium mb-2">Gemeinschaft *</label>
-                <select value={formData.community} onChange={(e) => setFormData({ ...formData, community: e.target.value as CommunityId })} className="input" required>
-                  {Object.entries(COMMUNITIES).map(([key, value]) => (
-                    <option key={key} value={key}>{value.name}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Gültig für *</label>
-                <select value={formData.expires_days} onChange={(e) => setFormData({ ...formData, expires_days: e.target.value })} className="input" required>
-                  <option value="7">7 Tage</option>
-                  <option value="14">14 Tage</option>
-                  <option value="30">30 Tage</option>
-                  <option value="60">60 Tage</option>
-                  <option value="90">90 Tage</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium mb-2">Ihr Name *</label>
-                <input type="text" value={formData.contact_name} onChange={(e) => setFormData({ ...formData, contact_name: e.target.value })} className="input" required />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Kontakt *</label>
-                <input type="text" value={formData.contact_info} onChange={(e) => setFormData({ ...formData, contact_info: e.target.value })} className="input" required />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 pt-4 sm:grid-cols-[1fr_auto]">
-              <button type="submit" className="btn-primary flex-1">
-                {editingPost ? 'Aktualisieren' : 'Erstellen'}
-              </button>
-              <button type="button" onClick={() => { setIsModalOpen(false); resetForm() }} className="btn-secondary">
-                Abbrechen
-              </button>
-            </div>
-          </form>
-        </Modal>
-
-        {formSuccess && (
-          <div className="fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] left-4 right-4 z-50 rounded-2xl border border-[var(--line)] bg-white px-4 py-3 text-[14px] text-[var(--ink)] shadow-[0_16px_36px_rgba(38,82,62,0.12)] md:bottom-6 md:left-auto md:right-6">
-            {formSuccess}
           </div>
-        )}
-      </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <label htmlFor="post-contact-name" className="mb-1.5 block text-[0.78rem] font-semibold">Ihr Name *</label>
+              <input id="post-contact-name" type="text" value={formData.contact_name} onChange={(e) => setFormData({ ...formData, contact_name: e.target.value })} className="input" required />
+            </div>
+            <div>
+              <label htmlFor="post-contact-info" className="mb-1.5 block text-[0.78rem] font-semibold">Kontakt *</label>
+              <input id="post-contact-info" type="text" value={formData.contact_info} onChange={(e) => setFormData({ ...formData, contact_info: e.target.value })} className="input" required />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 pt-2 sm:grid-cols-[1fr_auto]">
+            <button type="submit" className="btn-primary">
+              {editingPost ? 'Aktualisieren' : 'Erstellen'}
+            </button>
+            <button type="button" onClick={() => { setIsModalOpen(false); resetForm() }} className="btn-secondary">
+              Abbrechen
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {formSuccess && <Toast message={formSuccess} tone="success" onDismiss={() => setFormSuccess('')} />}
     </div>
   )
 }

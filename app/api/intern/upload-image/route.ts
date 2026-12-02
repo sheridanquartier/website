@@ -1,69 +1,83 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createAdminClient } from '@/lib/supabase/server'
-import { getInternalOwner, getInternalSession } from '@/lib/auth/internal'
+import { rejectCrossOriginRequest } from '@/lib/security/csrf'
+import {
+  contentTypeForImageType,
+  detectImageType,
+  mimeTypeMatchesImageType,
+  sanitizeStorageFileName,
+} from '@/lib/security/imageValidation'
+import { resolveStorageActor } from '@/lib/storage/access'
+import { buildProtectedFileUrl } from '@/lib/storage/fileUrl'
+import { putImageObject } from '@/lib/storage/imageStorage'
+
+export const runtime = 'nodejs'
 
 const MAX_FILE_SIZE = 1024 * 1024
-const ALLOWED_TYPES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp'])
-
-function sanitizeFileName(name: string) {
-  return name.replace(/[^a-z0-9.]/gi, '-').toLowerCase()
-}
-
-function extensionForType(type: string) {
-  switch (type) {
-    case 'image/jpeg':
-    case 'image/jpg':
-      return 'jpg'
-    case 'image/png':
-      return 'png'
-    case 'image/webp':
-      return 'webp'
-    default:
-      return 'bin'
-  }
-}
+const ALLOWED_DECLARED_TYPES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp'])
+const INVALID_IMAGE_ERROR = 'Bitte JPG, PNG oder WebP hochladen'
 
 export async function POST(request: NextRequest) {
-  const session = await getInternalSession()
-  const ownerId = await getInternalOwner()
-
-  if (!session || !ownerId) {
-    return NextResponse.json({ error: 'Nicht autorisiert' }, { status: 401 })
+  const crossOriginResponse = rejectCrossOriginRequest(request)
+  if (crossOriginResponse) {
+    return crossOriginResponse
   }
 
-  const formData = await request.formData()
-  const file = formData.get('file')
+  const authResult = await resolveStorageActor()
 
-  if (!(file instanceof File)) {
-    return NextResponse.json({ error: 'Keine Datei gefunden' }, { status: 400 })
+  if (!authResult.ok) {
+    const status = authResult.reason === 'server_error' ? 500 : 401
+    return NextResponse.json(
+      { error: status === 500 ? 'Interner Serverfehler' : 'Nicht autorisiert' },
+      { status }
+    )
   }
 
-  if (!ALLOWED_TYPES.has(file.type)) {
-    return NextResponse.json({ error: 'Bitte JPG, PNG oder WebP hochladen' }, { status: 400 })
-  }
+  const actor = authResult.actor
 
-  if (file.size > MAX_FILE_SIZE) {
-    return NextResponse.json({ error: 'Das Bild ist zu groß. Maximal 1 MB.' }, { status: 400 })
-  }
+  try {
+    const formData = await request.formData()
+    const file = formData.get('file')
 
-  const extension = extensionForType(file.type)
-  const originalName = sanitizeFileName(file.name.replace(/\.[^.]+$/, '')) || 'bild'
-  const filePath = `internal/${ownerId}/${Date.now()}-${originalName}.${extension}`
-  const buffer = Buffer.from(await file.arrayBuffer())
-  const supabase = createAdminClient()
+    if (!(file instanceof File)) {
+      return NextResponse.json({ error: 'Keine Datei gefunden' }, { status: 400 })
+    }
 
-  const { error } = await supabase.storage
-    .from('quartier-images')
-    .upload(filePath, buffer, {
-      contentType: file.type,
-      upsert: false,
+    if (!ALLOWED_DECLARED_TYPES.has(file.type.toLowerCase())) {
+      return NextResponse.json({ error: INVALID_IMAGE_ERROR }, { status: 400 })
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      return NextResponse.json({ error: 'Das Bild ist zu groß. Maximal 1 MB.' }, { status: 400 })
+    }
+
+    const buffer = Buffer.from(await file.arrayBuffer())
+
+    if (buffer.length === 0 || buffer.length > MAX_FILE_SIZE) {
+      return NextResponse.json({ error: 'Das Bild ist zu groß. Maximal 1 MB.' }, { status: 400 })
+    }
+
+    const detectedType = detectImageType(buffer)
+
+    if (!detectedType || !mimeTypeMatchesImageType(file.type, detectedType)) {
+      return NextResponse.json({ error: INVALID_IMAGE_ERROR }, { status: 400 })
+    }
+
+    const originalName = sanitizeStorageFileName(file.name)
+    const objectKey = `${actor.namespace}/${actor.ownerSegment}/${Date.now()}-${originalName}.${detectedType}`
+
+    await putImageObject({
+      key: objectKey,
+      body: buffer,
+      contentType: contentTypeForImageType(detectedType),
     })
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 400 })
+    // Persist only a canonical same-origin relative path. Storing an absolute
+    // origin would bake localhost or a deployment host into content rows.
+    const protectedUrl = buildProtectedFileUrl(objectKey)
+
+    return NextResponse.json({ url: protectedUrl, publicUrl: protectedUrl })
+  } catch (error) {
+    console.error('Upload request failed:', error)
+    return NextResponse.json({ error: 'Upload fehlgeschlagen' }, { status: 500 })
   }
-
-  const { data } = supabase.storage.from('quartier-images').getPublicUrl(filePath)
-
-  return NextResponse.json({ publicUrl: data.publicUrl })
 }

@@ -1,47 +1,45 @@
 import ProjectShowcasePage from '@/components/ProjectShowcasePage'
+import { projectAssets } from '@/lib/projectAssets'
+
+const assets = projectAssets.wogenau
 
 export default function WogenauPage() {
   return (
     <ProjectShowcasePage
-      eyebrow="Augsburger Genossenschaft · Holzhaus · Gemeinschaftsflächen"
+      eyebrow="Augsburger Genossenschaft · Holzbau · Gemeinschaftsflächen"
       title="WOGENAU"
       subtitle="Eine junge Wohnungsbaugenossenschaft aus Augsburg mit starkem Fokus auf bezahlbares, gemeinschaftliches Wohnen."
-      heroImage={{
-        src: '/images/Wogenau/modell_wogenau_2024_foto_c_.jpg.webp',
-        alt: 'WOGENAU im Sheridan Quartier',
-      }}
+      heroImage={assets.hero}
       address="Siegfried-Aufhäuser-Str. 26 · 86157 Augsburg"
       intro={[
         'WOGENAU eG wurde 2019 gegründet, um die Tradition der Augsburger Wohnungsbaugenossenschaften in sozialer Verantwortung weiterzuführen. Nach einem Konzeptvergabeverfahren erhielt die Genossenschaft den Zuschlag für ein Grundstück im Sheridanpark.',
-        'Auf über 4.000 Quadratmetern entsteht ein Holzhaus mit 55 Wohnungen und mehr als 300 Quadratmetern Gemeinschaftsfläche. Gemeinschaftsgarten, Innenhof, Vorplatz und Dachterrasse sind so gedacht, dass sie sowohl das Haus als auch das Quartier stärken.',
+        'Geplant sind zwei Häuser mit vier Geschossen und 55 Wohnungen in Holzbauweise. Mehr als 300 Quadratmeter Gemeinschaftsfläche sollen Begegnung im Haus und im Quartier ermöglichen. Die Fertigstellung ist für Sommer 2026 vorgesehen.',
       ]}
       highlights={[
         {
           label: 'Lokal verankert',
-          text: 'Die Genossenschaft ist in Augsburg entstanden und denkt das Projekt bewusst aus der Stadt heraus.',
+          text: 'Die Genossenschaft ist in Augsburg entstanden und denkt das Projekt aus der Stadt heraus.',
         },
         {
           label: 'Gemeinschaft',
-          text: 'Große Gemeinschaftsflächen im Inneren und außen schaffen Platz für Begegnung und Aktivitäten.',
+          text: 'Über 300 Quadratmeter Gemeinschaftsfläche schaffen Platz für Begegnung und Aktivitäten.',
         },
         {
-          label: 'Bauqualität',
-          text: 'Das Holzhaus wird nach QNG-Energieeffizienzstandard entwickelt.',
+          label: 'Holzbau',
+          text: 'Zwei Häuser mit vier Geschossen werden in Holzbauweise errichtet.',
         },
       ]}
       facts={[
-        { label: 'Umfang', value: '1 Haus · 55 Wohnungen · über 300 m² Gemeinschaftsfläche' },
-        { label: 'Planung', value: 'ARGE Lattke Architekten + BAYR GLATT GUIMARAES Architekten' },
-        { label: 'Standard', value: 'Energieeffizienzhaus nach QNG' },
+        { label: 'Umfang', value: '2 Häuser · 4 Geschosse · 55 Wohnungen' },
+        { label: 'Gemeinschaftsflächen', value: 'Über 300 m²' },
+        { label: 'Bauweise', value: 'Holzbau' },
+        { label: 'Fertigstellung', value: 'Voraussichtlich Sommer 2026' },
       ]}
       website={{
         href: 'https://wogenau.haus',
         label: 'wogenau.haus',
       }}
-      gallery={[
-        { src: '/images/Wogenau/modell_wogenau_2024_foto_c_.jpg.webp', alt: 'Architekturmodell von WOGENAU' },
-        { src: '/images/Wogenau/spatenstich_wogenau.jpeg', alt: 'Spatenstich des Projekts WOGENAU' },
-      ]}
+      gallery={assets.gallery}
     />
   )
 }

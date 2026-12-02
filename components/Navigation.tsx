@@ -1,88 +1,146 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { ChevronDown, Menu, X } from 'lucide-react'
 import { COMMUNITIES } from '@/lib/constants'
 import type { CommunityId } from '@/lib/constants'
-import { getAdminAccess } from '@/lib/auth/admin'
 import MobileAppHeader from '@/components/MobileAppHeader'
+import ActiveNavLink from '@/components/ActiveNavLink'
 
 interface NavigationProps {
   isLoggedIn?: boolean
 }
+
+const projectLinks = [
+  { href: '/projekte/sheridan-junia', label: 'Sheridan Park & Junia' },
+  { href: '/projekte/wagnisshare', label: 'wagnisSHARE' },
+  { href: '/projekte/wogenau', label: 'WOGENAU' },
+]
+
+const navLink =
+  'inline-flex min-h-[44px] items-center rounded-full px-3 text-[0.9rem] font-semibold text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]'
+const navLinkActive = 'bg-[var(--color-surface-muted)] text-[var(--color-primary)]'
 
 export default function Navigation({ isLoggedIn = false }: NavigationProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [projekteOpen, setProjekteOpen] = useState(false)
   const [communityName, setCommunityName] = useState<string>('')
   const pathname = usePathname()
+  const projekteButtonRef = useRef<HTMLButtonElement>(null)
 
   const isActive = (path: string) => pathname === path || pathname.startsWith(path + '/')
   const isInternArea = pathname.startsWith('/intern')
   const isAdminArea = pathname.startsWith('/admin')
-  const isHomePage = pathname === '/'
-  const adminLinks = [
-    { href: '/admin/dashboard', label: 'Dashboard', exact: true },
-    { href: '/admin/blog', label: 'Blog' },
-    { href: '/admin/schwarzes-brett', label: 'Schwarzes Brett' },
-    { href: '/admin/skills', label: 'Skills' },
-    { href: '/admin/verleihpool', label: 'Verleihpool' },
-    { href: '/admin/kalender', label: 'Kalender' },
-  ]
+  const portalHref = isLoggedIn ? '/intern/dashboard' : '/login'
 
-  // Get community name for admin
   useEffect(() => {
-    if (isAdminArea) {
-      const supabase = createClient()
-      supabase.auth.getUser().then(({ data }) => {
-        const access = getAdminAccess(data.user)
-        const community = access.community as CommunityId | null
-        if (access.isSuperadmin) {
-          setCommunityName('Superadmin')
-        } else if (community && COMMUNITIES[community]) {
-          setCommunityName(COMMUNITIES[community].name)
-        } else {
-          setCommunityName('') // Fallback wenn keine Community gefunden
+    setMobileMenuOpen(false)
+    setProjekteOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false)
+        setProjekteOpen(false)
+        projekteButtonRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  // Community-Name für den Admin-Bereich
+  useEffect(() => {
+    if (!isAdminArea) {
+      return
+    }
+
+    let active = true
+
+    fetch('/api/admin/content/session', { credentials: 'same-origin' })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error('Admin-Sitzung konnte nicht geladen werden')
         }
-      }).catch((error) => {
-        console.error('Error loading community name:', error)
-        setCommunityName('') // Fallback bei Fehler
+
+        return (await response.json()) as {
+          community: CommunityId | null
+          isSuperadmin: boolean
+        }
       })
+      .then((data) => {
+        if (!active) {
+          return
+        }
+
+        if (data.isSuperadmin) {
+          setCommunityName('Superadmin')
+        } else if (data.community && COMMUNITIES[data.community]) {
+          setCommunityName(COMMUNITIES[data.community].name)
+        } else {
+          setCommunityName('')
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setCommunityName('')
+        }
+      })
+
+    return () => {
+      active = false
     }
   }, [isAdminArea])
 
+  const handleAdminLogout = async () => {
+    try {
+      await fetch('/api/admin/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+      })
+    } finally {
+      window.location.href = '/'
+    }
+  }
+
   // Admin-Navigation
   if (isAdminArea) {
+    const adminLinks = [
+      { href: '/admin/dashboard', label: 'Dashboard', exact: true },
+      { href: '/admin/blog', label: 'Blog' },
+      { href: '/admin/schwarzes-brett', label: 'Schwarzes Brett' },
+      { href: '/admin/skills', label: 'Skills' },
+      { href: '/admin/verleihpool', label: 'Verleihpool' },
+      { href: '/admin/kalender', label: 'Kalender' },
+    ]
+
     return (
-      <nav className="fixed top-0 left-0 right-0 z-50 h-[calc(3.5rem+env(safe-area-inset-top))] border-b border-[var(--line)] bg-[rgba(252,255,251,0.88)] pt-[env(safe-area-inset-top)] backdrop-blur-[20px] md:h-14 md:pt-0">
+      <nav className="fixed inset-x-0 top-0 z-50 h-[calc(3.5rem+env(safe-area-inset-top))] border-b border-[var(--color-border)] bg-[var(--color-surface)] pt-[env(safe-area-inset-top)] md:h-14 md:pt-0">
         <div className="container-custom h-full">
-          <div className="flex justify-between items-center gap-4 h-full">
-            <div className="flex items-center gap-3 min-w-0">
-              <Link href="/" className="text-[15px] font-medium text-[var(--ink)] whitespace-nowrap">
+          <div className="flex h-full items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <Link href="/" className="whitespace-nowrap text-[0.95rem] font-semibold text-[var(--color-text)]">
                 Sheridan Quartier
               </Link>
-              <span className="text-[var(--line)] text-[13px]">|</span>
-              <span className="text-[13px] font-medium text-[var(--muted)] truncate">
+              <span aria-hidden="true" className="text-[var(--color-border-strong)]">|</span>
+              <span className="truncate text-[0.8rem] font-medium text-[var(--color-text-muted)]">
                 Admin{communityName ? ` — ${communityName}` : ''}
               </span>
             </div>
 
-            <div className="hidden xl:flex items-center gap-3">
-              <div className="flex items-center gap-1 rounded-full bg-[rgba(230,241,231,0.9)] p-1">
+            <div className="hidden items-center gap-3 xl:flex">
+              <div className="flex items-center gap-1 rounded-full bg-[var(--color-surface-muted)] p-1">
                 {adminLinks.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`px-3 py-2 rounded-full text-[12px] font-medium transition-colors ${
-                      link.exact
-                        ? isActive(link.href) && pathname === link.href
-                          ? 'bg-white text-[var(--surface-deep)] shadow-sm'
-                          : 'text-[var(--ink)] hover:text-[var(--surface-deep)]'
-                        : isActive(link.href)
-                          ? 'bg-white text-[var(--surface-deep)] shadow-sm'
-                          : 'text-[var(--ink)] hover:text-[var(--surface-deep)]'
+                    className={`rounded-full px-3 py-2 text-[0.78rem] font-medium transition-colors ${
+                      (link.exact ? pathname === link.href : isActive(link.href))
+                        ? 'bg-[var(--color-surface)] text-[var(--color-primary)] shadow-sm'
+                        : 'text-[var(--color-text)] hover:text-[var(--color-primary)]'
                     }`}
                   >
                     {link.label}
@@ -91,54 +149,49 @@ export default function Navigation({ isLoggedIn = false }: NavigationProps) {
               </div>
 
               <button
-                onClick={async () => {
-                  const supabase = createClient()
-                  await supabase.auth.signOut()
-                  window.location.href = '/'
+                type="button"
+                onClick={() => {
+                  void handleAdminLogout()
                 }}
-                className="px-3 py-2 rounded-full text-[12px] font-medium text-[var(--muted)] hover:bg-[rgba(230,241,231,0.9)] hover:text-[var(--ink)] transition-colors"
+                className="rounded-full px-3 py-2 text-[0.78rem] font-medium text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text)]"
               >
                 Abmelden
               </button>
             </div>
 
-            {/* Mobile Menu Button */}
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="xl:hidden p-2"
-              aria-label="Menü öffnen"
+              type="button"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              className="ui-touch rounded-full text-[var(--color-text)] xl:hidden"
+              aria-label={mobileMenuOpen ? 'Menü schließen' : 'Menü öffnen'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="admin-mobile-menu"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                {mobileMenuOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
-                ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 12h16M4 18h16" />
-                )}
-              </svg>
+              {mobileMenuOpen ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
             </button>
           </div>
 
-          {/* Mobile Menu */}
           {mobileMenuOpen && (
-            <div className="xl:hidden absolute left-0 right-0 top-[calc(3.5rem+env(safe-area-inset-top))] border-b border-[var(--line)] bg-[rgba(252,255,251,0.97)] py-4 px-6 backdrop-blur-[20px] md:top-14">
-              <div className="space-y-5">
-                <div>
-                  <div className="space-y-2">
-                    {adminLinks.map((link) => (
-                      <Link key={link.href} href={link.href} className="block text-[13px] text-[var(--ink)] hover:text-[var(--surface-deep)]">
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-
+            <div
+              id="admin-mobile-menu"
+              className="absolute inset-x-0 top-[calc(3.5rem+env(safe-area-inset-top))] border-b border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-4 xl:hidden md:top-14"
+            >
+              <div className="space-y-1">
+                {adminLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className="flex min-h-[44px] items-center text-[0.9rem] text-[var(--color-text)] hover:text-[var(--color-primary)]"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
                 <button
-                  onClick={async () => {
-                    const supabase = createClient()
-                    await supabase.auth.signOut()
-                    window.location.href = '/'
+                  type="button"
+                  onClick={() => {
+                    void handleAdminLogout()
                   }}
-                  className="block text-left text-[13px] text-[var(--muted)] hover:text-[var(--ink)]"
+                  className="flex min-h-[44px] items-center text-left text-[0.9rem] text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                 >
                   Abmelden
                 </button>
@@ -150,265 +203,203 @@ export default function Navigation({ isLoggedIn = false }: NavigationProps) {
     )
   }
 
-  // Öffentliche Navigation + optionale zweite Leiste
-  return (
-    <>
-      <MobileAppHeader isLoggedIn={isLoggedIn} />
+  // Interner Bereich: bestehende native Navigation bleibt erhalten.
+  if (isInternArea) {
+    const internLinks = [
+      { href: '/intern/dashboard', label: 'Dashboard' },
+      { href: '/intern/schwarzes-brett', label: 'Suchen, anbieten, tauschen' },
+      { href: '/intern/skills', label: 'Skillpool' },
+      { href: '/intern/verleihpool', label: 'Verleihpool' },
+      { href: '/intern/kalender', label: 'Termine' },
+      { href: '/intern/raumbuchungen', label: 'Gemeinschaftsflächen' },
+    ]
 
-      {/* Hauptnavigation (immer sichtbar) */}
-      <nav className="fixed top-0 left-0 right-0 z-50 hidden h-12 border-b border-[var(--line)] bg-[rgba(252,255,251,0.88)] backdrop-blur-[20px] md:block">
-        <div className="container-custom h-full">
-          <div className="flex justify-between items-center h-full">
-            <Link href="/" className="min-w-0">
-              <div className="text-[16px] font-semibold text-[var(--ink)] leading-none">
+    return (
+      <>
+        <MobileAppHeader isLoggedIn={isLoggedIn} />
+        <nav className="fixed inset-x-0 top-0 z-50 hidden h-14 border-b border-[var(--color-border)] bg-[var(--color-surface)] md:block">
+          <div className="container-custom flex h-full items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-5">
+              <Link href="/" className="whitespace-nowrap text-[0.95rem] font-semibold text-[var(--color-text)]">
                 Sheridan Quartier
-              </div>
-              <div className="hidden lg:block mt-1 text-[11px] uppercase tracking-[0.08em] text-[var(--muted)]">
-                Drei Gemeinschaften im Sheridanpark
-              </div>
-            </Link>
-
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-3">
-              <div className="flex items-center gap-1 rounded-full border border-[var(--line)] bg-[rgba(251,248,241,0.8)] p-1">
-                <Link
-                  href="/quartier"
-                  className={`px-3 py-2 rounded-full text-[13px] font-medium transition-colors ${isActive('/quartier') ? 'bg-white text-[var(--surface-deep)] shadow-sm' : 'text-[var(--ink)] hover:text-[var(--surface-deep)]'}`}
-                >
-                  Quartier
-                </Link>
-              {/* Projekte Dropdown */}
-                <div className="relative">
-                  <button
-                    onClick={() => setProjekteOpen(!projekteOpen)}
-                    onBlur={() => setTimeout(() => setProjekteOpen(false), 200)}
-                    className={`px-3 py-2 rounded-full text-[13px] font-medium transition-colors ${isActive('/projekte') ? 'bg-white text-[var(--surface-deep)] shadow-sm' : 'text-[var(--ink)] hover:text-[var(--surface-deep)]'}`}
+              </Link>
+              <div className="flex items-center gap-1">
+                {internLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`rounded-full px-3 py-2 text-[0.8rem] font-medium transition-colors ${
+                      isActive(link.href)
+                        ? 'bg-[var(--color-surface-muted)] text-[var(--color-primary)]'
+                        : 'text-[var(--color-text)] hover:text-[var(--color-primary)]'
+                    }`}
                   >
-                    Projekte
-                  </button>
-                  {projekteOpen && (
-                    <div className="absolute top-full left-0 mt-2 w-64 rounded-[24px] border border-[var(--line)] bg-[rgba(252,255,251,0.97)] py-2 shadow-[0_16px_36px_rgba(38,82,62,0.08)] backdrop-blur-[20px]">
-                      <Link
-                        href="/projekte/sheridan-junia"
-                        className="block px-4 py-3 text-[14px] text-[var(--ink)] hover:bg-[rgba(230,241,231,0.75)]"
-                      >
-                        Sheridan Park & Junia
-                      </Link>
-                      <Link
-                        href="/projekte/wagnisshare"
-                        className="block px-4 py-3 text-[14px] text-[var(--ink)] hover:bg-[rgba(230,241,231,0.75)]"
-                      >
-                        wagnisSHARE
-                      </Link>
-                      <Link
-                        href="/projekte/wogenau"
-                        className="block px-4 py-3 text-[14px] text-[var(--ink)] hover:bg-[rgba(230,241,231,0.75)]"
-                      >
-                        WOGENAU
-                      </Link>
-                    </div>
-                  )}
-                </div>
-
-                <Link
-                  href="/neuigkeiten"
-                  className={`px-3 py-2 rounded-full text-[13px] font-medium transition-colors ${isActive('/neuigkeiten') ? 'bg-white text-[var(--surface-deep)] shadow-sm' : 'text-[var(--ink)] hover:text-[var(--surface-deep)]'}`}
-                >
-                  Neuigkeiten
-                </Link>
-              </div>
-
-              {!isLoggedIn && (
-                <Link
-                  href="/login"
-                  className="btn-primary text-[14px] px-4 py-2"
-                >
-                  Interner Bereich
-                </Link>
-              )}
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2"
-              aria-label="Menü öffnen"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                {mobileMenuOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
-                ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 12h16M4 18h16" />
-                )}
-              </svg>
-            </button>
-          </div>
-
-          {/* Mobile Menu */}
-          {mobileMenuOpen && (
-            <div className="md:hidden absolute left-0 right-0 top-[calc(3rem+env(safe-area-inset-top))] border-b border-[var(--line)] bg-[rgba(252,255,251,0.97)] py-4 px-6 backdrop-blur-[20px] md:top-12">
-              <div className="space-y-4">
-                <Link href="/quartier" className="block text-[14px] text-[var(--ink)] hover:text-[var(--surface-deep)]">
-                  Quartier
-                </Link>
-                <div>
-                  <p className="mb-2 text-[12px] font-medium text-[var(--muted)]">Projekte</p>
-                  <div className="space-y-2 pl-4">
-                    <Link href="/projekte/sheridan-junia" className="block text-[14px] text-[var(--ink)] hover:text-[var(--surface-deep)]">
-                      Sheridan Park & Junia
-                    </Link>
-                    <Link href="/projekte/wagnisshare" className="block text-[14px] text-[var(--ink)] hover:text-[var(--surface-deep)]">
-                      wagnisSHARE
-                    </Link>
-                    <Link href="/projekte/wogenau" className="block text-[14px] text-[var(--ink)] hover:text-[var(--surface-deep)]">
-                      WOGENAU
-                    </Link>
-                  </div>
-                </div>
-                <Link href="/neuigkeiten" className="block text-[14px] text-[var(--ink)] hover:text-[var(--surface-deep)]">
-                  Neuigkeiten
-                </Link>
-
-                {!isLoggedIn ? (
-                  <Link href="/login" className="block text-[14px] text-[var(--surface-deep)]">
-                    Interner Bereich
+                    {link.label}
                   </Link>
-                ) : (
-                  <>
-                    <div className="mt-4 border-t border-[var(--line)] pt-4">
-                      <p className="mb-2 text-[12px] font-medium text-[var(--muted)]">Interner Bereich</p>
-                      <div className="space-y-2 pl-4">
-                        <Link href="/intern/dashboard" className="block text-[14px] text-[var(--ink)] hover:text-[var(--surface-deep)]">
-                          Dashboard
-                        </Link>
-                        <Link href="/intern/schwarzes-brett" className="block text-[14px] text-[var(--ink)] hover:text-[var(--surface-deep)]">
-                          Suchen, anbieten, tauschen
-                        </Link>
-                        <Link href="/intern/skills" className="block text-[14px] text-[var(--ink)] hover:text-[var(--surface-deep)]">
-                          Skillpool
-                        </Link>
-                        <Link href="/intern/verleihpool" className="block text-[14px] text-[var(--ink)] hover:text-[var(--surface-deep)]">
-                          Verleihpool
-                        </Link>
-                        <Link href="/intern/kalender" className="block text-[14px] text-[var(--ink)] hover:text-[var(--surface-deep)]">
-                          Termine
-                        </Link>
-                        <Link href="/intern/raumbuchungen" className="block text-[14px] text-[var(--ink)] hover:text-[var(--surface-deep)]">
-                          Gemeinschaftsflächen
-                        </Link>
-                        <form action="/api/auth/logout" method="POST">
-                          <button type="submit" className="block text-[14px] text-[var(--muted)] hover:text-[var(--ink)]">
-                            Abmelden
-                          </button>
-                        </form>
-                      </div>
-                    </div>
-                  </>
-                )}
+                ))}
               </div>
             </div>
-          )}
-        </div>
-      </nav>
-
-      {/* Zweite Navigation (nur im internen Bereich) */}
-      {isLoggedIn && (
-        <div className="fixed left-0 right-0 top-12 z-40 hidden h-10 border-b border-[var(--line)] bg-[rgba(230,241,231,0.82)] md:block">
-          <div className="container-custom h-full">
-            {/* Desktop: normale horizontale Liste */}
-            <div className="hidden md:flex items-center justify-between h-full">
-              <div className="flex items-center gap-6">
-                <Link
-                  href="/intern/dashboard"
-                  className={`text-[14px] transition-colors ${isActive('/intern/dashboard') && pathname === '/intern/dashboard' ? 'text-[var(--surface-deep)]' : 'text-[var(--ink)] hover:text-[var(--surface-deep)]'}`}
-                >
-                  Dashboard
-                </Link>
-                <Link
-                  href="/intern/schwarzes-brett"
-                  className={`text-[14px] transition-colors ${isActive('/intern/schwarzes-brett') ? 'text-[var(--surface-deep)]' : 'text-[var(--ink)] hover:text-[var(--surface-deep)]'}`}
-                >
-                  Suchen, anbieten, tauschen
-                </Link>
-                <Link
-                  href="/intern/skills"
-                  className={`text-[14px] transition-colors ${isActive('/intern/skills') ? 'text-[var(--surface-deep)]' : 'text-[var(--ink)] hover:text-[var(--surface-deep)]'}`}
-                >
-                  Skillpool
-                </Link>
-                <Link
-                  href="/intern/verleihpool"
-                  className={`text-[14px] transition-colors ${isActive('/intern/verleihpool') ? 'text-[var(--surface-deep)]' : 'text-[var(--ink)] hover:text-[var(--surface-deep)]'}`}
-                >
-                  Verleihpool
-                </Link>
-                <Link
-                  href="/intern/kalender"
-                  className={`text-[14px] transition-colors ${isActive('/intern/kalender') ? 'text-[var(--surface-deep)]' : 'text-[var(--ink)] hover:text-[var(--surface-deep)]'}`}
-                >
-                  Termine
-                </Link>
-                <Link
-                  href="/intern/raumbuchungen"
-                  className={`text-[14px] transition-colors ${isActive('/intern/raumbuchungen') ? 'text-[var(--surface-deep)]' : 'text-[var(--ink)] hover:text-[var(--surface-deep)]'}`}
-                >
-                  Gemeinschaftsflächen
-                </Link>
-              </div>
-              <form action="/api/auth/logout" method="POST">
-                <button type="submit" className="text-[12px] text-[var(--muted)] hover:text-[var(--ink)] transition-colors">
-                  Abmelden
-                </button>
-              </form>
-            </div>
-
-            {/* Mobile: horizontal scrollbar */}
-            <div className="scrollbar-none md:hidden flex h-full items-center gap-6 overflow-x-auto overscroll-x-contain whitespace-nowrap px-6 snap-x snap-mandatory">
-              <Link
-                href="/intern/dashboard"
-                className={`snap-start text-[14px] transition-colors ${isActive('/intern/dashboard') && pathname === '/intern/dashboard' ? 'text-[var(--surface-deep)]' : 'text-[var(--ink)]'}`}
-              >
-                Dashboard
-              </Link>
-              <Link
-                href="/intern/schwarzes-brett"
-                className={`snap-start text-[14px] transition-colors ${isActive('/intern/schwarzes-brett') ? 'text-[var(--surface-deep)]' : 'text-[var(--ink)]'}`}
-              >
-                Suchen, anbieten, tauschen
-              </Link>
-              <Link
-                href="/intern/skills"
-                className={`snap-start text-[14px] transition-colors ${isActive('/intern/skills') ? 'text-[var(--surface-deep)]' : 'text-[var(--ink)]'}`}
-              >
-                Skillpool
-              </Link>
-              <Link
-                href="/intern/verleihpool"
-                className={`snap-start text-[14px] transition-colors ${isActive('/intern/verleihpool') ? 'text-[var(--surface-deep)]' : 'text-[var(--ink)]'}`}
-              >
-                Verleihpool
-              </Link>
-              <Link
-                href="/intern/kalender"
-                className={`snap-start text-[14px] transition-colors ${isActive('/intern/kalender') ? 'text-[var(--surface-deep)]' : 'text-[var(--ink)]'}`}
-              >
-                Termine
-              </Link>
-              <Link
-                href="/intern/raumbuchungen"
-                className={`snap-start text-[14px] transition-colors ${isActive('/intern/raumbuchungen') ? 'text-[var(--surface-deep)]' : 'text-[var(--ink)]'}`}
-              >
-                Gemeinschaftsflächen
-              </Link>
-              <form action="/api/auth/logout" method="POST" className="inline snap-start">
-                <button type="submit" className="text-[12px] text-[var(--muted)]">
-                  Abmelden
-                </button>
-              </form>
-            </div>
+            <form action="/api/auth/logout" method="POST">
+              <button type="submit" className="min-h-[44px] text-[0.8rem] text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text)]">
+                Abmelden
+              </button>
+            </form>
           </div>
+        </nav>
+      </>
+    )
+  }
+
+  // Öffentliche Navigation
+  return (
+    <header className="sticky top-0 z-50 border-b border-[var(--color-border)] bg-[var(--color-bg)]">
+      <div className="ui-container flex min-h-[4.25rem] items-center justify-between gap-4">
+        <Link
+          href="/"
+          className="flex min-h-[44px] items-center gap-3 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]"
+        >
+          <span className="app-mark" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+          <span className="leading-tight">
+            <span className="block text-[0.98rem] font-bold tracking-[-0.02em] text-[var(--color-text)]">
+              Sheridan Quartier
+            </span>
+            <span className="hidden text-[0.7rem] font-medium uppercase tracking-[0.14em] text-[var(--color-text-muted)] sm:block">
+              Augsburg · Sheridanpark
+            </span>
+          </span>
+          <span className="sr-only">Startseite</span>
+        </Link>
+
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Hauptnavigation">
+          <ActiveNavLink href="/quartier" className={navLink} activeClassName={navLinkActive}>
+            Quartier
+          </ActiveNavLink>
+
+          <div
+            className="relative"
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                setProjekteOpen(false)
+              }
+            }}
+          >
+            <button
+              ref={projekteButtonRef}
+              type="button"
+              onClick={() => setProjekteOpen((open) => !open)}
+              onKeyDown={(event) => {
+                if (event.key === 'ArrowDown') {
+                  event.preventDefault()
+                  setProjekteOpen(true)
+                }
+              }}
+              className={`${navLink} gap-1 ${isActive('/projekte') ? navLinkActive : ''}`}
+              aria-expanded={projekteOpen}
+              aria-controls="projekte-menu"
+              aria-haspopup="true"
+            >
+              Wohnprojekte
+              <ChevronDown
+                aria-hidden="true"
+                className={`h-4 w-4 transition-transform duration-200 ${projekteOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
+
+            {projekteOpen && (
+              <div
+                id="projekte-menu"
+                className="absolute left-0 top-full mt-2 w-72 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-2 shadow-lg"
+              >
+                <Link
+                  href="/projekte"
+                  className="flex min-h-[44px] items-center rounded-xl px-3 text-[0.9rem] font-semibold text-[var(--color-primary)] hover:bg-[var(--color-surface-muted)]"
+                >
+                  Alle Wohnprojekte
+                </Link>
+                <div className="my-1 h-px bg-[var(--color-border)]" />
+                {projectLinks.map((project) => (
+                  <Link
+                    key={project.href}
+                    href={project.href}
+                    className="flex min-h-[44px] items-center rounded-xl px-3 text-[0.9rem] text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"
+                  >
+                    {project.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <ActiveNavLink href="/neuigkeiten" className={navLink} activeClassName={navLinkActive}>
+            Aktuelles
+          </ActiveNavLink>
+
+          <Link
+            href={portalHref}
+            className="ml-2 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[var(--color-primary)] px-5 text-[0.9rem] font-semibold text-[var(--color-on-primary)] transition-colors hover:bg-[var(--color-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
+          >
+            Bewohnerportal
+          </Link>
+        </nav>
+
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen((open) => !open)}
+          className="ui-touch rounded-full text-[var(--color-text)] lg:hidden"
+          aria-label={mobileMenuOpen ? 'Menü schließen' : 'Menü öffnen'}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="public-mobile-menu"
+        >
+          {mobileMenuOpen ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
+        </button>
+      </div>
+
+      {mobileMenuOpen && (
+        <div
+          id="public-mobile-menu"
+          className="border-t border-[var(--color-border)] bg-[var(--color-surface)] lg:hidden"
+        >
+          <nav className="ui-container py-4" aria-label="Mobile Hauptnavigation">
+            <div className="flex flex-col gap-1">
+              <Link href="/quartier" className="flex min-h-[48px] items-center rounded-xl px-3 text-[0.98rem] font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]">
+                Quartier
+              </Link>
+              <div className="py-1">
+                <p className="px-3 pb-1 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
+                  Wohnprojekte
+                </p>
+                <div className="flex flex-col">
+                  <Link href="/projekte" className="flex min-h-[44px] items-center rounded-xl px-5 text-[0.92rem] font-semibold text-[var(--color-primary)] hover:bg-[var(--color-surface-muted)]">
+                    Alle Wohnprojekte
+                  </Link>
+                  {projectLinks.map((project) => (
+                    <Link
+                      key={project.href}
+                      href={project.href}
+                      className="flex min-h-[44px] items-center rounded-xl px-5 text-[0.92rem] text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"
+                    >
+                      {project.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <Link href="/neuigkeiten" className="flex min-h-[48px] items-center rounded-xl px-3 text-[0.98rem] font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]">
+                Aktuelles
+              </Link>
+              <Link
+                href={portalHref}
+                className="mt-2 flex min-h-[48px] items-center justify-center rounded-full bg-[var(--color-primary)] px-5 text-[0.95rem] font-semibold text-[var(--color-on-primary)]"
+              >
+                Bewohnerportal
+              </Link>
+            </div>
+          </nav>
         </div>
       )}
-    </>
+    </header>
   )
 }

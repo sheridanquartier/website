@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { signCookie } from '@/lib/auth/cookies'
+import { rejectCrossOriginRequest } from '@/lib/security/csrf'
+import { getInternalPassword } from '@/lib/security/env'
 import { consumeRateLimit, getClientIp, resetRateLimit } from '@/lib/security/rateLimit'
+
+const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7
 
 /**
  * Login-Endpoint für internen Bereich
@@ -8,10 +12,19 @@ import { consumeRateLimit, getClientIp, resetRateLimit } from '@/lib/security/ra
  */
 export async function POST(request: NextRequest) {
   try {
+    // Reject a cross-origin request before reading credentials.
+    const crossOrigin = rejectCrossOriginRequest(request)
+    if (crossOrigin) {
+      return crossOrigin
+    }
+
     const { password } = await request.json()
     const ip = getClientIp(request.headers)
     const rateLimitKey = `internal-login:${ip}`
-    const rateLimit = consumeRateLimit(rateLimitKey, { windowMs: 15 * 60 * 1000, max: 10 })
+    const rateLimit = await consumeRateLimit(rateLimitKey, {
+      windowMs: 15 * 60 * 1000,
+      max: 10,
+    })
 
     if (!rateLimit.allowed) {
       return NextResponse.json(
@@ -23,8 +36,11 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Missing configuration throws here and fails the login closed.
+    const expectedPassword = getInternalPassword()
+
     // Passwort-Vergleich
-    if (password !== process.env.INTERNAL_PASSWORD) {
+    if (typeof password !== 'string' || password.length === 0 || password !== expectedPassword) {
       return NextResponse.json(
         { error: 'Falsches Passwort' },
         { status: 401 }
@@ -34,7 +50,7 @@ export async function POST(request: NextRequest) {
     const ownerId = crypto.randomUUID()
     const sid = crypto.randomUUID()
 
-    // Cookie signieren
+    // Cookie signieren – the session is the single source of truth for ownerId.
     const token = await signCookie({
       authenticated: true,
       sid,
@@ -54,19 +70,20 @@ export async function POST(request: NextRequest) {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 60 * 60 * 24 * 90, // 90 Tage
+      maxAge: SESSION_MAX_AGE_SECONDS,
       path: '/'
     })
 
+    // Legacy cookie kept for UX/backwards compatibility; auth never trusts it.
     response.cookies.set('quartier_owner', ownerToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 60 * 60 * 24 * 90,
+      maxAge: SESSION_MAX_AGE_SECONDS,
       path: '/'
     })
 
-    resetRateLimit(rateLimitKey)
+    await resetRateLimit(rateLimitKey)
 
     return response
   } catch (error) {

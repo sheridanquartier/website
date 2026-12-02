@@ -1,8 +1,15 @@
 import Link from 'next/link'
-import AppIcon from '@/components/AppIcon'
-import CommunityBadge from '@/components/CommunityBadge'
+import {
+  ArrowRight,
+  CalendarDays,
+  ChevronRight,
+  ClipboardList,
+  DoorOpen,
+  Lightbulb,
+  Package,
+} from 'lucide-react'
+import { COMMUNITIES, type CommunityId } from '@/lib/constants'
 import { formatDate } from '@/lib/utils/dateFormat'
-import type { CommunityId } from '@/lib/constants'
 
 interface BoardPost {
   id: string
@@ -23,44 +30,63 @@ interface EventItem {
   community: CommunityId
 }
 
+interface SkillItem {
+  id: string
+  title: string
+  description: string
+  type: 'skill-angebot' | 'skill-gesuch'
+  community: CommunityId
+  created_at: string
+}
+
+interface LendItem {
+  id: string
+  name: string
+  category: string
+  available: boolean
+  community: CommunityId
+}
+
 interface MobileInternalDashboardProps {
   activePostsCount: number
   upcomingEventsCount: number
   lendItemsCount: number
   recentPosts: BoardPost[]
   upcomingEvents: EventItem[]
+  recentSkills: SkillItem[]
+  recentLendItems: LendItem[]
 }
 
 const actions = [
   {
-    href: '/intern/raumbuchungen',
-    label: 'Gemeinschaftsflächen',
-    hint: 'Alle geteilten Räume und Flächen im Überblick',
-    icon: 'rooms' as const,
-  },
-  {
-    href: '/intern/kalender',
-    label: 'Termine',
-    hint: 'Sehen, was ansteht',
-    icon: 'calendar' as const,
-  },
-  {
     href: '/intern/schwarzes-brett',
-    label: 'Suchen, anbieten, tauschen',
-    hint: 'Das Schwarze Brett',
-    icon: 'board' as const,
+    label: 'Schwarzes Brett',
+    hint: 'Suchen, anbieten, tauschen',
+    icon: ClipboardList,
+  },
+  {
+    href: '/intern/skills',
+    label: 'Skills',
+    hint: 'Wissen teilen und finden',
+    icon: Lightbulb,
   },
   {
     href: '/intern/verleihpool',
     label: 'Verleihpool',
     hint: 'Dinge gemeinsam nutzen',
-    icon: 'lend' as const,
+    icon: Package,
   },
   {
-    href: '/intern/skills',
-    label: 'Skillpool',
-    hint: 'Wissen teilen und finden',
-    icon: 'skills' as const,
+    href: '/intern/kalender',
+    label: 'Kalender',
+    hint: 'Sehen, was ansteht',
+    icon: CalendarDays,
+  },
+  {
+    href: '/intern/raumbuchungen',
+    label: 'Räume',
+    hint: 'Gemeinschaftsflächen & Buchung',
+    icon: DoorOpen,
   },
 ]
 
@@ -76,126 +102,217 @@ export default function MobileInternalDashboard({
   lendItemsCount,
   recentPosts,
   upcomingEvents,
+  recentSkills,
+  recentLendItems,
 }: MobileInternalDashboardProps) {
   const nextEvent = upcomingEvents[0]
 
   return (
-    <div className="app-screen md:hidden">
-      <section className="px-4 pt-6">
-        <p className="mb-1 text-[15px] font-medium text-[var(--app-ios-muted)]">Guten Tag</p>
-        <h1 className="mb-2 font-sans text-[34px] font-bold leading-[1.04] tracking-[-0.045em]">
-          Mein Quartier
-        </h1>
-        <p className="mb-0 text-[14px] leading-[1.55] text-[var(--muted)]">
+    <div className="space-y-6 md:hidden">
+      <section>
+        <p className="mb-1 text-[0.8rem] font-medium text-[var(--color-text-muted)]">Bewohnerbereich</p>
+        <h1 className="mb-2 text-[2rem] font-bold leading-[1.05] tracking-[-0.035em]">Mein Quartier</h1>
+        <p className="mb-0 text-[0.86rem] leading-relaxed text-[var(--color-text-muted)]">
           Räume, Termine und Nachbarschaft an einem Ort.
         </p>
       </section>
 
-      <section className="mt-7 px-4">
-        <p className="app-kicker mb-2.5 pl-1">Direkt loslegen</p>
-        <div className="app-group">
-          {actions.map((action) => (
+      <section aria-labelledby="mobile-quick-actions">
+        <h2 id="mobile-quick-actions" className="app-kicker mb-2 pl-1">
+          Direkt loslegen
+        </h2>
+        <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
+          {actions.map((action) => {
+            const Icon = action.icon
+
+            return (
+              <Link
+                key={action.href}
+                href={action.href}
+                className="flex min-h-[58px] items-center gap-3 border-b border-[var(--color-border)] px-3.5 py-2.5 transition-colors last:border-b-0 hover:bg-[var(--color-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-focus)]"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-surface-muted)] text-[var(--color-primary)]">
+                  <Icon aria-hidden="true" className="h-[19px] w-[19px]" strokeWidth={1.9} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[0.9rem] font-semibold leading-tight">{action.label}</span>
+                  <span className="mt-0.5 block truncate text-[0.72rem] leading-tight text-[var(--color-text-muted)]">
+                    {action.hint}
+                  </span>
+                </span>
+                <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--color-text-muted)]" />
+              </Link>
+            )
+          })}
+        </div>
+      </section>
+
+      <section aria-labelledby="mobile-overview">
+        <h2 id="mobile-overview" className="app-kicker mb-2 pl-1">
+          Im Überblick
+        </h2>
+        <div className="grid grid-cols-3 divide-x divide-[var(--color-border)] rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] py-3.5">
+          {[
+            { value: activePostsCount, label: 'am Brett', href: '/intern/schwarzes-brett' },
+            { value: upcomingEventsCount, label: 'Termine', href: '/intern/kalender' },
+            { value: lendItemsCount, label: 'im Verleih', href: '/intern/verleihpool' },
+          ].map((item) => (
             <Link
-              key={action.href}
-              href={action.href}
-              className="app-list-row"
+              key={item.label}
+              href={item.href}
+              className="flex flex-col items-center justify-center rounded-lg py-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-focus)]"
             >
-              <span className="app-list-icon">
-                <AppIcon name={action.icon} className="h-[21px] w-[21px]" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold leading-[1.2] tracking-[-0.015em]">
-                  {action.label}
-                </span>
-                <span className="mt-1 block truncate text-[12px] leading-[1.3] text-[var(--app-ios-muted)]">
-                  {action.hint}
-                </span>
-              </span>
-              <AppIcon name="chevron" className="h-[17px] w-[17px] shrink-0 -rotate-90 text-[#c7c7cc]" />
+              <span className="text-[1.25rem] font-bold leading-none">{item.value}</span>
+              <span className="mt-1 text-[0.65rem] font-medium text-[var(--color-text-muted)]">{item.label}</span>
             </Link>
           ))}
         </div>
       </section>
 
-      <section className="mt-7 px-4">
-        <p className="app-kicker mb-2.5 pl-1">Heute im Blick</p>
-        <div className="app-group grid grid-cols-3 divide-x divide-[var(--app-ios-line)] py-4">
-          {[
-            [activePostsCount, 'am Brett'],
-            [upcomingEventsCount, 'Termine'],
-            [lendItemsCount, 'im Verleih'],
-          ].map(([value, label]) => (
-            <div key={label} className="text-center">
-              <div className="text-[22px] font-semibold leading-none tracking-[-0.035em] text-[var(--app-ios-ink)]">{value}</div>
-              <div className="mt-1.5 text-[10px] font-medium text-[var(--app-ios-muted)]">{label}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {nextEvent && (
-        <section className="mt-8 px-4">
-          <div className="mb-3 flex items-end justify-between">
+        <section aria-labelledby="mobile-next-event">
+          <div className="mb-2.5 flex items-end justify-between gap-3">
             <div>
               <p className="app-kicker">Als Nächstes</p>
-              <h2 className="app-section-title">Im Kalender</h2>
+              <h2 id="mobile-next-event" className="mb-0 text-[1.2rem] leading-tight">
+                Im Kalender
+              </h2>
             </div>
-            <Link href="/intern/kalender" className="text-[14px] font-medium text-[var(--app-ios-accent)]">Alle</Link>
+            <Link href="/intern/kalender" className="subtle-link inline-flex min-h-[44px] items-center">
+              Alle
+            </Link>
           </div>
-          <Link href="/intern/kalender" className="app-group flex items-center gap-4 p-4">
-            <div className="flex h-[60px] w-[60px] shrink-0 flex-col items-center justify-center rounded-[16px] bg-[var(--app-ios-accent-soft)] text-[var(--app-ios-accent)]">
-              <span className="text-[22px] font-semibold leading-none">{formatDate(nextEvent.starts_at, 'dd')}</span>
-              <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.06em]">
+          <Link
+            href="/intern/kalender"
+            className="flex min-h-[72px] items-center gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5 transition-colors hover:border-[var(--color-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]"
+          >
+            <span className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg bg-[var(--color-surface-muted)] text-[var(--color-primary)]">
+              <span className="text-[1.15rem] font-bold leading-none">{formatDate(nextEvent.starts_at, 'dd')}</span>
+              <span className="mt-0.5 text-[0.62rem] font-semibold uppercase tracking-wide">
                 {formatDate(nextEvent.starts_at, 'MMM')}
               </span>
-            </div>
-            <div className="min-w-0 flex-1">
-              <CommunityBadge community={nextEvent.community} size="sm" />
-              <div className="mt-2 line-clamp-2 text-[16px] font-semibold leading-[1.25]">{nextEvent.title}</div>
-              {nextEvent.location && <div className="mt-1 truncate text-[12px] text-[var(--app-ios-muted)]">{nextEvent.location}</div>}
-            </div>
-            <AppIcon name="chevron" className="h-4 w-4 shrink-0 -rotate-90 text-[#c7c7cc]" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--color-primary)]">
+                {COMMUNITIES[nextEvent.community].name}
+              </span>
+              <span className="mt-0.5 block line-clamp-2 text-[0.92rem] font-semibold leading-snug">
+                {nextEvent.title}
+              </span>
+              {nextEvent.location && (
+                <span className="mt-0.5 block truncate text-[0.72rem] text-[var(--color-text-muted)]">
+                  {nextEvent.location}
+                </span>
+              )}
+            </span>
+            <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--color-text-muted)]" />
           </Link>
         </section>
       )}
 
-      <section className="mt-8 px-4">
-        <div className="mb-3 flex items-end justify-between">
+      <section aria-labelledby="mobile-board">
+        <div className="mb-2.5 flex items-end justify-between gap-3">
           <div>
             <p className="app-kicker">Nachbarschaft</p>
-            <h2 className="app-section-title">Neu auf dem Brett</h2>
+            <h2 id="mobile-board" className="mb-0 text-[1.2rem] leading-tight">
+              Neu auf dem Brett
+            </h2>
           </div>
-          <Link href="/intern/schwarzes-brett" className="text-[14px] font-medium text-[var(--app-ios-accent)]">Alle</Link>
+          <Link href="/intern/schwarzes-brett" className="subtle-link inline-flex min-h-[44px] items-center gap-1">
+            Alle
+            <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+          </Link>
         </div>
 
-        <div className="app-group">
+        <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
           {recentPosts.length === 0 ? (
-            <div className="px-5 py-8 text-center">
-              <p className="mb-1 text-[15px] font-bold">Noch nichts eingetragen</p>
-              <p className="mb-4 text-[13px] leading-[1.5] text-[var(--muted)]">Starte den ersten Austausch im Quartier.</p>
-              <Link href="/intern/schwarzes-brett" className="text-[13px] font-semibold text-[var(--app-ios-accent)]">Suchen, anbieten oder tauschen</Link>
+            <div className="px-4 py-7 text-center">
+              <p className="mb-1 text-[0.9rem] font-semibold">Noch nichts eingetragen</p>
+              <p className="mb-4 text-[0.78rem] leading-relaxed text-[var(--color-text-muted)]">
+                Starten Sie den ersten Austausch im Quartier.
+              </p>
+              <Link href="/intern/schwarzes-brett" className="btn-secondary text-[0.78rem]">
+                Eintrag erstellen
+              </Link>
             </div>
           ) : (
             recentPosts.slice(0, 4).map((post) => (
-              <Link key={post.id} href="/intern/schwarzes-brett" className="app-list-row">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--app-ios-accent-soft)] text-[var(--app-ios-accent)]">
-                  <AppIcon name={post.type === 'tausch' ? 'people' : 'board'} className="h-5 w-5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
-                    <span className="text-[var(--app-ios-accent)]">{typeLabels[post.type]}</span>
-                    <span>·</span>
+              <Link
+                key={post.id}
+                href="/intern/schwarzes-brett"
+                className="flex min-h-[58px] items-center gap-3 border-b border-[var(--color-border)] px-3.5 py-2.5 transition-colors last:border-b-0 hover:bg-[var(--color-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-focus)]"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-surface-muted)] text-[var(--color-primary)]">
+                  <ClipboardList aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={1.9} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.05em] text-[var(--color-text-muted)]">
+                    <span className="text-[var(--color-primary)]">{typeLabels[post.type]}</span>
+                    <span aria-hidden="true">·</span>
                     <span className="truncate">{post.category}</span>
-                  </div>
-                  <div className="mt-1 truncate text-[14px] font-semibold tracking-[-0.015em]">{post.title}</div>
-                </div>
-                <span className="text-[10px] font-medium text-[var(--muted)]">{formatDate(post.created_at)}</span>
+                  </span>
+                  <span className="mt-0.5 block truncate text-[0.86rem] font-semibold">{post.title}</span>
+                </span>
+                <span className="shrink-0 text-[0.62rem] text-[var(--color-text-muted)]">{formatDate(post.created_at)}</span>
               </Link>
             ))
           )}
         </div>
       </section>
 
+      <section aria-labelledby="mobile-more" className="grid grid-cols-2 gap-3">
+        <div>
+          <h2 id="mobile-more" className="app-kicker mb-2 pl-1">
+            Skills
+          </h2>
+          <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
+            {recentSkills.length === 0 ? (
+              <p className="px-3 py-4 text-[0.75rem] leading-relaxed text-[var(--color-text-muted)]">
+                Noch keine Skills eingetragen.
+              </p>
+            ) : (
+              recentSkills.slice(0, 2).map((skill) => (
+                <Link
+                  key={skill.id}
+                  href="/intern/skills"
+                  className="block min-h-[54px] border-b border-[var(--color-border)] px-3 py-2.5 transition-colors last:border-b-0 hover:bg-[var(--color-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-focus)]"
+                >
+                  <span className="block text-[0.62rem] font-semibold uppercase tracking-[0.04em] text-[var(--color-primary)]">
+                    {skill.type === 'skill-angebot' ? 'Angebot' : 'Gesuch'}
+                  </span>
+                  <span className="mt-0.5 block line-clamp-2 text-[0.78rem] font-semibold leading-snug">
+                    {skill.title}
+                  </span>
+                </Link>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div>
+          <h2 className="app-kicker mb-2 pl-1">Verleih</h2>
+          <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
+            {recentLendItems.length === 0 ? (
+              <p className="px-3 py-4 text-[0.75rem] leading-relaxed text-[var(--color-text-muted)]">
+                Noch keine Dinge eingetragen.
+              </p>
+            ) : (
+              recentLendItems.slice(0, 2).map((item) => (
+                <Link
+                  key={item.id}
+                  href="/intern/verleihpool"
+                  className="block min-h-[54px] border-b border-[var(--color-border)] px-3 py-2.5 transition-colors last:border-b-0 hover:bg-[var(--color-surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-focus)]"
+                >
+                  <span className="block truncate text-[0.78rem] font-semibold">{item.name}</span>
+                  <span className="mt-0.5 block text-[0.62rem] text-[var(--color-text-muted)]">
+                    {item.category} · {item.available ? 'verfügbar' : 'vergeben'}
+                  </span>
+                </Link>
+              ))
+            )}
+          </div>
+        </div>
+      </section>
     </div>
   )
 }
