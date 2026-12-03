@@ -22,7 +22,13 @@ export default function PublicMobileDock({ isLoggedIn = false }: PublicMobileDoc
     { href: '/quartier', label: 'Quartier', icon: Map, exact: false },
     { href: '/projekte', label: 'Projekte', icon: Building2, exact: false },
     { href: '/neuigkeiten', label: 'Aktuelles', icon: Newspaper, exact: false },
-    { href: portalHref, label: 'Portal', icon: LockKeyhole, exact: true, ariaLabel: 'Bewohnerportal' },
+    {
+      href: portalHref,
+      label: 'Portal',
+      icon: LockKeyhole,
+      exact: true,
+      ariaLabel: 'Portal – Bewohnerportal',
+    },
   ]
 
   return (
@@ -43,7 +49,7 @@ export default function PublicMobileDock({ isLoggedIn = false }: PublicMobileDoc
                 href={tab.href}
                 aria-current={active ? 'page' : undefined}
                 aria-label={tab.ariaLabel ?? tab.label}
-                className={`flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-2 text-[0.62rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-focus)] ${
+                className={`flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-2 text-center text-[0.7rem] font-semibold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-focus)] ${
                   active
                     ? 'text-[var(--color-primary)]'
                     : 'text-[var(--color-text-muted)] hover:text-[var(--color-primary)]'

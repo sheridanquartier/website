@@ -3,7 +3,7 @@ import { MapPin } from 'lucide-react'
 export const QUARTIER_MAP_URL =
   'https://www.google.com/maps/d/embed?mid=1Dz434-txDg-1hLHDC7vnuVMrJMy6gJY'
 export const QUARTIER_SHARED_MAP_URL =
-  'https://www.google.com/maps/d/edit?mid=1Dz434-txDg-1hLHDC7vnuVMrJMy6gJY&usp=sharing'
+  'https://www.google.com/maps/d/viewer?mid=1Dz434-txDg-1hLHDC7vnuVMrJMy6gJY&usp=sharing'
 
 export const QUARTIER_PROJECTS = [
   {
@@ -44,7 +44,7 @@ export default function QuartierMap({
 }: QuartierMapProps) {
   return (
     <figure className={`m-0 ${className}`}>
-      <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-muted)]">
+      <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-muted)]">
         <iframe
           src={QUARTIER_MAP_URL}
           title="Quartierskarte Sheridan Quartier mit den drei Wohnprojekten"
@@ -57,9 +57,9 @@ export default function QuartierMap({
 
       {showLegend && (
         <figcaption className="mt-5">
-          <h3 className="mb-3 text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-[var(--color-text-muted)]">
+          <p className="mb-3 text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-[var(--color-text-muted)]">
             Kartenlegende
-          </h3>
+          </p>
           <ul className="grid gap-2 sm:grid-cols-3">
             {QUARTIER_PROJECTS.map((project) => (
               <li

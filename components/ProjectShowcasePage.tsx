@@ -2,60 +2,33 @@ import Image from 'next/image'
 import Container from '@/components/ui/Container'
 import Eyebrow from '@/components/ui/Eyebrow'
 import ButtonLink from '@/components/ui/ButtonLink'
-
-interface HighlightItem {
-  label: string
-  text: string
-}
-
-interface FactItem {
-  label: string
-  value: string
-}
-
-interface GalleryItem {
-  src: string
-  alt: string
-}
+import type { ProjectImage } from '@/lib/projectAssets'
+import type { PublicProject } from '@/lib/publicProjects'
 
 interface ProjectShowcasePageProps {
-  eyebrow: string
-  title: string
-  subtitle: string
-  heroImage: {
-    src: string
-    alt: string
-  }
-  address: string
-  intro: string[]
-  highlights: HighlightItem[]
-  facts: FactItem[]
-  website: {
-    href: string
-    label: string
-  }
-  cta?: {
-    title: string
-    text: string
-    href: string
-    label: string
-  }
-  gallery: GalleryItem[]
+  project: PublicProject
+  heroImage: ProjectImage
+  gallery: readonly ProjectImage[]
 }
 
 export default function ProjectShowcasePage({
-  eyebrow,
-  title,
-  subtitle,
+  project,
   heroImage,
-  address,
-  intro,
-  highlights,
-  facts,
-  website,
-  cta,
   gallery,
 }: ProjectShowcasePageProps) {
+  const {
+    eyebrow,
+    title,
+    subtitle,
+    address,
+    intro,
+    portraitHeading,
+    highlights,
+    facts,
+    website,
+    cta,
+  } = project
+
   return (
     <>
       <section className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
@@ -86,7 +59,7 @@ export default function ProjectShowcasePage({
             </div>
           </div>
 
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] shadow-sm">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-muted)]">
             <Image
               src={heroImage.src}
               alt={heroImage.alt}
@@ -103,7 +76,7 @@ export default function ProjectShowcasePage({
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_22rem] lg:gap-14">
           <div>
             <Eyebrow className="mb-4">Projektporträt</Eyebrow>
-            <h2 className="mb-5 max-w-[18ch]">Gemeinschaft mit eigener Haltung.</h2>
+            <h2 className="mb-5 max-w-[18ch]">{portraitHeading}</h2>
             <div className="space-y-4">
               {intro.map((paragraph) => (
                 <p key={paragraph} className="mb-0 text-[1.02rem] leading-[1.8] text-[var(--color-text)]">
@@ -114,7 +87,7 @@ export default function ProjectShowcasePage({
 
             <div className="mt-10">
               <h2 className="mb-5 text-[1.35rem]">Was das Projekt prägt</h2>
-              <ul className="grid gap-4 sm:grid-cols-3">
+              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {highlights.map((item, index) => (
                   <li
                     key={item.label}
@@ -132,7 +105,7 @@ export default function ProjectShowcasePage({
           </div>
 
           <aside className="space-y-5">
-            <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm">
+            <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
               <h2 className="mb-4 text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-[var(--color-text-muted)]">
                 Steckbrief
               </h2>
@@ -146,18 +119,10 @@ export default function ProjectShowcasePage({
                   </div>
                 ))}
               </dl>
-              <a
-                href={website.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-5 inline-flex min-h-[44px] items-center gap-2 text-[0.9rem] font-semibold text-[var(--color-accent)] underline decoration-transparent underline-offset-4 transition-colors hover:text-[var(--color-primary)] hover:decoration-current"
-              >
-                {website.label}
-              </a>
             </div>
 
             {cta && (
-              <div className="rounded-2xl bg-[var(--color-surface-deep)] p-6 text-[var(--color-text-inverse)] shadow-sm">
+              <div className="rounded-xl bg-[var(--color-surface-deep)] p-6 text-[var(--color-text-inverse)]">
                 <p className="mb-2 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[#d8e0d6]">
                   Zusatzangebot
                 </p>
@@ -177,23 +142,26 @@ export default function ProjectShowcasePage({
           <Container>
             <Eyebrow className="mb-4">Eindrücke</Eyebrow>
             <h2 className="mb-8 max-w-[16ch]">Bilder aus dem Projekt.</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {gallery.map((image, index) => (
-                <div
-                  key={`${image.src}-${index}`}
-                  className={`relative overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] ${
-                    index === 0 ? 'aspect-[4/3] sm:col-span-2 lg:col-span-2 lg:aspect-[16/10]' : 'aspect-[4/3]'
-                  }`}
-                >
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    fill
-                    sizes={index === 0 ? '(min-width: 1024px) 60vw, 100vw' : '(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw'}
-                    className="object-cover"
-                  />
-                </div>
-              ))}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {gallery.map((image, index) => {
+                const featured = gallery.length === 8 && index === 0
+                return (
+                  <div
+                    key={`${image.src}-${index}`}
+                    className={`relative overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] ${
+                      featured ? 'aspect-[4/3] sm:col-span-2 lg:col-span-2 lg:aspect-[16/10]' : 'aspect-[4/3]'
+                    }`}
+                  >
+                    <Image
+                      src={image.src}
+                      alt={image.alt}
+                      fill
+                      sizes={featured ? '(min-width: 1024px) 60vw, 100vw' : '(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw'}
+                      className="object-cover"
+                    />
+                  </div>
+                )
+              })}
             </div>
           </Container>
         </section>

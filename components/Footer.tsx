@@ -45,7 +45,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="flex min-h-[44px] items-center text-[0.9rem] text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)] md:min-h-0 md:py-1"
+                    className="flex min-h-[44px] items-center text-[0.9rem] text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)]"
                   >
                     {link.label}
                   </Link>
@@ -63,7 +63,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="flex min-h-[44px] items-center text-[0.9rem] text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)] md:min-h-0 md:py-1"
+                    className="flex min-h-[44px] items-center text-[0.9rem] text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)]"
                   >
                     {link.label}
                   </Link>
@@ -80,7 +80,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/impressum"
-                  className="flex min-h-[44px] items-center text-[0.9rem] text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)] md:min-h-0 md:py-1"
+                  className="flex min-h-[44px] items-center text-[0.9rem] text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)]"
                 >
                   Impressum
                 </Link>
@@ -88,7 +88,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/datenschutz"
-                  className="flex min-h-[44px] items-center text-[0.9rem] text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)] md:min-h-0 md:py-1"
+                  className="flex min-h-[44px] items-center text-[0.9rem] text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)]"
                 >
                   Datenschutz
                 </Link>
@@ -103,7 +103,7 @@ export default function Footer() {
             <span>Gemeinsam wohnen. Ressourcen teilen.</span>
             <Link
               href="/admin/login"
-              className="text-[0.72rem] text-[var(--color-text-muted)] underline decoration-transparent underline-offset-4 transition-colors hover:text-[var(--color-text)] hover:decoration-current"
+              className="inline-flex min-h-[44px] items-center text-[0.72rem] text-[var(--color-text-muted)] underline decoration-transparent underline-offset-4 transition-colors hover:text-[var(--color-text)] hover:decoration-current"
             >
               Projekt-Admin
             </Link>

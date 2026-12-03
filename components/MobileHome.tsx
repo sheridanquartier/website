@@ -4,6 +4,8 @@ import AppIcon from '@/components/AppIcon'
 import CommunityBadge from '@/components/CommunityBadge'
 import { formatDate } from '@/lib/utils/dateFormat'
 import type { CommunityId } from '@/lib/constants'
+import { projectAssets } from '@/lib/projectAssets'
+import { publicProjects } from '@/lib/publicProjects'
 
 interface BlogPost {
   id: string
@@ -20,27 +22,6 @@ interface MobileHomeProps {
   isLoggedIn: boolean
 }
 
-const projects = [
-  {
-    name: 'Sheridan Park & Junia',
-    image: '/images/SheridanParkUndJunia/Parkansicht.jpg',
-    href: '/projekte/sheridan-junia',
-    meta: '32 Wohnungen',
-  },
-  {
-    name: 'wagnisSHARE',
-    image: '/images/Wagnis/csm_Wagnisshare_Rendering_c_binderholz_cc05340f5b.jpg',
-    href: '/projekte/wagnisshare',
-    meta: '46 Wohnungen',
-  },
-  {
-    name: 'WOGENAU',
-    image: '/images/Wogenau/modell_wogenau_2024_foto_c_.jpg.webp',
-    href: '/projekte/wogenau',
-    meta: '55 Wohnungen',
-  },
-]
-
 const quickLinks = [
   { href: '/quartier', label: 'Karte', icon: 'map' as const, tone: 'sage' },
   { href: '/neuigkeiten', label: 'Aktuell', icon: 'news' as const, tone: 'clay' },
@@ -52,6 +33,7 @@ export default function MobileHome({ posts, isLoggedIn }: MobileHomeProps) {
   const featuredPost = posts[0]
   const morePosts = posts.slice(1, 3)
   const internalHref = isLoggedIn ? '/intern/dashboard' : '/login'
+  const hero = projectAssets['sheridan-junia'].hero
 
   return (
     <div className="app-screen md:hidden">
@@ -73,8 +55,8 @@ export default function MobileHome({ posts, isLoggedIn }: MobileHomeProps) {
 
         <Link href="/quartier" className="app-hero group">
           <Image
-            src="/images/Aufmacher.jpg"
-            alt="Sheridan Quartier im Sheridanpark Augsburg"
+            src={hero.src}
+            alt={hero.alt}
             fill
             sizes="100vw"
             className="object-cover transition-transform duration-700 group-active:scale-[1.02]"
@@ -206,24 +188,27 @@ export default function MobileHome({ posts, isLoggedIn }: MobileHomeProps) {
           <h2 className="app-section-title">Drei Projekte. Drei Charaktere.</h2>
         </div>
         <div className="scrollbar-none flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2">
-          {projects.map((project) => (
-            <Link
-              key={project.name}
-              href={project.href}
-              className="relative h-[250px] w-[78vw] max-w-[330px] shrink-0 snap-center overflow-hidden rounded-[22px] bg-[#dce5dd] shadow-[0_3px_14px_rgba(20,24,23,0.08)]"
-            >
-              <Image src={project.image} alt={project.name} fill sizes="78vw" className="object-cover" />
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(14,34,28,0.85)_100%)]" />
-              <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-                <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/[0.68]">
-                  {project.meta}
+          {publicProjects.map((project) => {
+            const card = projectAssets[project.key].card
+            return (
+              <Link
+                key={project.key}
+                href={project.href}
+                className="relative h-[250px] w-[78vw] max-w-[330px] shrink-0 snap-center overflow-hidden rounded-[22px] bg-[#dce5dd] shadow-[0_3px_14px_rgba(20,24,23,0.08)]"
+              >
+                <Image src={card.src} alt={card.alt} fill sizes="78vw" className="object-cover" />
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(14,34,28,0.85)_100%)]" />
+                <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                  <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/[0.68]">
+                    {project.cardFacts[0]}
+                  </div>
+                  <div className="text-[22px] font-bold leading-[1.1] tracking-[-0.03em]">
+                    {project.title}
+                  </div>
                 </div>
-                <div className="text-[22px] font-bold leading-[1.1] tracking-[-0.03em]">
-                  {project.name}
-                </div>
-              </div>
-            </Link>
-          ))}
+              </Link>
+            )
+          })}
           <div className="w-1 shrink-0" aria-hidden="true" />
         </div>
       </section>

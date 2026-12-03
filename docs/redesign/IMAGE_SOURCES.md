@@ -94,9 +94,11 @@ published.
 
 Group notes:
 
-- wagnis official material states 46 apartments, three houses, and occupancy in
-  April 2026. This website retains those project facts only where already
-  documented in the project copy.
+- wagnis official material states 46 apartments and three houses, and that
+  wagnisSHARE has been occupied since April 2026 (`Im April 2026 ist wagnisSHARE
+  bezogen worden.`, <https://www.wagnis.org/projekte/realisierte-projekte/wagnisshare-augsburg.html>).
+  This website retains those project facts only where already documented in the
+  project copy.
 - `drone-0015` is used as a wagnisSHARE gallery image, not as a neutral
   all-three-project title image.
 - Low-resolution source files (`888 × 666`, `896 × 598`, `896 × 672`) are
@@ -104,32 +106,60 @@ Group notes:
 
 ### 3.3 WOGENAU
 
-Source context: current photos derived from the BGG current-photos page. The page
-credits **Markus Lanz** for photos 41–46. Exact per-file BGG URLs were not mapped
-to the six local files in this package, so the credit is recorded at source-set
-level and not as a per-file proof.
+Source context: current photos derived from the BGG project page
+<https://www.bgg-arch.com/pages/projects_detail.php?pid=35>. The page lists six
+current photos numbered 41–46 and credits **Markus Lanz** for them. Each published
+local derivative has been individually matched to its BGG original in the
+`Wogenau` upload directory; the verified mapping is recorded per row below.
+Original URL base:
+`https://www.bgg-arch.com/includes/img/uploads_db/Wogenau/`
+(spaces in the filenames are URL-encoded as `%20`).
 
-Only current real photography of the occupied/completing building is published.
-Construction photos and the architectural visualisation remain local.
+Only current real building photography is published. Individual photos include
+move-in scenes (for example moving boxes), but the photography is not presented as
+evidence of actual occupancy. Construction photos and the architectural
+visualisation remain local. No drawing or plan was added: the six approved current
+photos already provide stronger, more accurate motifs than a drawing would.
 
-| Published derivative | Source original | Motif | Original dimensions | Derivative dimensions | Intended use | Rights / approval |
-|---|---|---|---|---|---|---|
-| `wogenau/wogenau-herbstansicht.avif` | `wogenau/wogenau-current-06.jpg` | Residential building with red-and-white striped facade behind autumn trees and a concrete wall | 2953 × 2362 | 1920 × 1535 | Hero, card, gallery | Vom Auftraggeber am 2026-12-03 zur Verwendung freigegeben / Approved |
-| `wogenau/wogenau-fassade-eingang.avif` | `wogenau/wogenau-current-01.jpg` | Entrance area with red-and-white striped facade and moving boxes on the forecourt | 2362 × 2953 | 1279 × 1600 | Gallery | Vom Auftraggeber am 2026-12-03 zur Verwendung freigegeben / Approved |
-| `wogenau/wogenau-innenhof-treppen.avif` | `wogenau/wogenau-current-02.jpg` | Courtyard with open stairs, metal railings and red apartment doors | 2953 × 2531 | 1600 × 1371 | Gallery | Vom Auftraggeber am 2026-12-03 zur Verwendung freigegeben / Approved |
-| `wogenau/wogenau-treppenhaus.avif` | `wogenau/wogenau-current-03.jpg` | Stairwell with pale walls, timber flooring and white railings | 2362 × 2953 | 1279 × 1600 | Gallery | Vom Auftraggeber am 2026-12-03 zur Verwendung freigegeben / Approved |
-| `wogenau/wogenau-wohnraum.avif` | `wogenau/wogenau-current-04.jpg` | Empty living space with timber ceiling and open balcony doors | 2953 × 2742 | 1600 × 1485 | Gallery | Vom Auftraggeber am 2026-12-03 zur Verwendung freigegeben / Approved |
-| `wogenau/wogenau-balkon.avif` | `wogenau/wogenau-current-05.jpg` | Balcony with timber ceiling, curtain and view into greenery | 2835 × 3543 | 1280 × 1600 | Gallery | Vom Auftraggeber am 2026-12-03 zur Verwendung freigegeben / Approved |
+| Published derivative | BGG original file (verified) | Photographer | Motif | Original dimensions | Derivative dimensions | Intended use | Rights / approval |
+|---|---|---|---|---|---|---|---|
+| `wogenau/wogenau-herbstansicht.avif` | `WOGENAU_7194-Pano_261101(C)ML Kopie.jpg` | Markus Lanz | Residential building with red-and-white striped facade behind autumn trees and a concrete wall | 2953 × 2362 | 1920 × 1535 | Hero, card, gallery | Vom Auftraggeber am 2026-12-03 zur Verwendung freigegeben / Approved |
+| `wogenau/wogenau-fassade-eingang.avif` | `WOGENAU_6820-Pano_261101(C)ML Kopie.jpg` | Markus Lanz | Entrance area with red-and-white striped facade and moving boxes on the forecourt | 2362 × 2953 | 1279 × 1600 | Gallery | Vom Auftraggeber am 2026-12-03 zur Verwendung freigegeben / Approved |
+| `wogenau/wogenau-innenhof-treppen.avif` | `WOGENAU_6901-6886-98-94-97_Pano_261101(C)ML Kopie.jpg` | Markus Lanz | Courtyard with open stairs, metal railings and red apartment doors | 2953 × 2531 | 1600 × 1371 | Gallery | Vom Auftraggeber am 2026-12-03 zur Verwendung freigegeben / Approved |
+| `wogenau/wogenau-treppenhaus.avif` | `WOGENAU_7004-Pano_261101(C)ML Kopie.jpg` | Markus Lanz | Stairwell with pale walls, timber flooring and white railings | 2362 × 2953 | 1279 × 1600 | Gallery | Vom Auftraggeber am 2026-12-03 zur Verwendung freigegeben / Approved |
+| `wogenau/wogenau-wohnraum.avif` | `WOGENAU_7107-Pano_261101(C)ML Kopie.jpg` | Markus Lanz | Empty living space with timber ceiling and open balcony doors | 2953 × 2742 | 1600 × 1485 | Gallery | Vom Auftraggeber am 2026-12-03 zur Verwendung freigegeben / Approved |
+| `wogenau/wogenau-balkon.avif` | `WOGENAU_7123-Pano_261101(C)ML Kopie.jpg` | Markus Lanz | Balcony with timber ceiling, curtain and view into greenery | 2835 × 3543 | 1280 × 1600 | Gallery | Vom Auftraggeber am 2026-12-03 zur Verwendung freigegeben / Approved |
+
+The BGG original filenames above resolve against the base URL
+`https://www.bgg-arch.com/includes/img/uploads_db/Wogenau/` with spaces encoded
+as `%20`. The photographer credit (Markus Lanz) is separate from, and does not
+replace, the client approval recorded in the Rights / approval column.
 
 Group notes:
 
-- WOGENAU official material states 55 apartments, more than 300 m² of community
-  space, and completion in summer 2026. This website retains those project facts
-  only where already documented in the project copy.
-- Current photos show the building occupied/completing. They are not presented as
-  the visualisation, and the visualisation is not presented as the current state.
-- `wogenau-current-06` is the strongest horizontal current photo and is used as
-  the WOGENAU hero and card image.
+- WOGENAU official material states 55 apartments, two houses with four full
+  storeys each, timber construction over an underground garage, more than 300 m²
+  of community space, and a construction period of 2023–2026. The project site
+  announced a move-in timeframe from May 2026 and reported the assignment of the
+  last apartment in June 2026. Public copy therefore uses the neutral
+  `Baujahr 2023–2026` and the announced move-in timeframe instead of an
+  unconfirmed completion claim.
+- Verified official source pages:
+  - BGG: <https://www.bgg-arch.com/pages/projects_detail.php?pid=35>
+  - Lattke Architekten:
+    <https://www.lattkearchitekten.de/projekte/baugenossenschaft-wogenau-augsburg.php>
+  - Project website: <https://wogenau.haus>
+- BGG lists six current photos (41–46) with the credit **Markus Lanz**. All six
+  published local derivatives are individually matched to those BGG originals and
+  credited to Markus Lanz; see the verified mapping in the table above.
+- Current photos are recent building photography, partly with move-in scenes. They
+  are not evidence of actual occupancy, not presented as the visualisation, and
+  the visualisation is not presented as the current state.
+  No drawing was added because the six approved current photos already deliver
+  better motifs.
+- `wogenau/wogenau-herbstansicht.avif` (BGG original
+  `WOGENAU_7194-Pano_261101(C)ML Kopie.jpg`) is the strongest horizontal current
+  photo and is used as the WOGENAU hero and card image.
 
 ## 4. Local-only originals (not published)
 
@@ -144,19 +174,40 @@ derivative:
 | `wogenau/baustelle-17.jpeg` | Construction-progress photo; not needed while current photography dominates. |
 | `wogenau/visualisierung.jpg` | Architectural visualisation; not published to avoid any risk of mislabelling it as current photography. |
 
-## 5. Known WOGENAU BGG source URL set
+## 5. Known WOGENAU source URLs
 
-The exact URL pattern for all current photos was not reconstructed in this package.
-The following is the explicitly supplied BGG URL:
+Verified official source pages for WOGENAU:
+
+- BGG Architekten project page:
+  <https://www.bgg-arch.com/pages/projects_detail.php?pid=35>
+- Lattke Architekten project page:
+  <https://www.lattkearchitekten.de/projekte/baugenossenschaft-wogenau-augsburg.php>
+- Project website: <https://wogenau.haus>
+
+The BGG project page lists six current photos numbered 41–46 and credits
+**Markus Lanz** for all of them. Each published local derivative is individually
+mapped to its BGG original below. The base URL is
+`https://www.bgg-arch.com/includes/img/uploads_db/Wogenau/`; spaces in the
+filenames are URL-encoded as `%20`. No checksum is asserted because none was
+collected.
+
+```text
+wogenau-fassade-eingang.avif    <- WOGENAU_6820-Pano_261101(C)ML%20Kopie.jpg
+wogenau-innenhof-treppen.avif  <- WOGENAU_6901-6886-98-94-97_Pano_261101(C)ML%20Kopie.jpg
+wogenau-treppenhaus.avif       <- WOGENAU_7004-Pano_261101(C)ML%20Kopie.jpg
+wogenau-wohnraum.avif          <- WOGENAU_7107-Pano_261101(C)ML%20Kopie.jpg
+wogenau-balkon.avif            <- WOGENAU_7123-Pano_261101(C)ML%20Kopie.jpg
+wogenau-herbstansicht.avif     <- WOGENAU_7194-Pano_261101(C)ML%20Kopie.jpg
+```
+
+For example, the verified URL for the first row is:
 
 ```text
 https://www.bgg-arch.com/includes/img/uploads_db/Wogenau/WOGENAU_6820-Pano_261101(C)ML%20Kopie.jpg
 ```
 
-The BGG current-photos page additionally references file identifiers `6901`,
-`6886`, `6898`, `6894`, `6897`, `7004`, `7107`, `7123`, and `7194` under the same
-`Wogenau` upload directory. Do not invent full URLs for those identifiers; record
-them from the page when the per-file mapping is confirmed.
+No drawing or plan is added to the published set. The six approved current
+photos already provide better, more accurate motifs than a drawing would.
 
 ## 6. Derivative generation
 

@@ -31,7 +31,7 @@ export default function QuartierPage() {
         <QuartierMap loading="eager" heightClassName="h-[clamp(22rem,60vh,40rem)]" />
 
         <div className="mt-10 grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
+          <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
             <h2 className="mb-4 text-[1.3rem]">Was die Karte zeigt</h2>
             <ul className="space-y-4">
               {QUARTIER_PROJECTS.map((project) => (
@@ -80,7 +80,7 @@ export default function QuartierPage() {
             </ul>
           </div>
 
-          <aside className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-6 sm:p-8">
+          <aside className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-6 sm:p-8">
             <h2 className="mb-3 text-[1.3rem]">Karte direkt öffnen</h2>
             <p className="mb-5 text-[0.92rem] leading-relaxed text-[var(--color-text-muted)]">
               Du kannst die Karte auch in Google Maps vergrößern und dort weiter navigieren.
@@ -89,8 +89,8 @@ export default function QuartierPage() {
               <ButtonLink href={QUARTIER_SHARED_MAP_URL} external variant="primary">
                 In Google Maps öffnen
               </ButtonLink>
-              <ButtonLink href="/" variant="secondary">
-                Zur Startseite
+              <ButtonLink href="/projekte" variant="secondary">
+                Wohnprojekte entdecken
               </ButtonLink>
             </div>
           </aside>

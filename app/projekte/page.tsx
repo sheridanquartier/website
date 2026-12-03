@@ -3,7 +3,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import Container from '@/components/ui/Container'
 import Eyebrow from '@/components/ui/Eyebrow'
-import { projectAssets, type ProjectKey } from '@/lib/projectAssets'
+import { projectAssets } from '@/lib/projectAssets'
+import { publicProjects } from '@/lib/publicProjects'
 
 export const metadata: Metadata = {
   title: 'Wohnprojekte',
@@ -11,39 +12,6 @@ export const metadata: Metadata = {
     'Sheridan Park & Junia, wagnisSHARE und WOGENAU: die drei Wohnprojekte im Augsburger Sheridanpark im Überblick.',
   alternates: { canonical: '/projekte' },
 }
-
-const projects: {
-  key: ProjectKey
-  title: string
-  summary: string
-  facts: string[]
-  href: string
-}[] = [
-  {
-    key: 'sheridan-junia',
-    title: 'Sheridan Park & Junia',
-    summary:
-      'Drei Häuser in Holzbauweise über einer Tiefgarage, mit Gemeinschaftsraum und Gewerbeeinheiten im Erdgeschoss.',
-    facts: ['3 Häuser', 'Holzbau über Tiefgarage', 'Realisierung 2021–2024'],
-    href: '/projekte/sheridan-junia',
-  },
-  {
-    key: 'wagnisshare',
-    title: 'wagnisSHARE',
-    summary:
-      'Genossenschaftliches Wohnen mit 46 Wohnungen, Werkstatt, Dachgärten, Gemeinschaftsräumen und Gästeapartment.',
-    facts: ['3 Häuser', '46 Wohnungen', 'Bezogen seit April 2026'],
-    href: '/projekte/wagnisshare',
-  },
-  {
-    key: 'wogenau',
-    title: 'WOGENAU',
-    summary:
-      'Zwei Häuser mit vier Geschossen, 55 Wohnungen und über 300 Quadratmetern Gemeinschaftsfläche in Holzbauweise.',
-    facts: ['2 Häuser · 4 Geschosse', '55 Wohnungen', 'Fertigstellung voraussichtlich Sommer 2026'],
-    href: '/projekte/wogenau',
-  },
-]
 
 export default function ProjektePage() {
   return (
@@ -62,19 +30,20 @@ export default function ProjektePage() {
       </section>
 
       <Container className="py-14 sm:py-20 lg:py-24">
-        <ul className="grid gap-6 md:grid-cols-3">
-          {projects.map((project) => {
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {publicProjects.map((project) => {
             const assets = projectAssets[project.key]
             return (
               <li key={project.key}>
-                <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm">
+                <article className="flex h-full flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] transition-colors duration-200 hover:border-[var(--color-border-strong)]">
                   <div className="relative aspect-[4/3] bg-[var(--color-surface-muted)]">
                     <Image
                       src={assets.card.src}
                       alt={assets.card.alt}
                       fill
-                      sizes="(min-width: 768px) 33vw, 100vw"
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                       className="object-cover"
+                      loading="eager"
                     />
                   </div>
                   <div className="flex flex-1 flex-col p-6">
@@ -83,7 +52,7 @@ export default function ProjektePage() {
                       {project.summary}
                     </p>
                     <ul className="mb-6 mt-auto space-y-1 border-t border-[var(--color-border)] pt-4">
-                      {project.facts.map((fact) => (
+                      {project.cardFacts.map((fact) => (
                         <li key={fact} className="text-[0.82rem] font-medium text-[var(--color-text)]">
                           {fact}
                         </li>

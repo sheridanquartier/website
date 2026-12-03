@@ -165,7 +165,7 @@ export default function Navigation({ isLoggedIn = false }: NavigationProps) {
               className="ui-touch rounded-full text-[var(--color-text)] xl:hidden"
               aria-label={mobileMenuOpen ? 'Menü schließen' : 'Menü öffnen'}
               aria-expanded={mobileMenuOpen}
-              aria-controls="admin-mobile-menu"
+              aria-controls={mobileMenuOpen ? 'admin-mobile-menu' : undefined}
             >
               {mobileMenuOpen ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
             </button>
@@ -299,7 +299,7 @@ export default function Navigation({ isLoggedIn = false }: NavigationProps) {
               }}
               className={`${navLink} gap-1 ${isActive('/projekte') ? navLinkActive : ''}`}
               aria-expanded={projekteOpen}
-              aria-controls="projekte-menu"
+              aria-controls={projekteOpen ? 'projekte-menu' : undefined}
               aria-haspopup="true"
             >
               Wohnprojekte
@@ -352,7 +352,7 @@ export default function Navigation({ isLoggedIn = false }: NavigationProps) {
           className="ui-touch rounded-full text-[var(--color-text)] lg:hidden"
           aria-label={mobileMenuOpen ? 'Menü schließen' : 'Menü öffnen'}
           aria-expanded={mobileMenuOpen}
-          aria-controls="public-mobile-menu"
+          aria-controls={mobileMenuOpen ? 'public-mobile-menu' : undefined}
         >
           {mobileMenuOpen ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
         </button>

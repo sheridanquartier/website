@@ -32,8 +32,11 @@ const securityHeaders = [
 ]
 
 const nextConfig = {
+  // Erlaubt lokale Dev-/Playwright-Aufrufe über 127.0.0.1 und localhost.
+  // Die Option wirkt nur im Next-Dev-Server; die Produktions-CSP bleibt unberührt.
+  allowedDevOrigins: ['127.0.0.1', 'localhost'],
   images: {
-    formats: ['image/webp'],
+    formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },

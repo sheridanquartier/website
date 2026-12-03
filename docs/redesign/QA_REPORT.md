@@ -172,3 +172,78 @@ No source-data condition affects the cutover.
 - Final independent security review verdict: **APPROVED**.
 - Local checkpoint commit `b3eef2a` was created; no push or public deployment
   was performed.
+
+## 10. Public redesign verification – 2026-12-03
+
+This section is a separate, revision-bound verification of the public redesign on
+the current working tree. It does not replace, update, or reinterpret the
+historical Neon migration evidence in sections 1–9; the historical test and
+verification numbers above remain in their original dated context.
+
+### Working-tree command evidence
+
+Test-correction package re-run for `test/lib/publicProjects.test.ts` (the
+production sources and the parallel `MobileHome.tsx` centralization were already
+in the working tree when these commands ran):
+
+| Command | Result |
+|---|---|
+| `npx vitest run test/lib/publicProjects.test.ts` | **28 tests passed** (26 before the added source-surface regression checks). |
+| `npm test` | **30 files / 309 tests passed** on the final run. An earlier revision-bound run passed **30 files / 307 tests** and is retained as evidence before the two new regression tests (see the flake note below). |
+| `npx tsc --noEmit` | Pass; TypeScript clean (**exit 0**). |
+| `npx eslint test/lib/publicProjects.test.ts` | Pass; ESLint clean (**exit 0**). |
+| `npm run lint` | Pass; ESLint clean (**exit 0**). |
+| `git diff --check` | Pass; no whitespace errors (**exit 0**). |
+| `npm run build` | Pass with Next.js **16.4.6**, **38 pages** generated (prior revision-bound run; not re-executed for this test-only package). |
+| `npx playwright test e2e/public-smoke.spec.ts e2e/screenshots.spec.ts e2e/axe.spec.ts` | **32 passed (42.1 s)** (prior revision-bound run; not re-executed for this test-only package). |
+
+Axe results from that Playwright run:
+
+- homepage: **0 violations**
+- login: **0 violations**
+- authenticated dashboard: **0 violations**, **1 incomplete**
+
+A separate, temporary browser QA pass covered six public routes (`/`,
+`/projekte`, `/projekte/sheridan-junia`, `/projekte/wagnisshare`,
+`/projekte/wogenau`, `/quartier`) at 390 px and 1440 px. All **12/12 Axe
+scans** reported **0 violations**. The same pass found **no horizontal
+overflow**, **all images loaded**, and passing metadata, Steckbrief fact order,
+and navigation checks (`failures: []`).
+
+### Intermittent existing auth tamper-test flake
+
+The full unit suite is **not deterministically green** in this working tree.
+During earlier full-suite runs in this revision, single full-suite runs each
+produced one tamper-test failure: once in `test/lib/auth/internal.test.ts` and
+once in `test/lib/auth/cookies.test.ts`. Targeted reruns of the affected tests
+and complete full-suite reruns passed. The final run for this package passed
+**30 files / 309 tests**; the retained prior full run passed **30 files / 307
+tests**.
+
+This is an existing auth test-harness flake / security-test-hardening risk that
+is outside the public redesign/UI package. It was not weakened, skipped, or
+hidden, and no product code was changed to mask it. The green suite results above
+must therefore be read together with this observed intermittency, not as a claim
+of a deterministically green suite.
+
+### Sheridan content decision
+
+The disputed Sheridan dwelling count is no longer published. The exact
+Steckbrief is Umfang `3 Häuser`, Bauweise `Holzbau über einer Tiefgarage`,
+Gemeinschaft `5 Gemeinschaftsorte · 1 Praxis`, Status
+`Realisierung 2021–2024`. The regression test now serializes the complete
+Sheridan `PublicProject` object, so `title`, `eyebrow`, `address`,
+`portraitHeading`, `website`, `cta`, and every other public field are covered
+automatically instead of a hand-picked subset. It asserts that neither
+`32 Wohnungen` nor `33 Wohnungen` appears anywhere in that serialized project.
+
+A separate recursive source-surface test scans every `.ts`/`.tsx` file under
+`app/` and `components/` (ignoring test and build directories) for the same two
+exact strings, which also covers `components/MobileHome.tsx`. An additional
+check verifies that `MobileHome` consumes the central `@/lib/publicProjects` and
+`@/lib/projectAssets` modules and contains no legacy local project image
+directories (`/images/SheridanParkUndJunia/`, `/images/Wagnis/`,
+`/images/Wogenau/`) or stale dwelling counts.
+
+Full console output was captured in the execution context. This report records
+the reproducible commands and results; no sensitive logs are committed.

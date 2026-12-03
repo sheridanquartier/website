@@ -15,7 +15,7 @@ interface ButtonLinkProps {
 }
 
 const base =
-  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 text-center text-[0.95rem] font-semibold leading-none transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]'
+  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 text-center text-[0.95rem] font-semibold leading-none transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]'
 
 const variants: Record<ButtonLinkVariant, string> = {
   primary:
@@ -30,7 +30,7 @@ const variants: Record<ButtonLinkVariant, string> = {
 
 const sizes: Record<ButtonLinkSize, string> = {
   md: 'px-5 py-3',
-  sm: 'min-h-[40px] px-4 py-2 text-[0.85rem]',
+  sm: 'min-h-[44px] px-4 py-2 text-[0.85rem]',
 }
 
 export default function ButtonLink({
@@ -60,6 +60,7 @@ export default function ButtonLink({
           <path d="M5 12h14M14 7l5 5-5 5" />
         </svg>
       )}
+      {external && <span className="sr-only"> (öffnet in neuem Tab)</span>}
     </>
   )
 

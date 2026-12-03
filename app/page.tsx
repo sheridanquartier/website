@@ -12,52 +12,15 @@ import Eyebrow from '@/components/ui/Eyebrow'
 import ButtonLink from '@/components/ui/ButtonLink'
 import ProjectTag from '@/components/ui/ProjectTag'
 import QuartierMap from '@/components/QuartierMap'
-import { projectAssets, type ProjectKey } from '@/lib/projectAssets'
+import { projectAssets } from '@/lib/projectAssets'
+import { publicProjects } from '@/lib/publicProjects'
 import { formatDate } from '@/lib/utils/dateFormat'
-import type { CommunityId } from '@/lib/constants'
 
 export const revalidate = 60
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
 }
-
-const projects: {
-  key: ProjectKey
-  id: CommunityId
-  title: string
-  summary: string
-  facts: string[]
-  href: string
-}[] = [
-  {
-    key: 'sheridan-junia',
-    id: 'sheridan-junia',
-    title: 'Sheridan Park & Junia',
-    summary:
-      'Drei Häuser in Holzbauweise über einer Tiefgarage – mit Gemeinschaftsraum und Gewerbeeinheiten im Erdgeschoss.',
-    facts: ['3 Häuser', 'Holzbau über Tiefgarage', 'Realisierung 2021–2024'],
-    href: '/projekte/sheridan-junia',
-  },
-  {
-    key: 'wagnisshare',
-    id: 'wagnisshare',
-    title: 'wagnisSHARE',
-    summary:
-      '46 Wohnungen in drei Häusern, bezogen seit April 2026 – mit Werkstatt, Dachgärten, Gemeinschaftsräumen und Gästeapartment.',
-    facts: ['46 Wohnungen', '3 Häuser', 'Bezogen seit April 2026'],
-    href: '/projekte/wagnisshare',
-  },
-  {
-    key: 'wogenau',
-    id: 'wogenau',
-    title: 'WOGENAU',
-    summary:
-      'Zwei Häuser mit vier Geschossen, 55 Wohnungen und über 300 Quadratmetern Gemeinschaftsfläche in Holzbauweise.',
-    facts: ['55 Wohnungen', '2 Häuser · 4 Geschosse', 'Fertigstellung voraussichtlich Sommer 2026'],
-    href: '/projekte/wogenau',
-  },
-]
 
 const communityPossibilities = [
   {
@@ -77,7 +40,7 @@ const communityPossibilities = [
   },
   {
     icon: 'people' as const,
-    title: 'Gästeapartements',
+    title: 'Gästeappartements',
     text: 'Besuch im Quartier unterbringen, ohne eine Wohnung doppelt vorzuhalten.',
   },
 ]
@@ -107,9 +70,8 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-bg)]">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_18%,var(--color-surface-muted),transparent_58%)]" />
-        <Container className="relative grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:py-24">
+      <section className="overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-bg)]">
+        <Container className="grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:py-24">
           <div>
             <Eyebrow className="mb-5">Augsburg · Sheridanpark</Eyebrow>
             <h1 className="max-w-[13ch] text-[var(--color-text)]">
@@ -129,15 +91,25 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] shadow-sm lg:aspect-[5/4]">
-            <Image
-              src="/images/Aufmacher.jpg"
-              alt="Luftbild des Sheridan Quartiers im Sheridanpark in Augsburg"
-              fill
-              sizes="(min-width: 1024px) 48vw, 100vw"
-              className="object-cover"
-              priority
-            />
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
+            {publicProjects.map((project) => {
+              const hero = projectAssets[project.key].hero
+              return (
+                <div
+                  key={project.key}
+                  className="relative aspect-[3/4] overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-muted)]"
+                >
+                  <Image
+                    src={hero.src}
+                    alt={hero.alt}
+                    fill
+                    sizes="(min-width: 1024px) 16vw, 30vw"
+                    className="object-cover"
+                    loading="eager"
+                  />
+                </div>
+              )
+            })}
           </div>
         </Container>
       </section>
@@ -157,29 +129,29 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <ul className="grid gap-6 md:grid-cols-3">
-            {projects.map((project) => {
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {publicProjects.map((project) => {
               const assets = projectAssets[project.key]
               return (
                 <li key={project.key}>
-                  <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm transition-shadow duration-200 hover:shadow-md">
+                  <article className="flex h-full flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] transition-colors duration-200 hover:border-[var(--color-border-strong)]">
                     <div className="relative aspect-[4/3] bg-[var(--color-surface-muted)]">
                       <Image
                         src={assets.card.src}
                         alt={assets.card.alt}
                         fill
-                        sizes="(min-width: 768px) 33vw, 100vw"
+                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                         className="object-cover"
                       />
                     </div>
                     <div className="flex flex-1 flex-col p-6">
-                      <ProjectTag community={project.id} />
+                      <ProjectTag community={project.key} />
                       <h3 className="mb-3 mt-4 text-[1.35rem]">{project.title}</h3>
                       <p className="mb-5 text-[0.92rem] leading-relaxed text-[var(--color-text-muted)]">
                         {project.summary}
                       </p>
                       <ul className="mb-6 mt-auto space-y-1 border-t border-[var(--color-border)] pt-4">
-                        {project.facts.map((fact) => (
+                        {project.cardFacts.map((fact) => (
                           <li key={fact} className="text-[0.82rem] font-medium text-[var(--color-text)]">
                             {fact}
                           </li>
@@ -320,10 +292,10 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
             {communityPossibilities.map((item) => (
-              <li key={item.title} className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--color-surface-muted)] text-[var(--color-primary)]">
+              <li key={item.title} className="border-t border-[var(--color-border)] pt-5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-surface-muted)] text-[var(--color-primary)]">
                   <AppIcon name={item.icon} className="h-5 w-5" />
                 </span>
                 <h3 className="mb-2 mt-4 text-[1.02rem]">{item.title}</h3>
