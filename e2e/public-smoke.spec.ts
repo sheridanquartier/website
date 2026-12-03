@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import {
   assertLocalImagesLoaded,
   assertNoHorizontalOverflow,
-  assertPrototypeAssetsUsed,
+  assertApprovedRedesignAssetsUsed,
   collectPageErrors,
   expectNoPageErrors,
   expectVisibleHeading,
@@ -29,8 +29,8 @@ for (const route of publicRoutes) {
     }
 
     await assertLocalImagesLoaded(page, route.minimumLocalImages, route.path)
-    if (route.expectPrototypeAssets) {
-      await assertPrototypeAssetsUsed(page, route.path)
+    if (route.expectRedesignAssets) {
+      await assertApprovedRedesignAssetsUsed(page, route.path)
     }
     await assertNoHorizontalOverflow(page, route.path)
     await expectNoPageErrors(pageErrors, route.path)

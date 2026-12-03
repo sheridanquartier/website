@@ -124,7 +124,6 @@ COOKIE_SECRET=
 # Öffentliche Konfiguration
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 NEXT_PUBLIC_BASE_URL=http://localhost:3000
-NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS=false
 ```
 
 `NEXT_PUBLIC_BASE_URL` ist die Origin, gegen die absolute geschützte Datei-URLs validiert werden; sie ist normalerweise identisch mit `NEXT_PUBLIC_SITE_URL` (lokal und in Produktion). Fehlt sie, fällt die Bildvalidierung auf `NEXT_PUBLIC_SITE_URL` zurück.
@@ -146,7 +145,7 @@ Beide Werte müssen mindestens 32 Zeichen lang sein und dürfen nicht identisch 
 - Keine Secrets in Git, Dokumentation, Screenshots oder Chat kopieren.
 - `DATABASE_URL_UNPOOLED` nur für Migrationen und kontrollierte Wartung verwenden.
 - Datenbank- und Storage-Zugangsdaten niemals an den Browser ausliefern.
-- `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS` in öffentlichen Umgebungen nicht setzen oder auf `false` belassen.
+- Ein Redesign-Feature-Flag ist nicht erforderlich; die freigegebenen AVIF-Derivate werden ohne Laufzeit-Flag ausgeliefert.
 
 ## 6. Datenbankschema anwenden
 
@@ -359,29 +358,23 @@ npm run test:e2e
 
 Verifizierter Projektstand zum Zeitpunkt dieser Anleitung:
 
-- 27 Testdateien
-- 256 Unit- und Regressionstests
+- 28 Testdateien
+- 270 Unit- und Regressionstests
 - 38 Build-Routen
 - 0 bekannte Produktionsabhängigkeits-Schwachstellen
 - 0 Axe-Verstöße auf Startseite, Login und Dashboard
 
-## 12. Lokalen Bildprototyp aktivieren
+## 12. Öffentliche Projektbilder
 
-Die neuen Fotografien besitzen noch keine abschließend geklärten Veröffentlichungsrechte. Sie dürfen nur lokal verwendet werden.
+Die Projektfotografie wurde am 2026-12-03 vom Auftraggeber zur Verwendung freigegeben. Die optimierten AVIF-Derivate liegen unter `public/images/redesign/` und sind getrackt; die hochauflösenden Originale bleiben lokal in `Bilder/redesign-sources/`.
 
-Assets vorbereiten:
-
-```bash
-node scripts/prepare-redesign-assets.mjs
-```
-
-Lokalen Prototyp starten:
+Lokale Vorschau:
 
 ```bash
-NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS=true npm run dev
+npm run dev
 ```
 
-Die Ordner `Bilder/` und `public/prototype-assets/` sind Git-ignoriert.
+Der Ordner `Bilder/` mit den hochauflösenden Originaldateien ist Git-ignoriert. Ein Redesign-Feature-Flag wird nicht mehr benötigt.
 
 ## 13. Produktionsvorbereitung
 
@@ -397,8 +390,8 @@ Vor einem Wechsel von Vercel auf Neon `production` müssen alle folgenden Punkte
 8. Die Produktionsdomain ist in Neon Managed Auth freigegeben.
 9. Die Vercel-Umgebungsvariablen zeigen auf Neon `production`.
 10. Der Production Build ist erfolgreich.
-11. Bildrechte sind geklärt oder ungeklärte Assets bleiben deaktiviert.
-12. `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS` ist nicht gesetzt oder `false`.
+11. Die Projektfotografie ist freigegeben (2026-12-03); die getrackten AVIF-Derivate unter `public/images/redesign/` sind öffentlich und die Originale bleiben lokal.
+12. Es ist kein Redesign-Feature-Flag gesetzt oder erforderlich.
 13. Das bestehende öffentliche Deployment wurde nicht unbeabsichtigt ersetzt.
 
 ## 14. Produktionsbranch vorbereiten

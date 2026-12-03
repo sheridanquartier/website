@@ -1,7 +1,7 @@
 # Neon Migration QA Report
 
-Status: independently approved after correction cycles; production switch remains pending explicit approval/config switch, provisioning of real Neon admin accounts with matching `public.user_profiles` role/community rows, image-rights clearance/publication constraints, and normal launch validation
-Date: 2026-12-02
+Status: independently approved after correction cycles; production switch remains pending explicit approval/config switch, provisioning of real Neon admin accounts with matching `public.user_profiles` role/community rows, and normal launch validation. The project photography was approved by the client on 2026-12-03, so image rights are no longer a cutover blocker.
+Date: 2026-12-02 (image integration update: 2026-12-03)
 Scope: Supabase decommissioning and Neon setup, security corrections from review cycles 1 and 2, and integrated verification
 
 ## 1. Current architecture
@@ -80,7 +80,7 @@ Latest independent lead checks:
 
 | Command | Result |
 |---|---|
-| `npm test` | **27 files / 256 tests passed**. |
+| `npm test` | **28 files / 270 tests passed**. |
 | `npx tsc --noEmit` | Pass; TypeScript clean. |
 | `npm run lint` | Pass; ESLint clean. |
 | `npm audit --omit=dev` | Production dependencies: **0 vulnerabilities**. |
@@ -131,9 +131,11 @@ The public Vercel cutover is still pending. It is blocked only by:
 - the explicit approval/config switch to the Neon environment,
 - provisioning of real Neon admin accounts with matching `public.user_profiles`
   role/community rows,
-- image-rights clearance/publication constraints (rights-unresolved redesign
-  images must stay unset/false),
 - normal launch validation (build, smoke tests, role flows).
+
+The project photography was approved by the client on 2026-12-03. The optimized
+AVIF derivatives are tracked and published; the source originals remain local.
+Image rights are therefore no longer a cutover blocker.
 
 No source-data condition affects the cutover.
 
@@ -144,9 +146,9 @@ No source-data condition affects the cutover.
 | Neon admin/role provisioning | Admin accounts and `user_profiles` roles must be created explicitly before production use; operational setup, not a Supabase migration. |
 | Security review | Final independent verdict: **APPROVED** after all BLOCKER/MAJOR findings were corrected. |
 | `pg` future SSL-mode configuration | Current behavior is verify-full; track the upstream config change before a future `pg` upgrade. |
-| Production Vercel still on old stack | Accepted for this package; switch only after the full release gate: explicit approval/config switch, real Neon admin account and `public.user_profiles` role/community provisioning, image-rights clearance, and launch validation. |
+| Production Vercel still on old stack | Accepted for this package; switch only after the full release gate: explicit approval/config switch, real Neon admin account and `public.user_profiles` role/community provisioning, and launch validation. |
 | Historical Supabase comments remain | Historical comments only; no runtime imports, dependencies, or env reads. |
-| Rights-unresolved redesign images | Public deployment remains blocked until written clearance; the prototype flag stays unset/false. |
+| Published redesign images | Approved by the client on 2026-12-03; optimized derivatives are tracked and public, source originals remain local. |
 | Local `.env.local` still has legacy keys | Ignored local file; do not copy to Vercel or examples; runtime no longer reads them. |
 | Transitive `@supabase/auth-js` under `@neon/auth` | Accepted SDK internals; not a direct dependency. |
 
@@ -161,11 +163,12 @@ No source-data condition affects the cutover.
 - Production is not switched, and no production environment or deployment was changed.
 - The public Vercel cutover remains blocked only by explicit approval/config
   switch, provisioning of real Neon admin accounts with matching
-  `public.user_profiles` role/community rows, image-rights clearance/publication
-  constraints, and normal launch validation.
+  `public.user_profiles` role/community rows, and normal launch validation.
 - Any desired initial content must be provisioned explicitly before production
   use.
-- No image rights clearance or publication was performed.
+- The approved project photography was integrated on 2026-12-03: optimized AVIF
+  derivatives are tracked under `public/images/redesign/`, source originals remain
+  local, and no prototype flag is required.
 - Final independent security review verdict: **APPROVED**.
 - Local checkpoint commit `b3eef2a` was created; no push or public deployment
   was performed.

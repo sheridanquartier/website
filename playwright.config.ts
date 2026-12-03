@@ -39,12 +39,11 @@ export default defineConfig({
   webServer: {
     command: `npx next dev -p ${PORT}`,
     url: baseURL,
-    // Always start the server here so the prototype-asset flag below is the
-    // environment the whole suite exercises.
+    // Always start the server here so the suite exercises one deterministic
+    // environment with the tracked approved redesign assets.
     reuseExistingServer: false,
     timeout: 120_000,
     env: {
-      NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS: 'true',
       NEXT_TELEMETRY_DISABLED: '1',
       // Fixed, non-production signing key for this ephemeral localhost server.
       // INTERNAL_PASSWORD still comes from .env.local and is never weakened.

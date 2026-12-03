@@ -65,68 +65,47 @@ trusted unless a trusted reverse proxy overwrites them **and** the operator sets
 Without `TRUST_PROXY`, self-hosted production requests are placed in the shared
 `unknown` bucket (fail-closed). Vercel needs no new secret or variable.
 
-Redesign prototype flag:
+Redesign asset configuration:
 
-| Variable | Default | Public deployment |
-|---|---|---|
-| `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS` | unset/false | Must remain unset or `false` |
-
-The flag is inlined at build time because it uses the `NEXT_PUBLIC_` prefix.
-Changing it requires a new build. It is not a runtime secret and must never be used
-as an access-control mechanism.
-
-`.env.local.example` contains a commented example:
-
-```env
-# NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS=true
-```
+The former `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS` flag is obsolete. It is no
+longer read at build time or runtime, and no redesign-specific environment
+variable is required. The approved, optimized AVIF derivatives are tracked under
+`public/images/redesign/` and are served like any other public image.
 
 ## 3. Asset deployment policy
 
 1. Source originals stay in `Bilder/redesign-sources/`; `Bilder/` is git-ignored.
-2. Local prototype copies stay in `public/prototype-assets/`; that path is
-   git-ignored.
-3. No redesign image binary may be committed. A public clone or Vercel build must
-   not receive these files from git.
-4. The preparation script is local tooling. Do not run it as part of a build or
-   deploy pipeline.
-5. Never use `git add -f` on an ignored image path.
-6. All manifest assets are rights-unresolved until written clearance is recorded in
-   `IMAGE_SOURCES.md`.
+2. Approved optimized derivatives are tracked under `public/images/redesign/` and
+   may be committed and delivered publicly.
+3. Do not commit source originals, legacy `public/prototype-assets/`, or any
+   lower-resolution duplicate when a better original exists.
+4. Do not upscale images. Preserve the original aspect ratio and use AVIF
+   quality ~65–75.
+5. The legacy preparation script has been removed. Keep the obsolete
+   `public/prototype-assets/` path ignored and out of build/deploy pipelines.
+6. Rights/approval status is recorded in `IMAGE_SOURCES.md` as
+   “Vom Auftraggeber am 2026-12-03 zur Verwendung freigegeben” / approved.
 
-The pre-existing `public/images/` tree contains legacy tracked images. It is outside
-this redesign manifest; do not add new rights-unresolved images there.
+The pre-existing `public/images/` legacy tree is outside this manifest and is not
+used by the redesign project pages.
 
-## 4. Local prototype procedure
+## 4. Working with approved derivatives
+
+The public project pages read `lib/projectAssets.ts` unconditionally. There is no
+feature flag and no runtime branch to obsolete local copies.
+
+- Published files: `public/images/redesign/<project>/<name>.avif`
+- Local originals: `Bilder/redesign-sources/` (never imported or delivered)
+
+To verify locally:
 
 ```bash
-# 1. Inspect the planned copy; writes nothing
-node scripts/prepare-redesign-assets.mjs --dry-run
-
-# 2. Create ignored local copies
-node scripts/prepare-redesign-assets.mjs
-
-# 3. Add only to .env.local
-NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS=true
-
-# 4. Run locally
 npm run dev
+# open /, /projekte and the three /projekte/... routes
 ```
 
-To refresh intentionally changed local copies:
-
-```bash
-node scripts/prepare-redesign-assets.mjs --force
-```
-
-The script:
-
-- fails clearly when `Bilder/redesign-sources/` is missing or empty;
-- copies, never moves or deletes source files;
-- skips symlinks and `.DS_Store`;
-- leaves existing target files untouched by default;
-- reports conflicts and requires `--force` to overwrite generated copies;
-- writes only under `public/prototype-assets/`.
+To regenerate a derivative, run `sips` against the local original as documented
+in `IMAGE_SOURCES.md`. Never move, rename, or delete the originals.
 
 ## 5. Pre-deployment checklist
 
@@ -142,7 +121,7 @@ npm run build
 npm audit --omit=dev
 ```
 
-Latest independent lead checks: `npm test` passes with **27 files / 256 tests**,
+Latest independent lead checks: `npm test` passes with **28 files / 270 tests**,
 TypeScript and lint are clean, production dependencies report **0
 vulnerabilities**, and the Next.js **16.4.6** build succeeds with **38 pages**. The
 build emits a `pg` future SSL-mode configuration warning; current behavior is
@@ -178,33 +157,32 @@ npm run test:e2e
 ### 5.2 Asset checks
 
 ```bash
-# Must return no tracked prototype assets.
-git ls-files public/prototype-assets
+# Approved derivatives are tracked and public.
+git ls-files public/images/redesign
 
-# Must not show ignored image contents as staged changes.
+# Source originals and obsolete prototype copies must stay untracked.
+test -z "$(git ls-files Bilder public/prototype-assets)"
+
+# Review tracked changes.
 git status --short
-
-# Review tracked new image files; only cleared derivatives may be added.
 git diff --cached --name-only
 ```
 
 Also verify:
 
-- `Bilder/` is ignored.
-- `public/prototype-assets/` is ignored.
-- no prototype image is referenced by a public-safe route;
-- every image used publicly has a clearance record and correct credit;
-- WOGENAU visualisations are labelled;
+- `Bilder/` and `public/prototype-assets/` are ignored.
+- `lib/projectAssets.ts` references only `/images/redesign/.../*.avif`.
+- every referenced derivative exists, has an AVIF file header, and keeps its
+  aspect ratio;
+- every published derivative is marked approved in `IMAGE_SOURCES.md`;
+- no WOGENAU visualisation is published as current photography;
 - no disputed apartment total is published.
 
-### 5.3 Flag checks
+### 5.3 Environment checks
 
-- Vercel production environment does **not** define
-  `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS`.
-- If it is defined, its value is `false`.
-- A build with the flag unset succeeds and does not depend on
-  `public/prototype-assets/`.
-- No preview deployment is publicly reachable while the flag is `true`.
+- No redesign feature flag is required or read.
+- Vercel production does not need `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS`.
+- A build succeeds without `public/prototype-assets/`.
 
 ### 5.4 Content checks
 
@@ -229,10 +207,11 @@ Also verify:
 - Before production use, Neon admin accounts/role profiles and any desired initial
   content must be provisioned explicitly. This is operational setup, not a
   Supabase migration.
-- The cutover is blocked only by explicit approval/config switch, provisioning of
-  real Neon admin accounts with matching `public.user_profiles` role/community
-  rows, image-rights clearance, and normal launch validation; source data is not
-  a factor.
+- The cutover is blocked only by the explicit approval/config switch, provisioning
+  of real Neon admin accounts with matching `public.user_profiles`
+  role/community rows, and normal launch validation; source data and image rights
+  are not blockers. The project photography was approved by the client on
+  2026-12-03.
 - Migrations `0001`, `0002`, and `0003` are applied on the test branch; `0003`
   adds the `TEXT` auth-principal columns and the hash-keyed durable rate-limit
   table.
@@ -249,24 +228,25 @@ Also verify:
 3. Verify Neon Auth, the private `uploads` bucket, and the S3 endpoint.
 4. Set the Neon server/public variables in Vercel and remove all Supabase
    variables.
-5. Confirm the production flag is unset/false.
+5. Confirm no redesign feature flag is configured; none is required.
 6. Create authorized Neon admin identities and insert/verify least-privilege
    role and community rows in `public.user_profiles`; never reuse test fixtures or
    test accounts.
 7. Test admin login and community/project isolation.
 8. Build locally or let Vercel build, then smoke-test public routes, resident
    login, admin login, and one read/write flow per role.
-9. Confirm no prototype asset URL resolves on the public deployment.
+9. Confirm the project pages serve the tracked `/images/redesign/` derivatives and
+   no `/prototype-assets/` URL resolves on the public deployment.
 
 ### Rollback
 
 - Revert the deployment to the last known-good Vercel commit; the current
   production remains available until an explicit switch.
-- If a prototype reference leaked, revert the code and ensure the flag is false,
-  then redeploy.
-- If a rights-unresolved image was committed, treat it as a release incident:
-  remove it from the working tree and history as advised by the rights holder and
-  legal owner; rotate any exposed secrets; document the incident.
+- If a prototype reference leaked, revert the code and redeploy.
+- If an unapproved image was committed, treat it as a release incident: remove it
+  from the working tree and history as advised by the rights holder and legal
+  owner; rotate any exposed secrets; document the incident. The current approved
+  set is recorded in `IMAGE_SOURCES.md`.
 - Database rollback is a separate Neon branch/restore decision. Do not assume the
   application rollback also reverts Postgres changes.
 - There is no source-data migration: Supabase is intentionally decommissioned and
@@ -276,16 +256,15 @@ Also verify:
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS=true` in production | Prototype references ship in the public build | Flag check in release checklist |
-| Force-added image | Public, irreversible disclosure in git history | Ignore rules, review, incident process |
-| Build machine has local `Bilder/` | Accidental copy into a tracked path | Script writes only to ignored target; no build integration |
-| Security review | Residual risk reaches release | Final independent verdict is **APPROVED**; retain the documented release gates for explicit production approval/config switch, real Neon admin account and `public.user_profiles` role/community provisioning, image-rights clearance, and launch validation |
+| Legacy `public/prototype-assets/` referenced again | Obsolete local files leak into a build | Keep the path ignored; tests reject prototype paths; no runtime flag exists |
+| Force-added source original | Public disclosure of the local source archive | Ignore rules, review, incident process |
+| Wrong or upscaled derivative | Poor quality or misleading image | AVIF checks and missing-asset test; regenerate from the best original with `sips` |
+| Security review | Residual risk reaches release | Final independent verdict is **APPROVED**; retain the documented release gates for explicit production approval/config switch, real Neon admin account and `public.user_profiles` role/community provisioning, and launch validation |
 | Neon admin/role provisioning | Admin access missing at launch | Provision Neon admin accounts and `user_profiles` roles explicitly before production use; operational setup, not a Supabase migration |
 | `pg` future SSL-mode configuration | Future dependency upgrade could change SSL verification | Current behavior is verify-full; track the upstream deprecation and pin/verify the config before upgrading |
 | No CI | Leaks or regressions reach production | Add a minimal GitHub Actions workflow after redesign work stabilizes |
-| Legacy `public/images/` rights unknown | Existing legal exposure outside this package | Separate rights audit; do not expand the set |
+| Legacy `public/images/` tree | Existing legal exposure outside this package | Separate rights audit; do not expand the set |
 | Concurrent uncommitted redesign work | Unverified deployment | Review and validate the integrated tree before merge |
-| Vercel setting changed outside the repo | Flag unexpectedly enabled | Verify the dashboard setting before each release |
 
 ## 8. Recommended CI follow-up
 
@@ -300,10 +279,11 @@ npm run build
 ```
 
 Add an asset guard that fails if any path under `public/prototype-assets/` or
-`Bilder/` is tracked:
+`Bilder/` is tracked, and verify that every published project asset is present:
 
 ```bash
 test -z "$(git ls-files public/prototype-assets Bilder)"
+test -n "$(git ls-files public/images/redesign)"
 ```
 
 Do not add image binaries to CI artifacts or deploy outputs.

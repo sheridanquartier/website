@@ -24,13 +24,16 @@ housing communities in Augsburg:
 The repository is public at <https://github.com/sheridanquartier/website>. The current
 production deployment is <https://sheridanquartier.vercel.app>.
 
-The redesign must not publish the newly collected, rights-unresolved images. Those
-images live only in the ignored `Bilder/redesign-sources/` directory. A local-only
-copy helper writes them to `public/prototype-assets/`, which is also ignored. No
-redesign image binary may be committed or deployed.
+The client approved the project photography on 2026-12-03. The optimized AVIF
+derivatives are tracked under `public/images/redesign/` and may be deployed; the
+high-resolution originals remain local in the ignored `Bilder/redesign-sources/`
+directory. The former `public/prototype-assets/` copy path is obsolete and stays
+ignored to avoid accidental commits. No source original may be committed or
+deployed.
 
-This package adds documentation and a local prototype preparation script. It does
-not change application code, components, `lib/`, dependencies, or tests.
+This package originally added documentation and a local prototype preparation
+script; the approved-asset integration now also updates `lib/projectAssets.ts`,
+tests, and the public image derivatives.
 
 ## 2. Repository and deployment snapshot
 
@@ -45,7 +48,7 @@ not change application code, components, `lib/`, dependencies, or tests.
 | CI configuration | None found |
 | `vercel.json` | Not present |
 | Existing tracked image binaries | 113 files under `public/images/` (legacy content, not part of this redesign package) |
-| Redesign/prototype image binaries tracked | None |
+| Redesign image derivatives tracked | 26 approved AVIF files under `public/images/redesign/` (source originals remain ignored) |
 
 The shared checkout contained unrelated, in-progress redesign changes while this
 documentation package was prepared. They are not part of this package and must be
@@ -218,7 +221,7 @@ Existing README/development prose does not consistently match the code.
 | “7 days” cookie lifetime | 90 days in the JWT expiry and cookie `maxAge` |
 | Set `user_metadata.community` | Code reads `app_metadata`; SQL baseline also tolerates `user_metadata`, which should be removed |
 | “260 Wohnungen” on the home page | Baseline home renders `133` (32 + 46 + 55); project pages show 32, 46, 55 |
-| Copy `../Bilder/*` into `public/images/` | Conflicts with the current rights policy; unresolved redesign images must stay ignored |
+| Copy `../Bilder/*` into `public/images/` | Superseded: photography approved 2026-12-03; only optimized derivatives under `public/images/redesign/` are tracked while originals stay ignored |
 | Stale gallery filenames in README | Actual filenames are in `public/images/` and project page data |
 
 The Sheridan unit count is disputed: the Lattke page says 32, the official project
@@ -227,36 +230,39 @@ That also means a combined “133/134/260 apartments” headline should not be u
 
 ## 6. Redesign asset position
 
+Status update 2026-12-03: the client approved the project photography for this
+public website. The pre-approval “rights-unresolved” audit position is superseded.
+
 - Source originals live under `Bilder/redesign-sources/`; `Bilder/` is ignored.
-- Local prototype copies go to `public/prototype-assets/`; that path is ignored.
-- `scripts/prepare-redesign-assets.mjs` copies (never moves or deletes) source
-  files and supports `--dry-run`.
-- `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS=true` is the local opt-in. It must
-  default to unset/false for every public deployment.
-- This package tracks no redesign image binaries.
-- All redesign assets are rights-unresolved and release-blocked. See
+- Approved optimized AVIF derivatives are tracked under `public/images/redesign/`
+  and are delivered publicly.
+- The former preparation script has been removed. The obsolete
+  `public/prototype-assets/` path remains ignored to avoid accidental commits.
+- `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS` is removed; no redesign feature flag is
+  read or required.
+- Approval status, credits, and published derivatives are recorded in
   `IMAGE_SOURCES.md`.
-- The pre-existing 113 tracked files under `public/images/` are legacy content.
-  Their rights status is not established by this audit; they must not be used as
-  precedent for committing new redesign images.
+- The pre-existing 113 tracked files under `public/images/` remain legacy content
+  outside this manifest.
 
 ## 7. Risks and open items
 
-1. **Licensing is the release blocker.** No listed redesign image is cleared for
-   public web use. Publishing before written clearance would expose a public
-   repository and public site.
-2. **Asset paths must stay ignored.** A force-add, build artefact, or manual copy
-   into tracked `public/` would leak rights-unresolved files.
-3. **Flag misuse.** `NEXT_PUBLIC_*` values are inlined at build time. A production
-   build with the flag set to `true` would ship prototype references.
+1. **Approved assets only.** The client approved the photography on 2026-12-03.
+   Publish only the derivatives and attribution recorded in `IMAGE_SOURCES.md`.
+2. **Originals must stay ignored.** A force-add or manual copy of
+   `Bilder/redesign-sources/` or `public/prototype-assets/` into tracked `public/`
+   would leak local source material.
+3. **Derivative drift.** Regenerating an image from a different or lower-quality
+   original could break the documented mapping; keep the AVIF files and manifest
+   in sync.
 4. **Content conflicts.** Sheridan’s 32/33 count and the combined unit count are
    disputed; WOGENAU current photos show a completing/occupied building and must
    not be presented as the old visualization.
 5. **Uncommitted redesign work.** The shared working tree contains broad changes
    outside this package. Baseline results should be re-run after that work is
    integrated.
-6. **No CI.** There is no automated check that would catch tracked prototype
-   assets or a production flag leak.
+6. **No CI.** There is no automated check that would catch tracked originals or a
+   missing published derivative.
 7. **Legacy image rights.** The already-tracked `public/images/` set is outside
    this manifest and has no recorded clearance in the repository.
 8. **Source provenance.** Several original asset URLs and per-file credits were
@@ -266,7 +272,7 @@ That also means a combined “133/134/260 apartments” headline should not be u
 
 For redesign decisions, use this order:
 
-1. Written rights clearance for a specific asset and use.
+1. The documented approval and derivative mapping in `IMAGE_SOURCES.md`.
 2. Verified project facts and official project sites.
 3. Repository code and deployment configuration.
 4. This documentation set.

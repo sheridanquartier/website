@@ -37,10 +37,10 @@ next-env.d.ts
 .vscode
 .idea
 
-# local image archive (rights unresolved, never commit)
+# local source originals; optimized derivatives live under public/images/redesign
 Bilder/
 
-# locally generated redesign prototype assets (ignored on purpose)
+# legacy locally generated prototype assets (ignored; do not commit)
 public/prototype-assets/
 
 # Playwright reports and traces

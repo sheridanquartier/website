@@ -267,12 +267,10 @@ Public (Build-Zeit):
 ```text
 NEXT_PUBLIC_SITE_URL
 NEXT_PUBLIC_BASE_URL
-NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS
 ```
 
-`NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS` muss für öffentliche Deployments unset
-oder `false` sein. `COOKIE_SECRET` und `NEON_AUTH_COOKIE_SECRET` benötigen
-mindestens 32 Zeichen.
+`COOKIE_SECRET` und `NEON_AUTH_COOKIE_SECRET` benötigen mindestens 32 Zeichen.
+Ein Redesign-Feature-Flag ist nicht mehr erforderlich.
 
 ---
 
@@ -321,7 +319,7 @@ npm run test:e2e
 `db:migrate`, `test:neon-db` und `test:e2e` immer gegen den isolierten Branch
 `migration-test` ausführen. Der DB-Smoke-Test ist opt-in und darf niemals gegen
 die Produktion laufen. Aktueller Stand der unabhängigen Lead-Checks: `npm test`
-mit **27 Dateien / 256 Tests**, TypeScript und Lint sauber,
+mit **28 Dateien / 270 Tests**, TypeScript und Lint sauber,
 Produktionsabhängigkeiten ohne bekannte Schwachstellen, Build mit Next.js 16.4.6
 und **38 Seiten**, Playwright **48 bestanden / 1 bewusster Skip** für persistente
 Admin-Zugangsdaten, separater autorisierter Admin-Lauf **3/3** und Axe ohne
@@ -344,11 +342,13 @@ Vercel:
 - Vor einer Umstellung müssen Neon-Migrationen, Auth, privater Speicher und alle
   Rollen-Flows auf dem Zielbranch verifiziert werden.
 - In Vercel dürfen keine Supabase-Variablen mehr gesetzt sein.
-- `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS` muss unset oder `false` bleiben.
+- Ein Redesign-Feature-Flag wird nicht benötigt; die freigegebenen AVIF-Derivate
+  werden direkt aus `public/images/redesign/` ausgeliefert.
 - Ein Cutover ist damit nur durch ausdrückliche Freigabe/Config-Switch, die
   Bereitstellung echter Neon-Admin-Konten samt passender Rollen-/Community-Zeilen
-  in `public.user_profiles`, die Bildrechte-Freigabe und die übliche
-  Launch-Validierung blockiert, nicht durch Quelldaten.
+  in `public.user_profiles` und die übliche Launch-Validierung blockiert, nicht
+  durch Quelldaten. Die Projektfotografie wurde am 2026-12-03 freigegeben;
+  Bildrechte sind kein Cutover-Blocker mehr.
 
 ---
 
@@ -372,12 +372,14 @@ erforderlich.
 
 ---
 
-## Bildrechte
+## Bilder
 
-Die Redesign-Bilder sind rechteungeklärt und ausschließlich lokales
-Prototypenmaterial. `Bilder/` und `public/prototype-assets/` sind git-ignoriert.
-Das Prototype-Flag muss in jeder öffentlichen Bereitstellung unset oder `false`
-sein. Details und Freigabeprozess: `docs/redesign/IMAGE_SOURCES.md` und
+Die Projektfotografie wurde vom Auftraggeber am **2026-12-03** zur Verwendung
+freigegeben. Die optimierten AVIF-Derivate liegen unter
+`public/images/redesign/` und werden ohne Feature-Flag ausgeliefert. Die
+hochauflösenden Originale bleiben lokal in `Bilder/redesign-sources/` und werden
+nie importiert. Details zu Quellen, Credit-Angaben und Freigabestatus:
+`docs/redesign/IMAGE_SOURCES.md`; Deployment-Regeln:
 `docs/redesign/DEPLOYMENT_NOTES.md`.
 
 ---

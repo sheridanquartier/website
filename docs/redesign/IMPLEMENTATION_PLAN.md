@@ -4,6 +4,11 @@ Status: planning baseline
 Audit baseline: `a716edd` (`origin/main`)
 Production site: <https://sheridanquartier.vercel.app>
 
+Status update 2026-12-03: the client approved the project photography for public
+use. The pre-approval licensing gate, the local prototype flag, and the local
+prototype procedure below are superseded. Current status and the published
+derivative mapping are in `IMAGE_SOURCES.md` and `DEPLOYMENT_NOTES.md`.
+
 Post-migration note (December 2026): the application code now targets Neon
 PostgreSQL, Neon Managed Auth, and a private S3-compatible Neon bucket. The
 production Vercel deployment is still the pre-migration deployment and is not
@@ -17,12 +22,13 @@ Redesign the public-facing experience and the resident/admin surfaces with a cal
 editorial, native-app-quality system while preserving existing routes, roles, data,
 and security behavior.
 
-The redesign must also make the asset/licensing position explicit: rights-unresolved
-images are local-prototype material only and must never be committed or deployed.
+The redesign records the asset position explicitly: the client approved the
+photography on 2026-12-03; optimized AVIF derivatives are tracked and public,
+while source originals stay local and ignored.
 
 ## 2. Non-goals
 
-- No public release of rights-unresolved images.
+- No public release of source originals or unresolved third-party material.
 - No change to authentication, authorization, RLS, or API contracts unless a
   separate security review explicitly approves it.
 - No production data changes or destructive operations.
@@ -32,14 +38,13 @@ images are local-prototype material only and must never be committed or deployed
 
 ## 3. Guardrails
 
-1. **Licensing gate first.** A project image is publishable only after written
-   permission covers the intended public web use, term, territory, credit, and
-   modification/cropping. Until then its status is “not cleared”.
-2. **No tracked redesign binaries.** Source originals stay in ignored
-   `Bilder/redesign-sources/`; local copies stay in ignored
-   `public/prototype-assets/`. No `git add -f`.
-3. **Flag default false.** `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS` is unset/false by
-   default. A public deployment must never be built with it set to `true`.
+1. **Approved assets only.** Publish only the derivatives recorded as approved in
+   `IMAGE_SOURCES.md`, with the recorded attribution.
+2. **Source originals stay ignored.** Only optimized derivatives under
+   `public/images/redesign/` are tracked; never `git add -f` `Bilder/` or the
+   obsolete `public/prototype-assets/`.
+3. **No redesign feature flag.** `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS` is
+   obsolete; no redesign-specific environment variable is required.
 4. **Triptych fallback.** There is no verified equal all-three-project hero image.
    `drone-0015` shows wagnisSHARE prominently and is not a neutral title image.
    Use a three-project triptych/card treatment for the quartier-level hero.
@@ -57,33 +62,31 @@ Deliverables:
 - `IMAGE_SOURCES.md` manifest with project, local filename, known source/URL,
   known creator/credit, motif, proven dates only, dimensions, intended use,
   licence status, and release status.
-- Written clearance tracker per asset/use.
-- Removal or replacement of any asset that cannot be cleared.
+- Approval record per asset/use (client approval dated 2026-12-03).
+- Removal or replacement of any local-only asset that is not approved.
 
 Acceptance criteria:
 
-- Every asset used in a public build has “cleared” status and a recorded credit.
-- No asset with “not cleared” status appears in a public route, public build, or
+- Every asset used in a public build has approved status and recorded attribution.
+- No unapproved source original appears in a public route, public build, or
   tracked file.
-- The legal/credits text is updated before publication if required by the licence.
+- Credit/approval text is updated before publication if required.
 
 ### Phase 1 — Baseline and local tooling
 
 Deliverables:
 
 - Baseline validation on clean `main`: tests, lint, TypeScript, build.
-- `scripts/prepare-redesign-assets.mjs` with safe copy and `--dry-run`.
-- `.gitignore` entries for `Bilder/` and `public/prototype-assets/`.
-- Commented env example for the local prototype flag.
+- The legacy `scripts/prepare-redesign-assets.mjs` helper has been removed and
+  is not part of the runtime or deploy pipeline.
+- `.gitignore` entries for `Bilder/` and the obsolete `public/prototype-assets/`.
+- `.env.local.example` contains no redesign feature flag.
 
 Acceptance criteria:
 
-- `node scripts/prepare-redesign-assets.mjs --dry-run` lists the 31 source files and
-  writes nothing.
+- The legacy script still never moves or deletes sources.
 - Missing source directory fails with a clear error and non-zero exit.
-- Running the script copies only into `public/prototype-assets/`, never moves or
-  deletes sources.
-- `git status` shows no prototype image files as untracked changes.
+- `git status` shows no source originals or prototype copies as tracked changes.
 
 ### Phase 2 — Design system foundation
 
@@ -131,9 +134,9 @@ Acceptance criteria:
 
 - All links, metadata, and existing public data reads still work.
 - Mobile and desktop render without horizontal overflow.
-- Public build works with the prototype flag false and with no prototype assets
-  present.
-- No rights-unresolved image is referenced in a public build.
+- Public build works without any redesign flag and serves the tracked
+  `/images/redesign/` derivatives.
+- No unapproved image is referenced in a public build.
 
 ### Phase 4 — Resident area
 
@@ -154,8 +157,7 @@ Acceptance criteria:
 - Existing session guard and ownership checks are unchanged.
 - Create/edit/delete and upload flows continue to work.
 - Mobile tab bar, safe areas, loading, empty, and error states are covered.
-- No public or prototype-only asset is introduced into resident flows without
-  clearance.
+- No unapproved or local-only source asset is introduced into resident flows.
 
 ### Phase 5 — Admin area
 
@@ -191,45 +193,40 @@ Deliverables:
 Acceptance criteria:
 
 - `npm test`, `npm run lint`, `npx tsc --noEmit`, and `npm run build` pass.
-- Public deployment is built with the prototype flag unset/false.
-- `git ls-files public/prototype-assets` is empty.
-- Rights-cleared assets only are present in the public build.
+- Public deployment needs no redesign feature flag.
+- `git ls-files Bilder public/prototype-assets` is empty.
+- Only approved derivatives tracked under `public/images/redesign/` are present in
+  the public build.
 
 ## 5. Asset handling procedure
+
+Current procedure:
+
+- Published path: `public/images/redesign/<project>/<name>.avif`
+- Local originals: `Bilder/redesign-sources/` (never imported or delivered)
+- `lib/projectAssets.ts` reads the published paths unconditionally.
 
 Local preview:
 
 ```bash
-# inspect planned copy
-node scripts/prepare-redesign-assets.mjs --dry-run
-
-# copy into ignored public/prototype-assets/
-node scripts/prepare-redesign-assets.mjs
-
-# local .env.local only
-NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS=true
-
 npm run dev
 ```
 
 Rules:
 
-- The script source is `Bilder/redesign-sources/`; the target is
-  `public/prototype-assets/`.
-- The script never moves or deletes source files.
-- Existing target files are preserved by default; `--force` is an explicit refresh
-  of generated copies.
-- Missing or empty source directories fail clearly.
-- Prototype assets must not be copied into `public/images/` or any tracked path.
-- Public-safe builds must use the non-prototype path and the triptych fallback.
+- Generate derivatives with `sips` from the local originals, preserving aspect
+  ratio and avoiding upscaling.
+- Never move, rename, or delete source originals.
+- Do not commit source originals or the obsolete `public/prototype-assets/` tree.
+- Public builds use only the tracked, approved derivatives.
 
 Publication path for an approved image:
 
-1. Obtain written clearance for the exact use.
-2. Record the clearance in the manifest and the credits/legal text.
-3. Produce an optimized derivative with a documented crop.
-4. Add only the approved derivative to the intended tracked/public location.
-5. Re-run the build and verify the flag is false.
+1. Use the client approval recorded in `IMAGE_SOURCES.md`.
+2. Record source, attribution, motif, dimensions, and use in the manifest.
+3. Produce an optimized AVIF derivative with `sips`, quality ~65–75.
+4. Add only the approved derivative under `public/images/redesign/`.
+5. Re-run tests and the build; no feature flag is involved.
 
 ## 6. Content policy
 
@@ -250,7 +247,8 @@ Do not state:
 - A combined “133”, “134”, or “260 apartments” total.
 - That `drone-0015` is an equal all-three-project title image.
 - That WOGENAU current photos are visualizations.
-- That any listed image is licensed, cleared, or free to use.
+- That the client approval is a broader legal licence or a specific creator credit
+  beyond what `IMAGE_SOURCES.md` records.
 
 Preferred phrasing:
 
@@ -270,7 +268,7 @@ Preferred phrasing:
 | Authorization | Community admin isolation; superadmin visibility |
 | Resident CRUD | Board, skills, lending pool, calendar, uploads |
 | Admin CRUD | Blog, events, board, skills, lending pool |
-| Assets | Flag false build has no prototype references; no tracked prototype files |
+| Assets | No redesign flag is read; no source originals/prototype copies are tracked; all referenced derivatives exist |
 | Accessibility | Focus, labels, contrast, reduced motion, touch targets |
 | PWA | Manifest, icons, service worker, standalone display |
 
@@ -278,21 +276,22 @@ Preferred phrasing:
 
 | Risk | Mitigation |
 |---|---|
-| Rights-unresolved image leaks into git | Ignore `Bilder/` and `public/prototype-assets/`; check `git ls-files` before merge |
-| Production build enables prototype flag | Deployment checklist; flag unset/false; verify built output |
+| Source original leaks into git | Ignore `Bilder/` and `public/prototype-assets/`; check `git ls-files` before merge |
+| Unapproved or wrong derivative published | Keep the manifest and `lib/projectAssets.ts` in sync; missing-asset tests |
 | Disputed unit count published | Content policy; avoid combined totals |
 | WOGENAU visualisation mistaken for current state | Label visualisations; prefer current photos with honest captions |
 | No CI catches regressions | Add minimal GitHub Actions after redesign work stabilizes |
 | Concurrent uncommitted work conflicts | Rebase/review separately; do not stage unrelated files |
 | Neon admin/role provisioning | Provision Neon admin accounts and `user_profiles` roles explicitly before production use; operational setup, not a Supabase migration |
 | Supabase legacy data | Supabase is intentionally decommissioned and contains no relevant data; no data/identity/storage transfer is required or expected |
-| Production Vercel still on old stack | Treat the Neon switch as a separate release blocked only by explicit approval/config switch, real Neon admin account and `public.user_profiles` role/community provisioning, image-rights clearance, and launch validation |
+| Production Vercel still on old stack | Treat the Neon switch as a separate release blocked only by explicit approval/config switch, real Neon admin account and `public.user_profiles` role/community provisioning, and launch validation. Image rights are approved (2026-12-03). |
 
 ## 9. Definition of done
 
 - Documentation set is present and internally consistent.
-- Local prototype script works with `--dry-run` and fails clearly without sources.
-- No redesign image binary is tracked.
-- The public deployment remains buildable with the flag false.
-- Every publicly used image has recorded written clearance and credit.
+- Legacy local prototype tooling is not part of the runtime; source originals stay
+  ignored.
+- Only approved AVIF derivatives under `public/images/redesign/` are tracked.
+- The public deployment builds without any redesign feature flag.
+- Every publicly used image has recorded approval and attribution.
 - Baseline and post-change checks pass.

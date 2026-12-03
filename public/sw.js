@@ -48,7 +48,6 @@ function isCacheableResponse(response) {
 function isStaticRequest(request, url) {
   if (url.pathname.startsWith('/_next/static/')) return true
   if (url.pathname.startsWith('/images/')) return true
-  if (url.pathname.startsWith('/prototype-assets/')) return true
   if (STATIC_PATHS.includes(url.pathname)) return true
   return ['image', 'font', 'script', 'style'].includes(request.destination)
 }

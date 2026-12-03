@@ -101,8 +101,6 @@ Server-only:
 Public (werden beim Build in den Browser-Bundle eingebettet):
 
 - `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_BASE_URL`
-- `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS` – muss für jede öffentliche
-  Bereitstellung unset oder `false` sein
 
 Niemals echte Secrets in `.env.local.example`, Dokumentation, Logs oder
 Client-Bundles schreiben.
@@ -195,7 +193,7 @@ npm run test:e2e                 # Playwright-End-to-End-Tests
 die Produktion laufen.
 
 Aktueller integrierter Stand der unabhängigen Lead-Checks: `npm test` mit
-**27 Dateien / 256 Tests**, TypeScript und Lint sauber, Produktionsabhängigkeiten
+**28 Dateien / 270 Tests**, TypeScript und Lint sauber, Produktionsabhängigkeiten
 ohne bekannte Schwachstellen, Build mit **38 Seiten**, Playwright **48 bestanden /
 1 bewusster Skip** für persistente Admin-Zugangsdaten, separater autorisierter
 Admin-Lauf **3/3** und Axe ohne Verstöße.
@@ -220,7 +218,8 @@ bewusster Schritt:
 5. Admin-Login sowie Community-/Projekt-Isolation testen.
 6. In Vercel alle Server- und Public-Variablen aus `.env.local.example` setzen.
    Keine Supabase-Variablen mehr konfigurieren.
-7. `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS` unset oder `false` lassen.
+7. Kein Redesign-Feature-Flag konfigurieren; die freigegebenen AVIF-Derivate
+   werden ohne Laufzeit-Flag ausgeliefert.
 8. Erst nach erfolgreichen Checks und einer bewussten Freigabe den Vercel-
    Produktionsbranch auf den Neon-Stand umstellen.
 9. Öffentliche Routen, Bewohner-Login, Admin-Login und je einen Lese-/Schreib-
@@ -231,8 +230,9 @@ deployt. Es gibt weiterhin keine umgestellte Produktions-Domain; eine
 Datenübernahme war nicht erforderlich. Der Produktions-Cutover ist damit nur noch
 durch die ausdrückliche Freigabe/den Config-Switch, die Bereitstellung echter
 Neon-Admin-Konten samt passender Rollen-/Community-Zeilen in
-`public.user_profiles`, die Bildrechte-Freigabe und die übliche Launch-Validierung
-blockiert – nicht durch Quelldaten.
+`public.user_profiles` und die übliche Launch-Validierung blockiert – nicht durch
+Quelldaten. Die Projektfotografie wurde am 2026-12-03 freigegeben; Bildrechte sind
+kein Cutover-Blocker mehr.
 
 Die Security-Review-Runde 2 hat zwei weitere Probleme gefunden: die relative
 Bildvalidierung im Bewohnerbereich und unbegrenztes Wachstum abgelaufener
@@ -258,31 +258,28 @@ Datenmigration:
 Es wurden **keine echten Produktionsdaten** übernommen; es waren auch keine
 erforderlich.
 
-## Bildrechte und öffentliche Bereitstellung
+## Bilder und öffentliche Bereitstellung
 
-**Warnung:** Die neu gesammelten Redesign-Bilder haben ungeklärte Rechte. Sie
-sind ausschließlich lokales Prototypenmaterial und dürfen weder committet noch
-öffentlich bereitgestellt oder hotlinkt werden.
+Die Projektfotografie wurde vom Auftraggeber am **2026-12-03** zur Verwendung
+freigegeben. Die optimierten AVIF-Derivate liegen unter
+`public/images/redesign/` und werden öffentlich ausgeliefert.
 
-- Originale liegen nur in `Bilder/redesign-sources/` (git-ignoriert).
-- Lokale Kopien liegen nur in `public/prototype-assets/` (git-ignoriert).
-- `scripts/prepare-redesign-assets.mjs` kopiert ausschließlich in den ignorierten
-  Zielordner und unterstützt `--dry-run` sowie `--force`.
-- `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS=true` ist nur für lokale Vorschauen
-  erlaubt und muss in jeder öffentlichen Bereitstellung unset oder `false` sein.
-- Vor einer Veröffentlichung muss für jedes Bild eine schriftliche Freigabe für
-  die konkrete Nutzung, Dauer, Region, Credit-Angabe und Bearbeitung dokumentiert
-  sein. Details stehen in `docs/redesign/IMAGE_SOURCES.md`.
-
-Diese Sperre gilt zusätzlich zu den technischen Checks. Ein erfolgreicher Build
-ist keine Freigabe für ungeklärte Bildrechte.
+- Die hochauflösenden Originale liegen weiterhin nur in
+  `Bilder/redesign-sources/` (git-ignoriert) und werden nie importiert.
+- Nur die optimierten, geprüften Derivate sind getrackt und öffentlich.
+- Die Anwendung liest die Bildpfade ohne Feature-Flag; ein Redesign-Flag ist
+  nicht erforderlich.
+- Details zu Quellen, Credit-Angaben, Motiven und Freigabestatus stehen in
+  `docs/redesign/IMAGE_SOURCES.md`.
+- WOGENAU-Baustellenbilder und die Visualisierung bleiben lokal und werden nicht
+  als aktuelle Fotografie veröffentlicht.
 
 ## Weitere Dokumentation
 
 - `ENTWICKLUNG.md` – technische Entwicklungsdokumentation
 - `docs/redesign/QA_REPORT.md` – verifizierter Migrations- und QA-Stand
 - `docs/redesign/DEPLOYMENT_NOTES.md` – Deployment- und Asset-Regeln
-- `docs/redesign/IMAGE_SOURCES.md` – Rechte- und Quellenmanifest
+- `docs/redesign/IMAGE_SOURCES.md` – Freigabe- und Quellenmanifest
 
 ## Lizenz
 

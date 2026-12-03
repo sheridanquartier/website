@@ -3,35 +3,35 @@ export interface PublicRoute {
   name: string
   minimumLocalImages: number
   expectMapFrame?: boolean
-  expectPrototypeAssets?: boolean
+  expectRedesignAssets?: boolean
 }
 
 export const publicRoutes: PublicRoute[] = [
-  { path: '/', name: 'home', minimumLocalImages: 1, expectPrototypeAssets: true },
+  { path: '/', name: 'home', minimumLocalImages: 4, expectRedesignAssets: true },
   { path: '/quartier', name: 'quartier', minimumLocalImages: 0, expectMapFrame: true },
   {
     path: '/projekte',
     name: 'projekte',
     minimumLocalImages: 3,
-    expectPrototypeAssets: true,
+    expectRedesignAssets: true,
   },
   {
     path: '/projekte/sheridan-junia',
     name: 'projekt-sheridan-junia',
-    minimumLocalImages: 1,
-    expectPrototypeAssets: true,
+    minimumLocalImages: 7,
+    expectRedesignAssets: true,
   },
   {
     path: '/projekte/wagnisshare',
     name: 'projekt-wagnisshare',
-    minimumLocalImages: 1,
-    expectPrototypeAssets: true,
+    minimumLocalImages: 9,
+    expectRedesignAssets: true,
   },
   {
     path: '/projekte/wogenau',
     name: 'projekt-wogenau',
-    minimumLocalImages: 1,
-    expectPrototypeAssets: true,
+    minimumLocalImages: 7,
+    expectRedesignAssets: true,
   },
   { path: '/neuigkeiten', name: 'neuigkeiten', minimumLocalImages: 0 },
   { path: '/login', name: 'login', minimumLocalImages: 0 },
@@ -43,17 +43,17 @@ export const publicScreenshotRoutes: PublicRoute[] = [
   {
     path: '/projekte/sheridan-junia',
     name: 'projekt-sheridan-junia',
-    minimumLocalImages: 1,
+    minimumLocalImages: 7,
   },
   {
     path: '/projekte/wagnisshare',
     name: 'projekt-wagnisshare',
-    minimumLocalImages: 1,
+    minimumLocalImages: 9,
   },
   {
     path: '/projekte/wogenau',
     name: 'projekt-wogenau',
-    minimumLocalImages: 1,
+    minimumLocalImages: 7,
   },
   { path: '/quartier', name: 'quartier', minimumLocalImages: 0, expectMapFrame: true },
   { path: '/neuigkeiten', name: 'neuigkeiten', minimumLocalImages: 0 },

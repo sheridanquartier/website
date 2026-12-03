@@ -79,9 +79,12 @@ async function scrollThroughPage(page: Page) {
   await page.waitForTimeout(100)
 }
 
+const LOCAL_IMAGE_FRAGMENT = '/images/'
+const APPROVED_REDESIGN_FRAGMENT = '/images/redesign/'
+const PROTOTYPE_ASSETS_FRAGMENT = '/prototype-assets/'
+
 function isLocalImage(src: string) {
-  const decoded = decodeURIComponent(src)
-  return decoded.includes('/images/') || decoded.includes('/prototype-assets/')
+  return decodeURIComponent(src).includes(LOCAL_IMAGE_FRAGMENT)
 }
 
 /**
@@ -96,13 +99,14 @@ export async function assertLocalImagesLoaded(
 ) {
   await scrollThroughPage(page)
 
-  const localImageCount = await page.evaluate(() => {
-    return Array.from(document.images).filter((image) => {
-      const src = image.currentSrc || image.src || ''
-      const decoded = decodeURIComponent(src)
-      return decoded.includes('/images/') || decoded.includes('/prototype-assets/')
-    }).length
-  })
+  const localImageCount = await page.evaluate(
+    (fragment: string) =>
+      Array.from(document.images).filter((image) => {
+        const src = image.currentSrc || image.src || ''
+        return decodeURIComponent(src).includes(fragment)
+      }).length,
+    LOCAL_IMAGE_FRAGMENT
+  )
 
   expect(
     localImageCount,
@@ -112,14 +116,14 @@ export async function assertLocalImagesLoaded(
   await expect
     .poll(
       async () =>
-        page.evaluate(() =>
-          Array.from(document.images).filter((image) => {
-            const src = image.currentSrc || image.src || ''
-            const decoded = decodeURIComponent(src)
-            const local =
-              decoded.includes('/images/') || decoded.includes('/prototype-assets/')
-            return local && (!image.complete || image.naturalWidth === 0)
-          }).length
+        page.evaluate(
+          (fragment: string) =>
+            Array.from(document.images).filter((image) => {
+              const src = image.currentSrc || image.src || ''
+              const local = decodeURIComponent(src).includes(fragment)
+              return local && (!image.complete || image.naturalWidth === 0)
+            }).length,
+          LOCAL_IMAGE_FRAGMENT
         ),
       {
         message: `${label}: local images did not finish loading`,
@@ -134,22 +138,39 @@ export async function expectNoPageErrors(errors: string[], label: string) {
 }
 
 /**
- * The suite starts Next with NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS=true. Project
- * artwork sourced from the ignored local prototype folder must therefore be the
- * images under test, not only the tracked fallback images.
+ * Project artwork is now served from the tracked, approved AVIF derivatives
+ * under /images/redesign/. The public routes must exercise those files and must
+ * never fall back to the obsolete local prototype folder.
  */
-export async function assertPrototypeAssetsUsed(page: Page, label: string) {
-  const count = await page.evaluate(() =>
-    Array.from(document.images).filter((image) => {
-      const src = image.currentSrc || image.src || ''
-      return decodeURIComponent(src).includes('/prototype-assets/')
-    }).length
+export async function assertApprovedRedesignAssetsUsed(page: Page, label: string) {
+  const counts = await page.evaluate(
+    ({
+      approvedFragment,
+      prototypeFragment,
+    }: {
+      approvedFragment: string
+      prototypeFragment: string
+    }) => {
+      const sources = Array.from(document.images).map((image) =>
+        decodeURIComponent(image.currentSrc || image.src || '')
+      )
+
+      return {
+        approved: sources.filter((src) => src.includes(approvedFragment)).length,
+        prototype: sources.filter((src) => src.includes(prototypeFragment)).length,
+      }
+    },
+    {
+      approvedFragment: APPROVED_REDESIGN_FRAGMENT,
+      prototypeFragment: PROTOTYPE_ASSETS_FRAGMENT,
+    }
   )
 
   expect(
-    count,
-    `${label}: expected at least one local prototype image to be exercised`
+    counts.approved,
+    `${label}: expected at least one approved redesign image to be exercised`
   ).toBeGreaterThan(0)
+  expect(counts.prototype, `${label}: obsolete prototype assets must not render`).toBe(0)
 }
 
 export { isLocalImage }
