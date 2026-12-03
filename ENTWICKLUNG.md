@@ -1,7 +1,8 @@
 # Sheridan Quartier – Entwicklungsdokumentation
 
 Dieses Dokument beschreibt den aktuellen technischen Aufbau der Anwendung. Die
-Supabase-Architektur ist historisch; produktiv relevant sind Neon PostgreSQL,
+Supabase-Architektur ist historisch; Supabase ist bewusst außer Betrieb genommen
+und enthält keine relevanten Daten. Produktiv relevant sind Neon PostgreSQL,
 Neon Managed Auth und der private Neon-Objektspeicher.
 
 Letzte Aktualisierung: Dezember 2026
@@ -209,8 +210,9 @@ ausschließlich für den isolierten Testbranch `migration-test` gedacht und darf
   Backslash-, Traversal- und Fremd-Origin-Formen werden abgelehnt.
 - Anonymer direkter Zugriff auf Bucket-Objekte wurde mit HTTP 403 verifiziert.
 
-S3-kompatible Speicherobjekte aus einer früheren Umgebung benötigen einen
-separaten Asset-Transfer. Die Code-Migration kopiert keine Binärdaten.
+Es gibt keine zu übernehmenden Speicherobjekte aus Supabase; die frühere
+Umgebung ist bewusst stillgelegt und enthält keine relevanten Daten. Neue Uploads
+landen direkt im privaten Neon-Bucket `uploads`.
 
 ---
 
@@ -332,8 +334,8 @@ ein künftiges Dependency-Update, kein aktueller Fehler.
 
 Die Security-Review-Runde 2 hat zwei weitere Probleme gefunden: die relative
 Bildvalidierung im Bewohnerbereich und unbegrenztes Wachstum abgelaufener
-IP-Rate-Limit-Buckets. Beide sind korrigiert; eine abschließende Re-Review steht
-noch aus. Das Paket ist daher nicht final freigegeben.
+IP-Rate-Limit-Buckets. Beide sind korrigiert. Die abschließende unabhängige
+Re-Review hat das Paket mit **APPROVED** freigegeben.
 
 Vercel:
 
@@ -343,21 +345,30 @@ Vercel:
   Rollen-Flows auf dem Zielbranch verifiziert werden.
 - In Vercel dürfen keine Supabase-Variablen mehr gesetzt sein.
 - `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS` muss unset oder `false` bleiben.
+- Ein Cutover ist damit nur durch ausdrückliche Freigabe/Config-Switch, die
+  Bereitstellung echter Neon-Admin-Konten samt passender Rollen-/Community-Zeilen
+  in `public.user_profiles`, die Bildrechte-Freigabe und die übliche
+  Launch-Validierung blockiert, nicht durch Quelldaten.
 
 ---
 
-## Quelldaten- und Identitätsblocker
+## Betriebsvorbereitung (neuer Neon-Zustand)
 
-Die Supabase-Quellumgebung ist per DNS nicht erreichbar. Supabase-Passwort-
-Hashes können nicht in Neon Managed Auth übertragen werden. Daher:
+Supabase ist bewusst stillgelegt, enthält keine relevanten Daten und ist keine
+Migrationsquelle. Es gibt **nichts**, das aus Supabase übertragen oder erhalten
+werden müsste; ein Legacy-Transfer ist weder erforderlich noch vorgesehen. Die
+Neon-Umgebung startet mit einem neuen Daten-, Auth- und Speicherzustand.
 
-- keine echten Inhalte, Nutzer oder Passwörter migriert,
-- keine Produktionskonten oder Ersatzpasswörter erzeugt,
-- keine Storage-Objekte kopiert,
-- Neon ist technisch verifiziert, aber noch keine Produktionsdatenmigration.
+Vor dem Produktivbetrieb sind daher rein operative Schritte nötig, keine
+Datenmigration:
 
-Ein späterer Datenumzug benötigt einen separaten, freigegebenen Prozess mit
-erreichbarer Quelle, geklärten Identitäten und einem expliziten Asset-Transfer.
+- Neon-Admin-Konten sowie die passenden, minimal berechtigten Rollen- und
+  Community-Zeilen in `public.user_profiles` explizit anlegen.
+- Gewünschte Startinhalte bei Bedarf neu erfassen.
+- Neon Auth und den privaten Bucket `uploads` auf dem Zielbranch bereitstellen.
+
+Es wurden **keine echten Produktionsdaten** übernommen; es waren auch keine
+erforderlich.
 
 ---
 

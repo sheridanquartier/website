@@ -1,8 +1,8 @@
 # Neon Migration QA Report
 
-Status: independently approved after correction cycles; source-data/identity cutover and the production switch remain blocked
+Status: independently approved after correction cycles; production switch remains pending explicit approval/config switch, provisioning of real Neon admin accounts with matching `public.user_profiles` role/community rows, image-rights clearance/publication constraints, and normal launch validation
 Date: 2026-12-02
-Scope: Supabase-to-Neon cleanup, security corrections from review cycles 1 and 2, and integrated verification
+Scope: Supabase decommissioning and Neon setup, security corrections from review cycles 1 and 2, and integrated verification
 
 ## 1. Current architecture
 
@@ -16,9 +16,10 @@ Scope: Supabase-to-Neon cleanup, security corrections from review cycles 1 and 2
 | Test branch | `migration-test`; new non-default branches receive a 7-day TTL |
 | Production | Existing Vercel deployment is **not switched** to Neon |
 
-The legacy `supabase/` SQL directory was deleted. Runtime is Neon-only. The only
-Supabase package in the lockfile is the nested `@supabase/auth-js` inside
-`@neon/auth`, which is transitive auth-js internals and intentionally not removed.
+The legacy `supabase/` SQL directory was deleted. Runtime is Neon-only. Supabase
+is intentionally decommissioned and contains no relevant data. The only Supabase
+package in the lockfile is the nested `@supabase/auth-js` inside `@neon/auth`,
+which is transitive auth-js internals and intentionally not removed.
 
 ## 2. Verified Neon environment
 
@@ -107,33 +108,43 @@ risk, not a current failure.
 - The final independent security re-review returned **APPROVED**. No BLOCKER or
   MAJOR finding remains; the final documentation-count note was corrected.
 
-## 7. Source-data, identity, and public-cutover blockers
+## 7. Operational launch preparation and public cutover
 
-The code migration is verified, but the data/identity migration and the public
-Vercel cutover are not:
+Supabase is intentionally decommissioned, contains no relevant data, and is not a
+migration source. Nothing from Supabase needs to be transferred or preserved; no
+legacy data, password, identity, or storage transfer is required or expected. The
+Neon environment starts from a new data, auth, and storage state. No real
+production records were migrated, and none were required.
 
-- The Supabase source host is **DNS-unreachable**.
-- Supabase password hashes **cannot be transferred** to Neon Managed Auth.
-- No real source rows, users, password hashes, or storage objects were migrated.
-- No production replacement accounts or passwords were created.
-- Existing storage objects require a separate, approved asset transfer; the code
-  migration does not copy binaries.
-- The existing Vercel production deployment is **not switched** to Neon, and no
-  production Vercel environment switch or deployment was performed.
+Launch preparation is therefore operational, not a migration:
 
-This is a hard release/cutover blocker. Any future cutover must be treated as a
-separate migration and release with an explicitly approved identity process,
-verified source access, and a data/asset transfer plan.
+- Neon admin accounts and their role/community rows in `public.user_profiles`
+  must be provisioned explicitly before production use.
+- Any desired initial content must be created explicitly in Neon.
+- Neon Auth and the private `uploads` bucket must be configured on the target
+  branch.
+- No production replacement accounts or passwords are migrated from a legacy
+  provider; they are created new.
+
+The public Vercel cutover is still pending. It is blocked only by:
+
+- the explicit approval/config switch to the Neon environment,
+- provisioning of real Neon admin accounts with matching `public.user_profiles`
+  role/community rows,
+- image-rights clearance/publication constraints (rights-unresolved redesign
+  images must stay unset/false),
+- normal launch validation (build, smoke tests, role flows).
+
+No source-data condition affects the cutover.
 
 ## 8. Residual risks
 
 | Risk | Status / mitigation |
 |---|---|
-| Supabase source data unavailable | Blocked; source host DNS-unreachable. Plan a separate approved transfer. |
-| Password hashes cannot move providers | Blocked; create Neon identities through a separate approved process. |
+| Neon admin/role provisioning | Admin accounts and `user_profiles` roles must be created explicitly before production use; operational setup, not a Supabase migration. |
 | Security review | Final independent verdict: **APPROVED** after all BLOCKER/MAJOR findings were corrected. |
 | `pg` future SSL-mode configuration | Current behavior is verify-full; track the upstream config change before a future `pg` upgrade. |
-| Production Vercel still on old stack | Accepted for this package; switch only after explicit approval. |
+| Production Vercel still on old stack | Accepted for this package; switch only after the full release gate: explicit approval/config switch, real Neon admin account and `public.user_profiles` role/community provisioning, image-rights clearance, and launch validation. |
 | Historical Supabase comments remain | Historical comments only; no runtime imports, dependencies, or env reads. |
 | Rights-unresolved redesign images | Public deployment remains blocked until written clearance; the prototype flag stays unset/false. |
 | Local `.env.local` still has legacy keys | Ignored local file; do not copy to Vercel or examples; runtime no longer reads them. |
@@ -143,9 +154,17 @@ verified source access, and a data/asset transfer plan.
 
 - Code checks pass for correction cycle 2.
 - Neon is verified on the isolated `migration-test` branch.
+- Supabase is intentionally decommissioned and contains no relevant data; no
+  data, identity, or storage transfer is required or expected, and none was
+  performed.
+- No real production records were migrated, and none were required.
 - Production is not switched, and no production environment or deployment was changed.
-- The Supabase source-data, password, and identity migration remains blocked.
-- The public Vercel cutover remains blocked until it is explicitly approved.
+- The public Vercel cutover remains blocked only by explicit approval/config
+  switch, provisioning of real Neon admin accounts with matching
+  `public.user_profiles` role/community rows, image-rights clearance/publication
+  constraints, and normal launch validation.
+- Any desired initial content must be provisioned explicitly before production
+  use.
 - No image rights clearance or publication was performed.
 - Final independent security review verdict: **APPROVED**.
 - Local checkpoint commit `b3eef2a` was created; no push or public deployment

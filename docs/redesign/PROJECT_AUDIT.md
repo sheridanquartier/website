@@ -7,8 +7,10 @@ Baseline commit: `a716edd` (`origin/main`, also `main` at audit start)
 **Important:** this audit describes the Supabase-era baseline before the Neon
 migration. It is retained as historical context only. The current architecture is
 Neon PostgreSQL, Neon Managed Auth, and private S3-compatible Neon storage; see
-`README.md`, `ENTWICKLUNG.md`, and `QA_REPORT.md`. The existing Vercel production
-is not switched to Neon, and no real data or identities were migrated.
+`README.md`, `ENTWICKLUNG.md`, and `QA_REPORT.md`. Supabase is intentionally
+decommissioned and contains no relevant data. The existing Vercel production is
+not switched to Neon; no data, identity, or storage transfer was required, and
+none was performed.
 
 ## 1. Executive summary
 

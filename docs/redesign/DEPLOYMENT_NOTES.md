@@ -7,8 +7,9 @@ Repository: <https://github.com/sheridanquartier/website> (public)
 Current runtime target: Neon PostgreSQL, Neon Managed Auth, and a private
 S3-compatible Neon bucket.
 Current production state: **not switched** to Neon. The existing Vercel production
-still runs the pre-migration deployment, and no production data or identities
-were migrated.
+still runs the pre-migration deployment. Supabase is intentionally decommissioned
+and contains no relevant data, so no legacy data, identity, or storage transfer
+was or is required.
 
 ## 1. Deployment snapshot
 
@@ -147,8 +148,8 @@ vulnerabilities**, and the Next.js **16.4.6** build succeeds with **38 pages**. 
 build emits a `pg` future SSL-mode configuration warning; current behavior is
 verify-full, so this is a future dependency-configuration risk, not a current
 failure. It is not a blocker for this package but must be tracked before a future
-`pg` upgrade. See `QA_REPORT.md` for the full evidence table and the source-data
-blocker.
+`pg` upgrade. See `QA_REPORT.md` for the full evidence table and the operational
+launch-preparation notes.
 
 ### 5.1.1 Integration checks (test branch only)
 
@@ -219,11 +220,19 @@ Also verify:
 ### Current state
 
 - The existing Vercel production deployment is **not** switched to Neon.
-- No production data, users, password hashes, or storage objects were migrated.
-- The Supabase source host is DNS-unreachable, and password hashes cannot be
-  transferred to Neon Managed Auth.
+- Supabase is intentionally decommissioned and contains no relevant data; no
+  data, identity, or storage transfer is required or expected, and none was
+  performed.
+- No real production records were migrated, and none were required.
 - Neon is verified on the isolated `migration-test` branch only. Treat a
   production switch as a separate, explicitly approved change.
+- Before production use, Neon admin accounts/role profiles and any desired initial
+  content must be provisioned explicitly. This is operational setup, not a
+  Supabase migration.
+- The cutover is blocked only by explicit approval/config switch, provisioning of
+  real Neon admin accounts with matching `public.user_profiles` role/community
+  rows, image-rights clearance, and normal launch validation; source data is not
+  a factor.
 - Migrations `0001`, `0002`, and `0003` are applied on the test branch; `0003`
   adds the `TEXT` auth-principal columns and the hash-keyed durable rate-limit
   table.
@@ -241,9 +250,13 @@ Also verify:
 4. Set the Neon server/public variables in Vercel and remove all Supabase
    variables.
 5. Confirm the production flag is unset/false.
-6. Build locally or let Vercel build, then smoke-test public routes, resident
+6. Create authorized Neon admin identities and insert/verify least-privilege
+   role and community rows in `public.user_profiles`; never reuse test fixtures or
+   test accounts.
+7. Test admin login and community/project isolation.
+8. Build locally or let Vercel build, then smoke-test public routes, resident
    login, admin login, and one read/write flow per role.
-7. Confirm no prototype asset URL resolves on the public deployment.
+9. Confirm no prototype asset URL resolves on the public deployment.
 
 ### Rollback
 
@@ -256,7 +269,8 @@ Also verify:
   legal owner; rotate any exposed secrets; document the incident.
 - Database rollback is a separate Neon branch/restore decision. Do not assume the
   application rollback also reverts Postgres changes.
-- A source-data migration is not part of this package and must not be implied.
+- There is no source-data migration: Supabase is intentionally decommissioned and
+  contains no relevant data, so no legacy data transfer exists or is needed.
 
 ## 7. Residual risks
 
@@ -265,7 +279,8 @@ Also verify:
 | `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS=true` in production | Prototype references ship in the public build | Flag check in release checklist |
 | Force-added image | Public, irreversible disclosure in git history | Ignore rules, review, incident process |
 | Build machine has local `Bilder/` | Accidental copy into a tracked path | Script writes only to ignored target; no build integration |
-| Security review | Residual risk reaches release | Final independent verdict is **APPROVED**; retain the documented release gates for source data, identities, image rights, and production cutover |
+| Security review | Residual risk reaches release | Final independent verdict is **APPROVED**; retain the documented release gates for explicit production approval/config switch, real Neon admin account and `public.user_profiles` role/community provisioning, image-rights clearance, and launch validation |
+| Neon admin/role provisioning | Admin access missing at launch | Provision Neon admin accounts and `user_profiles` roles explicitly before production use; operational setup, not a Supabase migration |
 | `pg` future SSL-mode configuration | Future dependency upgrade could change SSL verification | Current behavior is verify-full; track the upstream deprecation and pin/verify the config before upgrading |
 | No CI | Leaks or regressions reach production | Add a minimal GitHub Actions workflow after redesign work stabilizes |
 | Legacy `public/images/` rights unknown | Existing legal exposure outside this package | Separate rights audit; do not expand the set |

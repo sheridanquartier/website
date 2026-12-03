@@ -6,10 +6,13 @@ die drei Baugemeinschaften Sheridan Park & Junia, wagnisSHARE und WOGENAU mit
 Adminbereich pro Gemeinschaft.
 
 Die Anwendung wurde von Supabase auf Neon PostgreSQL, Neon Managed Auth und
-privaten Neon-Objektspeicher migriert. Die bestehende Vercel-Produktion ist noch
-**nicht** auf Neon umgestellt. Es wurden **keine echten Inhalte, Konten oder
-Passwörter** aus Supabase übernommen; dazu siehe
-[Quelldaten-Blocker](#quelldaten-blocker).
+privaten Neon-Objektspeicher umgestellt. Die bestehende Vercel-Produktion ist noch
+**nicht** auf Neon umgestellt. Supabase ist inzwischen bewusst außer Betrieb
+genommen, enthält keine relevanten Daten und ist keine Migrationsquelle. Es
+musste **nichts** aus Supabase übertragen oder erhalten werden; es wurden auch
+keine echten Inhalte, Konten oder Passwörter übernommen. Vor dem Produktivbetrieb
+müssen Neon-Admin-Konten, Rollenprofile und gewünschte Startinhalte ausdrücklich
+neu angelegt werden; dazu siehe [Betriebsvorbereitung](#betriebsvorbereitung).
 
 ## Technik
 
@@ -209,38 +212,51 @@ bewusster Schritt:
 
 1. Neon-Projekt und Branch (`migration-test`) verifizieren.
 2. Migrationen mit `npm run db:migrate` anwenden.
-3. In Vercel alle Server- und Public-Variablen aus `.env.local.example` setzen.
+3. Autorisierte Neon-Admin-Identitäten neu anlegen; niemals Test-Fixtures oder
+   Testkonten wiederverwenden.
+4. In `public.user_profiles` die passenden, minimal berechtigten Rollen- und
+   Community-Zeilen einfügen und verifizieren (`community_admin` nur für die
+   eigene Community, `superadmin` nur wo nötig).
+5. Admin-Login sowie Community-/Projekt-Isolation testen.
+6. In Vercel alle Server- und Public-Variablen aus `.env.local.example` setzen.
    Keine Supabase-Variablen mehr konfigurieren.
-4. `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS` unset oder `false` lassen.
-5. Erst nach erfolgreichen Checks und einer bewussten Freigabe den Vercel-
+7. `NEXT_PUBLIC_REDESIGN_PROTOTYPE_ASSETS` unset oder `false` lassen.
+8. Erst nach erfolgreichen Checks und einer bewussten Freigabe den Vercel-
    Produktionsbranch auf den Neon-Stand umstellen.
-6. Öffentliche Routen, Bewohner-Login, Admin-Login und je einen Lese-/Schreib-
+9. Öffentliche Routen, Bewohner-Login, Admin-Login und je einen Lese-/Schreib-
    Flow pro Rolle smoke-testen.
 
 Der Lead hat für die bisherige Produktionskonfiguration **keine Änderungen**
-deployt. Es gibt weiterhin keine echte Datenübernahme und keine umgestellte
-Produktions-Domain.
+deployt. Es gibt weiterhin keine umgestellte Produktions-Domain; eine
+Datenübernahme war nicht erforderlich. Der Produktions-Cutover ist damit nur noch
+durch die ausdrückliche Freigabe/den Config-Switch, die Bereitstellung echter
+Neon-Admin-Konten samt passender Rollen-/Community-Zeilen in
+`public.user_profiles`, die Bildrechte-Freigabe und die übliche Launch-Validierung
+blockiert – nicht durch Quelldaten.
 
 Die Security-Review-Runde 2 hat zwei weitere Probleme gefunden: die relative
 Bildvalidierung im Bewohnerbereich und unbegrenztes Wachstum abgelaufener
-IP-Rate-Limit-Buckets. Beide sind korrigiert. Eine abschließende Re-Review steht
-noch aus; das Paket ist daher nicht final freigegeben.
+IP-Rate-Limit-Buckets. Beide sind korrigiert. Die abschließende unabhängige
+Re-Review hat das Paket mit **APPROVED** freigegeben.
 
-## Quelldaten-Blocker
+## Betriebsvorbereitung
 
-Die Supabase-Quellumgebung ist nicht erreichbar: Der Quellhost löst per DNS nicht
-auf. Zusätzlich lassen sich Supabase-Passwort-Hashes nicht in Neon Managed Auth
-übernehmen, weil die Auth-Provider unterschiedliche Hash- und Identitätsmodelle
-verwenden.
+Supabase ist bewusst stillgelegt, enthält keine relevanten Daten und ist keine
+Migrationsquelle. Es gibt **nichts**, das aus Supabase übertragen oder erhalten
+werden müsste; ein Legacy-Transfer ist weder erforderlich noch vorgesehen. Die
+Neon-Umgebung startet mit einem neuen Daten-, Auth- und Speicherzustand.
 
-Deshalb gilt:
+Vor dem Produktivbetrieb sind daher rein operative Schritte nötig, keine
+Datenmigration:
 
-- Es wurden **keine echten Nutzer, Passwörter, Inhalte oder Bilder** migriert.
-- Es wurden keine Ersatz-Passwörter oder Produktionskonten erzeugt.
-- Vorhandene Supabase-Objekte in Storage benötigen einen separaten, manuell
-  geplanten Asset-Transfer. Das ist nicht Teil dieser Code-Migration.
-- Die Neon-Umgebung ist technisch verifiziert, aber noch keine Produktions-
-  Datenmigration.
+- Neon-Admin-Konten sowie die zugehörigen, minimal berechtigten Rollen- und
+  Community-Zeilen in `public.user_profiles` explizit anlegen.
+- Gewünschte Startinhalte (z. B. Blogbeiträge, Events, Tafel-Einträge) bei Bedarf
+  neu erfassen.
+- Neon Auth und den privaten Bucket `uploads` auf dem Zielbranch bereitstellen.
+
+Es wurden **keine echten Produktionsdaten** übernommen; es waren auch keine
+erforderlich.
 
 ## Bildrechte und öffentliche Bereitstellung
 

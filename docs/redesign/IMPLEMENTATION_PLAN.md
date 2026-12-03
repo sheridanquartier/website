@@ -7,8 +7,9 @@ Production site: <https://sheridanquartier.vercel.app>
 Post-migration note (December 2026): the application code now targets Neon
 PostgreSQL, Neon Managed Auth, and a private S3-compatible Neon bucket. The
 production Vercel deployment is still the pre-migration deployment and is not
-switched to Neon. See `QA_REPORT.md` for verified state and the source-data
-blocker.
+switched to Neon. Supabase is intentionally decommissioned and contains no
+relevant data, so no legacy data, identity, or storage transfer is required. See
+`QA_REPORT.md` for verified state and operational launch-preparation notes.
 
 ## 1. Goal
 
@@ -283,9 +284,9 @@ Preferred phrasing:
 | WOGENAU visualisation mistaken for current state | Label visualisations; prefer current photos with honest captions |
 | No CI catches regressions | Add minimal GitHub Actions after redesign work stabilizes |
 | Concurrent uncommitted work conflicts | Rebase/review separately; do not stage unrelated files |
-| Supabase source data is unavailable | Source host is DNS-unreachable; plan a separate approved data/asset transfer |
-| Password hashes cannot transfer | Neon users must be created through a separate identity process; do not claim migration |
-| Production Vercel still on old stack | Treat the Neon switch as a separate release with explicit approval |
+| Neon admin/role provisioning | Provision Neon admin accounts and `user_profiles` roles explicitly before production use; operational setup, not a Supabase migration |
+| Supabase legacy data | Supabase is intentionally decommissioned and contains no relevant data; no data/identity/storage transfer is required or expected |
+| Production Vercel still on old stack | Treat the Neon switch as a separate release blocked only by explicit approval/config switch, real Neon admin account and `public.user_profiles` role/community provisioning, image-rights clearance, and launch validation |
 
 ## 9. Definition of done
 
