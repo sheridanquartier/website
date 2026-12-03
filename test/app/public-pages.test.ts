@@ -2,6 +2,7 @@ import { isValidElement, type ReactElement, type ReactNode } from 'react'
 import Image from 'next/image'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import HomePage from '@/app/page'
+import Footer from '@/components/Footer'
 import NeuigkeitenPage from '@/app/neuigkeiten/page'
 import BlogPostPage, {
   generateMetadata,
@@ -20,12 +21,12 @@ const navigation = vi.hoisted(() => ({
 }))
 
 const authCookies = vi.hoisted(() => ({
-  verifyCookie: vi.fn(async () => null),
+  verifyCookie: vi.fn(async (): Promise<unknown> => null),
 }))
 
 const nextHeaders = vi.hoisted(() => ({
   cookies: vi.fn(async () => ({
-    get: vi.fn(() => undefined),
+    get: vi.fn((): unknown => undefined),
   })),
 }))
 
@@ -104,6 +105,12 @@ describe('public content pages', () => {
   afterEach(() => {
     blogRepo.listPublishedBlogPosts.mockReset()
     blogRepo.getPublishedBlogPostBySlug.mockReset()
+    authCookies.verifyCookie.mockReset()
+    authCookies.verifyCookie.mockImplementation(async () => null)
+    nextHeaders.cookies.mockReset()
+    nextHeaders.cookies.mockImplementation(async () => ({
+      get: vi.fn((): unknown => undefined),
+    }))
   })
 
   it('renders the homepage empty state when the blog repository fails', async () => {
@@ -114,6 +121,95 @@ describe('public content pages', () => {
 
     expect(collectText(tree)).toContain('Aktuell sind keine Beiträge veröffentlicht.')
     expect(blogRepo.listPublishedBlogPosts).toHaveBeenCalledWith({ limit: 3 })
+  })
+
+  it('renders the approved homepage copy and section order', async () => {
+    blogRepo.listPublishedBlogPosts.mockResolvedValue([])
+
+    const text = collectText(await HomePage())
+    const orderedCopy = [
+      'Drei Wohnprojekte. Eine Nachbarschaft.',
+      'Gemeinsam wohnen, Ressourcen teilen, Veranstaltungen organisieren und sich gegenseitig unterstützen – mitten im Sheridanpark.',
+      'Aktuell im Quartier',
+      'Was in unserer Nachbarschaft passiert.',
+      'Alles Wichtige für unseren gemeinsamen Alltag.',
+      'Drei Wohnprojekte – eine Nachbarschaft.',
+    ]
+
+    const positions = orderedCopy.map((copy) => text.indexOf(copy))
+
+    positions.forEach((position, index) => {
+      expect(
+        position,
+        `homepage must render "${orderedCopy[index]}"`
+      ).toBeGreaterThanOrEqual(0)
+    })
+
+    for (let index = 1; index < positions.length; index += 1) {
+      expect(
+        positions[index],
+        `"${orderedCopy[index]}" must follow "${orderedCopy[index - 1]}"`
+      ).toBeGreaterThan(positions[index - 1])
+    }
+  })
+
+  it('renders the six everyday functions in the approved order', async () => {
+    blogRepo.listPublishedBlogPosts.mockResolvedValue([])
+
+    const text = collectText(await HomePage())
+    const labels = [
+      'Kalender',
+      'Raumbuchung',
+      'Schwarzes Brett',
+      'Verleihpool',
+      'Nachbarschaftshilfe',
+      'Quartierskarte',
+    ]
+    const positions = labels.map((label) => text.indexOf(label))
+
+    positions.forEach((position, index) => {
+      expect(
+        position,
+        `homepage must render the everyday label "${labels[index]}"`
+      ).toBeGreaterThanOrEqual(0)
+    })
+
+    for (let index = 1; index < positions.length; index += 1) {
+      expect(
+        positions[index],
+        `"${labels[index]}" must follow "${labels[index - 1]}"`
+      ).toBeGreaterThan(positions[index - 1])
+    }
+  })
+
+  it('uses the approved portal terminology and no legacy skill wording on the homepage', async () => {
+    blogRepo.listPublishedBlogPosts.mockResolvedValue([])
+
+    const text = collectText(await HomePage())
+
+    expect(text).toContain('Bewohnerportal')
+    expect(text).toContain('Nachbarschaftshilfe')
+    expect(text).not.toContain('Skillpool')
+    expect(text).not.toMatch(/\bSkills\b/)
+  })
+
+  it('renders the logged-in portal entry point as "Mein Quartier"', async () => {
+    blogRepo.listPublishedBlogPosts.mockResolvedValue([])
+    authCookies.verifyCookie.mockResolvedValueOnce({ id: 'resident-1' })
+    nextHeaders.cookies.mockResolvedValueOnce({
+      get: vi.fn((): unknown => ({ value: 'session-token' })),
+    })
+
+    const text = collectText(await HomePage())
+
+    expect(text).toContain('Mein Quartier öffnen')
+  })
+
+  it('renders the footer without the former project admin entry', () => {
+    const text = collectText(Footer())
+
+    expect(text).toContain('Bewohnerportal')
+    expect(text).not.toContain('Projekt-Admin')
   })
 
   it('renders the news list empty state and keeps a safe fallback on repository errors', async () => {

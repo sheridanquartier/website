@@ -66,8 +66,8 @@ const actions = [
   },
   {
     href: '/intern/skills',
-    label: 'Skills',
-    hint: 'Wissen teilen und finden',
+    label: 'Nachbarschaftshilfe',
+    hint: 'Wissen teilen',
     icon: Lightbulb,
   },
   {
@@ -110,7 +110,7 @@ export default function MobileInternalDashboard({
   return (
     <div className="space-y-6 md:hidden">
       <section>
-        <p className="mb-1 text-[0.8rem] font-medium text-[var(--color-text-muted)]">Bewohnerbereich</p>
+        <p className="mb-1 text-[0.8rem] font-medium text-[var(--color-text-muted)]">Übersicht</p>
         <h1 className="mb-2 text-[2rem] font-bold leading-[1.05] tracking-[-0.035em]">Mein Quartier</h1>
         <p className="mb-0 text-[0.86rem] leading-relaxed text-[var(--color-text-muted)]">
           Räume, Termine und Nachbarschaft an einem Ort.
@@ -263,12 +263,12 @@ export default function MobileInternalDashboard({
       <section aria-labelledby="mobile-more" className="grid grid-cols-2 gap-3">
         <div>
           <h2 id="mobile-more" className="app-kicker mb-2 pl-1">
-            Skills
+            Nachbarschaftshilfe
           </h2>
           <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
             {recentSkills.length === 0 ? (
               <p className="px-3 py-4 text-[0.75rem] leading-relaxed text-[var(--color-text-muted)]">
-                Noch keine Skills eingetragen.
+                Noch keine Einträge in der Nachbarschaftshilfe.
               </p>
             ) : (
               recentSkills.slice(0, 2).map((skill) => (

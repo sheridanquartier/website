@@ -291,7 +291,7 @@ export default function AdminVerleihpoolPage() {
           </span>
           <h2 className="mb-1.5 text-[1.15rem] leading-tight">Noch keine Artikel erstellt</h2>
           <p className="mb-4 text-[0.82rem] text-[var(--color-text-muted)]">
-            Der erste Artikel erscheint im Verleihpool des Bewohnerbereichs.
+            Der erste Artikel erscheint dann im Verleihpool im Bereich Mein Quartier.
           </p>
           <button onClick={openCreateModal} className="btn-primary text-[0.8rem]">
             <Plus aria-hidden="true" className="h-4 w-4" />

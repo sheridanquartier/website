@@ -25,12 +25,12 @@ const typeStyles = {
     className: 'bg-[var(--color-warning-soft)] text-[var(--color-warning)]',
   },
   'skill-angebot': {
-    label: 'Skill-Angebot',
+    label: 'Fähigkeit angeboten',
     icon: Lightbulb,
     className: 'bg-[var(--color-success-soft)] text-[var(--color-success)]',
   },
   'skill-gesuch': {
-    label: 'Skill-Gesuch',
+    label: 'Unterstützung gesucht',
     icon: Search,
     className: 'bg-[var(--color-info-soft)] text-[var(--color-info)]',
   },

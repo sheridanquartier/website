@@ -14,10 +14,10 @@ function getScreen(pathname: string) {
   if (pathname === '/neuigkeiten') return { title: 'Neuigkeiten', subtitle: 'Aus den Projekten', parent: null }
   if (pathname.startsWith('/neuigkeiten/')) return { title: 'Beitrag', subtitle: 'Neuigkeiten', parent: '/neuigkeiten' }
   if (pathname.startsWith('/projekte/')) return { title: 'Projektporträt', subtitle: 'Gemeinschaft', parent: '/' }
-  if (pathname === '/login') return { title: 'Bewohnerbereich', subtitle: 'Anmelden', parent: '/' }
-  if (pathname === '/intern/dashboard') return { title: 'Mein Quartier', subtitle: 'Interner Bereich', parent: null }
+  if (pathname === '/login') return { title: 'Bewohnerportal', subtitle: 'Anmelden', parent: '/' }
+  if (pathname === '/intern/dashboard') return { title: 'Mein Quartier', subtitle: 'Alles an einem Ort', parent: null }
   if (pathname.startsWith('/intern/schwarzes-brett')) return { title: 'Schwarzes Brett', subtitle: 'Suchen & anbieten', parent: null }
-  if (pathname.startsWith('/intern/skills')) return { title: 'Skillpool', subtitle: 'Wissen teilen', parent: null }
+  if (pathname.startsWith('/intern/skills')) return { title: 'Nachbarschaftshilfe', subtitle: 'Wissen teilen', parent: null }
   if (pathname.startsWith('/intern/verleihpool')) return { title: 'Verleihpool', subtitle: 'Gemeinsam nutzen', parent: null }
   if (pathname.startsWith('/intern/kalender')) return { title: 'Kalender', subtitle: 'Was ansteht', parent: null }
   if (pathname === '/intern/raumbuchungen') return { title: 'Gemeinschaftsflächen', subtitle: 'Räume & Orte', parent: null }
@@ -67,7 +67,7 @@ export default function MobileAppHeader({ isLoggedIn = false }: MobileAppHeaderP
           <Link
             href={isLoggedIn ? '/intern/dashboard' : '/login'}
             className={`app-header-button relative ${isInternal ? '!bg-[var(--app-ios-accent)] !text-white' : ''}`}
-            aria-label={isLoggedIn ? 'Interner Bereich' : 'Anmelden'}
+            aria-label={isLoggedIn ? 'Mein Quartier' : 'Bewohnerportal'}
           >
             <AppIcon name={isLoggedIn ? 'people' : 'lock'} className="h-[18px] w-[18px]" />
             {isLoggedIn && !isInternal && (

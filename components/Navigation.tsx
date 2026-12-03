@@ -112,7 +112,7 @@ export default function Navigation({ isLoggedIn = false }: NavigationProps) {
       { href: '/admin/dashboard', label: 'Dashboard', exact: true },
       { href: '/admin/blog', label: 'Blog' },
       { href: '/admin/schwarzes-brett', label: 'Schwarzes Brett' },
-      { href: '/admin/skills', label: 'Skills' },
+      { href: '/admin/skills', label: 'Nachbarschaftshilfe' },
       { href: '/admin/verleihpool', label: 'Verleihpool' },
       { href: '/admin/kalender', label: 'Kalender' },
     ]
@@ -208,7 +208,7 @@ export default function Navigation({ isLoggedIn = false }: NavigationProps) {
     const internLinks = [
       { href: '/intern/dashboard', label: 'Dashboard' },
       { href: '/intern/schwarzes-brett', label: 'Suchen, anbieten, tauschen' },
-      { href: '/intern/skills', label: 'Skillpool' },
+      { href: '/intern/skills', label: 'Nachbarschaftshilfe' },
       { href: '/intern/verleihpool', label: 'Verleihpool' },
       { href: '/intern/kalender', label: 'Termine' },
       { href: '/intern/raumbuchungen', label: 'Gemeinschaftsflächen' },
@@ -268,7 +268,7 @@ export default function Navigation({ isLoggedIn = false }: NavigationProps) {
               Sheridan Quartier
             </span>
             <span className="hidden text-[0.7rem] font-medium uppercase tracking-[0.14em] text-[var(--color-text-muted)] sm:block">
-              Augsburg · Sheridanpark
+              Gemeinsam leben in Augsburg-Pfersee
             </span>
           </span>
           <span className="sr-only">Startseite</span>
@@ -342,7 +342,7 @@ export default function Navigation({ isLoggedIn = false }: NavigationProps) {
             href={portalHref}
             className="ml-2 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[var(--color-primary)] px-5 text-[0.9rem] font-semibold text-[var(--color-on-primary)] transition-colors hover:bg-[var(--color-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
           >
-            Bewohnerportal
+            {isLoggedIn ? 'Mein Quartier' : 'Bewohnerportal'}
           </Link>
         </nav>
 
@@ -394,7 +394,7 @@ export default function Navigation({ isLoggedIn = false }: NavigationProps) {
                 href={portalHref}
                 className="mt-2 flex min-h-[48px] items-center justify-center rounded-full bg-[var(--color-primary)] px-5 text-[0.95rem] font-semibold text-[var(--color-on-primary)]"
               >
-                Bewohnerportal
+                {isLoggedIn ? 'Mein Quartier' : 'Bewohnerportal'}
               </Link>
             </div>
           </nav>

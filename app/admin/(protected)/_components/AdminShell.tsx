@@ -24,7 +24,7 @@ const adminNavItems = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/blog', label: 'Blog', icon: Newspaper },
   { href: '/admin/schwarzes-brett', label: 'Schwarzes Brett', icon: ClipboardList },
-  { href: '/admin/skills', label: 'Skills', icon: Lightbulb },
+  { href: '/admin/skills', label: 'Nachbarschaftshilfe', icon: Lightbulb },
   { href: '/admin/verleihpool', label: 'Verleihpool', icon: Package },
   { href: '/admin/kalender', label: 'Kalender', icon: CalendarDays },
 ]

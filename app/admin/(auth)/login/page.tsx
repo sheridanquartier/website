@@ -74,7 +74,7 @@ export default function AdminLoginPage() {
             </span>
             <h1 className="mb-1.5 text-[1.5rem] font-bold leading-tight">Admin-Anmeldung</h1>
             <p className="mb-0 text-[0.82rem] leading-relaxed text-[var(--color-text-muted)]">
-              Für Community-Admins und Superadmin. Dieser Zugang ist nicht der normale Bewohnerbereich.
+              Für Community-Admins und Superadmin. Dieser Zugang ist nicht das normale Bewohnerportal.
             </p>
           </div>
 

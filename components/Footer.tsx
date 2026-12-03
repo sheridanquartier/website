@@ -99,15 +99,7 @@ export default function Footer() {
 
         <div className="mt-10 flex flex-col gap-3 border-t border-[var(--color-border)] pt-5 text-[0.78rem] text-[var(--color-text-muted)] sm:flex-row sm:items-center sm:justify-between">
           <p className="mb-0">© {new Date().getFullYear()} Sheridan Quartier</p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span>Gemeinsam wohnen. Ressourcen teilen.</span>
-            <Link
-              href="/admin/login"
-              className="inline-flex min-h-[44px] items-center text-[0.72rem] text-[var(--color-text-muted)] underline decoration-transparent underline-offset-4 transition-colors hover:text-[var(--color-text)] hover:decoration-current"
-            >
-              Projekt-Admin
-            </Link>
-          </div>
+          <span>Gemeinsam wohnen. Ressourcen teilen.</span>
         </div>
       </Container>
     </footer>

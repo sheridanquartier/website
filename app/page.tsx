@@ -22,37 +22,50 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
 }
 
-const communityPossibilities = [
+const everydayFunctions = [
   {
-    icon: 'rooms' as const,
-    title: 'Gemeinschaftsräume',
-    text: 'Orte für Treffen, Kurse und gemeinsame Abende – in den Häusern und im Quartier.',
+    title: 'Kalender',
+    text: 'Termine, Feste und Treffen im Quartier auf einen Blick.',
+    icon: 'calendar',
+    href: '/intern/kalender',
+    internal: true,
   },
   {
-    icon: 'skills' as const,
-    title: 'Werkstätten & Kulturschuppen',
-    text: 'Teilen, reparieren und voneinander lernen, statt alles selbst besitzen zu müssen.',
+    title: 'Raumbuchung',
+    text: 'Gemeinschaftsräume und Gästeappartement reservieren.',
+    icon: 'rooms',
+    href: '/intern/raumbuchungen',
+    internal: true,
   },
   {
-    icon: 'home' as const,
-    title: 'Dachgärten & Höfe',
-    text: 'Gemeinsame Außenflächen zum Gärtnern, Durchatmen und für Begegnung im Alltag.',
+    title: 'Schwarzes Brett',
+    text: 'Angebote, Gesuche und Hinweise aus der Nachbarschaft.',
+    icon: 'board',
+    href: '/intern/schwarzes-brett',
+    internal: true,
   },
   {
-    icon: 'people' as const,
-    title: 'Gästeappartements',
-    text: 'Besuch im Quartier unterbringen, ohne eine Wohnung doppelt vorzuhalten.',
+    title: 'Verleihpool',
+    text: 'Werkzeuge und Dinge teilen, statt doppelt zu kaufen.',
+    icon: 'lend',
+    href: '/intern/verleihpool',
+    internal: true,
   },
-]
-
-const portalTools = [
-  'Schwarzes Brett',
-  'Skills',
-  'Verleihpool',
-  'Kalender',
-  'Raumbuchungen',
-  'Gemeinsame Orientierung',
-]
+  {
+    title: 'Nachbarschaftshilfe',
+    text: 'Fähigkeiten und Unterstützung im Alltag finden.',
+    icon: 'people',
+    href: '/intern/skills',
+    internal: true,
+  },
+  {
+    title: 'Quartierskarte',
+    text: 'Orte, Projekte und Wege im Sheridanpark entdecken.',
+    icon: 'map',
+    href: '/quartier',
+    internal: false,
+  },
+] as const
 
 export default async function HomePage() {
   let blogPosts: BlogPostRow[] = []
@@ -78,15 +91,15 @@ export default async function HomePage() {
               Drei Wohnprojekte. Eine Nachbarschaft.
             </h1>
             <p className="mt-5 max-w-[56ch] text-[1.08rem] leading-[1.8] text-[var(--color-text-muted)]">
-              Gemeinsam wohnen, Ressourcen teilen und Nachbarschaft gestalten – mitten im Augsburger
-              Sheridanpark.
+              Gemeinsam wohnen, Ressourcen teilen, Veranstaltungen organisieren und sich gegenseitig
+              unterstützen – mitten im Sheridanpark.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <ButtonLink href="/quartier" showArrow>
-                Quartier entdecken
+              <ButtonLink href={portalHref} showArrow>
+                {isLoggedIn ? 'Mein Quartier öffnen' : 'Bewohnerportal'}
               </ButtonLink>
-              <ButtonLink href={portalHref} variant="secondary">
-                Zum Bewohnerportal
+              <ButtonLink href="/quartier" variant="secondary">
+                Quartier entdecken
               </ButtonLink>
             </div>
           </div>
@@ -114,83 +127,17 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <Section id="wohnprojekte" labelledBy="wohnprojekte-heading">
-        <Container>
-          <div className="mb-10 grid gap-4 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">
-            <div>
-              <Eyebrow className="mb-4">Wohnprojekte</Eyebrow>
-              <h2 id="wohnprojekte-heading" className="max-w-[18ch]">
-                Drei Häuserensembles, drei Wege zum gemeinsamen Wohnen.
-              </h2>
-            </div>
-            <p className="mb-0 max-w-[54ch] text-[0.98rem] leading-relaxed text-[var(--color-text-muted)]">
-              Unterschiedliche Träger, Wohnformen und Schwerpunkte – gemeinsam ist der Anspruch,
-              Nachbarschaft nicht dem Zufall zu überlassen.
-            </p>
-          </div>
-
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {publicProjects.map((project) => {
-              const assets = projectAssets[project.key]
-              return (
-                <li key={project.key}>
-                  <article className="flex h-full flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] transition-colors duration-200 hover:border-[var(--color-border-strong)]">
-                    <div className="relative aspect-[4/3] bg-[var(--color-surface-muted)]">
-                      <Image
-                        src={assets.card.src}
-                        alt={assets.card.alt}
-                        fill
-                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                        className="object-cover"
-                      />
-                    </div>
-                    <div className="flex flex-1 flex-col p-6">
-                      <ProjectTag community={project.key} />
-                      <h3 className="mb-3 mt-4 text-[1.35rem]">{project.title}</h3>
-                      <p className="mb-5 text-[0.92rem] leading-relaxed text-[var(--color-text-muted)]">
-                        {project.summary}
-                      </p>
-                      <ul className="mb-6 mt-auto space-y-1 border-t border-[var(--color-border)] pt-4">
-                        {project.cardFacts.map((fact) => (
-                          <li key={fact} className="text-[0.82rem] font-medium text-[var(--color-text)]">
-                            {fact}
-                          </li>
-                        ))}
-                      </ul>
-                      <Link
-                        href={project.href}
-                        className="inline-flex min-h-[44px] items-center gap-2 text-[0.9rem] font-semibold text-[var(--color-accent)] underline decoration-transparent underline-offset-4 transition-colors hover:text-[var(--color-primary)] hover:decoration-current"
-                      >
-                        Projekt ansehen
-                        <svg
-                          aria-hidden="true"
-                          className="h-4 w-4"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <path d="M5 12h14M14 7l5 5-5 5" />
-                        </svg>
-                      </Link>
-                    </div>
-                  </article>
-                </li>
-              )
-            })}
-          </ul>
-        </Container>
-      </Section>
-
-      <section id="aktuelles" aria-labelledby="aktuelles-heading" className="border-y border-[var(--color-border)] bg-[var(--color-surface)] py-14 sm:py-20 lg:py-24">
+      <section
+        id="aktuelles"
+        aria-labelledby="aktuelles-heading"
+        className="border-y border-[var(--color-border)] bg-[var(--color-surface)] py-14 sm:py-20 lg:py-24"
+      >
         <Container>
           <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <Eyebrow className="mb-4">Aktuelles</Eyebrow>
+              <Eyebrow className="mb-4">Aktuell im Quartier</Eyebrow>
               <h2 id="aktuelles-heading" className="max-w-[18ch]">
-                Was im Quartier gerade passiert.
+                Was in unserer Nachbarschaft passiert.
               </h2>
             </div>
             <Link
@@ -272,43 +219,159 @@ export default async function HomePage() {
                 Aktuell sind keine Beiträge veröffentlicht.
               </p>
               <p className="mb-0 text-[0.9rem] text-[var(--color-text-muted)]">
-                Sobald es Neuigkeiten aus den Projekten gibt, erscheinen sie an dieser Stelle.
+                Neue Beiträge erscheinen hier, sobald es etwas aus den Projekten zu berichten gibt.
               </p>
             </div>
           )}
         </Container>
       </section>
 
-      <Section id="nachbarschaft" labelledBy="nachbarschaft-heading">
+      <Section id="alltag" labelledBy="alltag-heading">
         <Container>
           <div className="mb-10 max-w-[62ch]">
-            <Eyebrow className="mb-4">Nachbarschaft</Eyebrow>
-            <h2 id="nachbarschaft-heading" className="max-w-[18ch]">
-              Was gemeinsames Wohnen praktisch macht.
+            <Eyebrow className="mb-4">Unser gemeinsamer Alltag</Eyebrow>
+            <h2 id="alltag-heading" className="max-w-[22ch]">
+              Alles Wichtige für unseren gemeinsamen Alltag.
             </h2>
             <p className="mt-4 mb-0 text-[0.98rem] leading-relaxed text-[var(--color-text-muted)]">
-              Geteilte Räume und Ressourcen entlasten den Alltag – und schaffen Gelegenheiten,
-              einander ohne Umwege zu begegnen.
+              Termine, Räume, Ausleihe und gegenseitige Hilfe: Die wichtigsten Funktionen liegen an
+              einem Ort – im Bewohnerportal.
             </p>
           </div>
 
-          <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-            {communityPossibilities.map((item) => (
-              <li key={item.title} className="border-t border-[var(--color-border)] pt-5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-surface-muted)] text-[var(--color-primary)]">
-                  <AppIcon name={item.icon} className="h-5 w-5" />
-                </span>
-                <h3 className="mb-2 mt-4 text-[1.02rem]">{item.title}</h3>
-                <p className="mb-0 text-[0.88rem] leading-relaxed text-[var(--color-text-muted)]">
-                  {item.text}
-                </p>
-              </li>
-            ))}
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {everydayFunctions.map((item) => {
+              const href = item.internal ? (isLoggedIn ? item.href : '/login') : item.href
+
+              return (
+                <li key={item.title}>
+                  <Link
+                    href={href}
+                    className="group flex min-h-[88px] items-start gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-colors hover:border-[var(--color-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]"
+                  >
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--color-surface-muted)] text-[var(--color-primary)]">
+                      <AppIcon name={item.icon} className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-2 text-[1rem] font-semibold text-[var(--color-text)]">
+                        {item.title}
+                        <svg
+                          aria-hidden="true"
+                          className="h-4 w-4 text-[var(--color-accent)] opacity-0 transition-opacity group-hover:opacity-100"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M5 12h14M14 7l5 5-5 5" />
+                        </svg>
+                      </span>
+                      <span className="mt-1 block text-[0.86rem] leading-relaxed text-[var(--color-text-muted)]">
+                        {item.text}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+
+          <div className="mt-8">
+            <ButtonLink href={portalHref} showArrow>
+              {isLoggedIn ? 'Mein Quartier öffnen' : 'Zum Bewohnerportal'}
+            </ButtonLink>
+          </div>
+        </Container>
+      </Section>
+
+      <Section
+        id="wohnprojekte"
+        labelledBy="wohnprojekte-heading"
+        className="border-t border-[var(--color-border)]"
+      >
+        <Container>
+          <div className="mb-10 grid gap-4 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">
+            <div>
+              <Eyebrow className="mb-4">Wohnprojekte</Eyebrow>
+              <h2 id="wohnprojekte-heading" className="max-w-[22ch]">
+                Drei Wohnprojekte – eine Nachbarschaft.
+              </h2>
+            </div>
+            <p className="mb-0 max-w-[54ch] text-[0.98rem] leading-relaxed text-[var(--color-text-muted)]">
+              Sheridan Park &amp; Junia, wagnisSHARE und WOGENAU: drei Projekte mit eigenen Trägern
+              und Wohnformen, alle im Sheridanpark.
+            </p>
+          </div>
+
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {publicProjects.map((project) => {
+              const assets = projectAssets[project.key]
+              return (
+                <li key={project.key}>
+                  <article className="flex h-full flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] transition-colors duration-200 hover:border-[var(--color-border-strong)]">
+                    <div className="relative aspect-[4/3] bg-[var(--color-surface-muted)]">
+                      <Image
+                        src={assets.card.src}
+                        alt={assets.card.alt}
+                        fill
+                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="flex flex-1 flex-col p-6">
+                      <ProjectTag community={project.key} />
+                      <h3 className="mb-3 mt-4 text-[1.35rem]">{project.title}</h3>
+                      <p className="mb-5 text-[0.92rem] leading-relaxed text-[var(--color-text-muted)]">
+                        {project.summary}
+                      </p>
+                      <ul className="mb-6 mt-auto space-y-1 border-t border-[var(--color-border)] pt-4">
+                        {project.cardFacts.map((fact, index) => (
+                          <li
+                            key={fact}
+                            className={
+                              index === 0
+                                ? 'text-[1rem] font-semibold text-[var(--color-text)]'
+                                : 'text-[0.82rem] font-medium text-[var(--color-text)]'
+                            }
+                          >
+                            {fact}
+                          </li>
+                        ))}
+                      </ul>
+                      <Link
+                        href={project.href}
+                        className="inline-flex min-h-[44px] items-center gap-2 text-[0.9rem] font-semibold text-[var(--color-accent)] underline decoration-transparent underline-offset-4 transition-colors hover:text-[var(--color-primary)] hover:decoration-current"
+                      >
+                        Projekt ansehen
+                        <svg
+                          aria-hidden="true"
+                          className="h-4 w-4"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M5 12h14M14 7l5 5-5 5" />
+                        </svg>
+                      </Link>
+                    </div>
+                  </article>
+                </li>
+              )
+            })}
           </ul>
         </Container>
       </Section>
 
-      <section id="orientierung" aria-labelledby="orientierung-heading" className="border-y border-[var(--color-border)] bg-[var(--color-surface)] py-14 sm:py-20 lg:py-24">
+      <section
+        id="orientierung"
+        aria-labelledby="orientierung-heading"
+        className="border-y border-[var(--color-border)] bg-[var(--color-surface)] py-14 sm:py-20 lg:py-24"
+      >
         <Container>
           <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
             <div>
@@ -330,43 +393,6 @@ export default async function HomePage() {
           </div>
         </Container>
       </section>
-
-      <Section id="bewohnerportal" labelledBy="bewohnerportal-heading">
-        <Container>
-          <div className="overflow-hidden rounded-2xl bg-[var(--color-surface-deep)] px-6 py-8 text-[var(--color-text-inverse)] shadow-sm sm:px-10 sm:py-10 lg:px-12">
-            <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-              <div>
-                <p className="mb-3 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-[#d8e0d6]">
-                  Bewohnerportal
-                </p>
-                <h2 id="bewohnerportal-heading" className="max-w-[18ch] text-white">
-                  Der interne Bereich für den gemeinsamen Alltag.
-                </h2>
-                <p className="mt-4 max-w-[52ch] text-[0.96rem] leading-relaxed text-white/80">
-                  Schwarzes Brett, Skills, Verleihpool, Kalender und Raumbuchungen liegen an einem
-                  Ort – damit Absprachen weniger Sucharbeit brauchen.
-                </p>
-                <div className="mt-6">
-                  <ButtonLink href={portalHref} variant="inverse" showArrow>
-                    {isLoggedIn ? 'Mein Quartier öffnen' : 'Zum Bewohnerportal'}
-                  </ButtonLink>
-                </div>
-              </div>
-
-              <ul className="grid grid-cols-2 gap-2.5" aria-label="Funktionen im Bewohnerportal">
-                {portalTools.map((tool) => (
-                  <li
-                    key={tool}
-                    className="flex min-h-[52px] items-center rounded-xl border border-white/15 bg-white/5 px-4 text-[0.85rem] font-medium text-white/90"
-                  >
-                    {tool}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </Container>
-      </Section>
     </>
   )
 }

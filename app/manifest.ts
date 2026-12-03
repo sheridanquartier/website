@@ -10,7 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Sheridan Quartier',
     short_name: 'Quartier',
-    description: 'Die Plattform für Neuigkeiten, Schwarzes Brett, Kalender und Raumbuchungen im Sheridan Quartier.',
+    description:
+      'Bewohnerportal für Neuigkeiten, Schwarzes Brett, Kalender, Raumbuchungen, Verleihpool und Nachbarschaftshilfe im Sheridan Quartier.',
     id: '/',
     start_url: '/',
     scope: '/',
@@ -23,7 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       {
         name: 'Mein Quartier',
-        short_name: 'Intern',
+        short_name: 'Quartier',
         url: '/intern/dashboard',
         icons: [SHORTCUT_ICON],
       },

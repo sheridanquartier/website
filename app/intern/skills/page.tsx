@@ -189,7 +189,7 @@ export default function SkillsPage() {
       }
 
       resetForm()
-      setFormSuccess(editingSkill ? 'Skill wurde aktualisiert.' : 'Skill wurde erstellt.')
+      setFormSuccess(editingSkill ? 'Eintrag wurde aktualisiert.' : 'Eintrag wurde erstellt.')
       setIsModalOpen(false)
       fetchSkills()
     } catch (error) {
@@ -219,10 +219,10 @@ export default function SkillsPage() {
           <div>
             <p className="app-kicker">Wissen teilen</p>
             <h1 className="mb-1.5 text-[1.55rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.85rem]">
-              Skills
+              Nachbarschaftshilfe
             </h1>
             <p className="mb-0 max-w-[42rem] text-[0.85rem] leading-relaxed text-[var(--color-text-muted)]">
-              Fähigkeiten anbieten, Unterstützung suchen und voneinander lernen.
+              Fähigkeiten anbieten und Unterstützung finden – Wissen teilen und voneinander lernen.
             </p>
           </div>
           <button onClick={() => { resetForm(); setIsModalOpen(true) }} className="btn-primary w-full shrink-0 sm:w-auto">
@@ -286,9 +286,9 @@ export default function SkillsPage() {
           <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-surface-muted)] text-[var(--color-primary)]">
             <Lightbulb aria-hidden="true" className="h-5 w-5" />
           </span>
-          <h2 className="mb-1.5 text-[1.2rem] leading-tight">Noch keine passenden Skills</h2>
+          <h2 className="mb-1.5 text-[1.2rem] leading-tight">Noch keine passenden Einträge</h2>
           <p className="mx-auto mb-5 max-w-[34rem] text-[0.84rem] leading-relaxed text-[var(--color-text-muted)]">
-            Für diese Auswahl ist gerade nichts eingetragen. Zeigen Sie alle Gemeinschaften oder legen Sie direkt einen neuen Skill an.
+            Für diese Auswahl ist gerade nichts eingetragen. Zeigen Sie alle Gemeinschaften oder legen Sie direkt einen neuen Eintrag an.
           </p>
           <div className="flex flex-col justify-center gap-2 sm:flex-row">
             <button type="button" onClick={() => setCommunityFilter('alle')} className="btn-secondary">
@@ -296,7 +296,7 @@ export default function SkillsPage() {
             </button>
             <button type="button" onClick={() => { resetForm(); setIsModalOpen(true) }} className="btn-primary">
               <Plus aria-hidden="true" className="h-4 w-4" />
-              Ersten Skill erstellen
+              Ersten Eintrag erstellen
             </button>
           </div>
         </div>
@@ -337,7 +337,7 @@ export default function SkillsPage() {
       <Modal
         isOpen={isModalOpen}
         onClose={() => { setIsModalOpen(false); resetForm() }}
-        title={editingSkill ? 'Skill bearbeiten' : 'Neuer Skill-Eintrag'}
+        title={editingSkill ? 'Eintrag bearbeiten' : 'Neuer Eintrag'}
         size="lg"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -361,8 +361,8 @@ export default function SkillsPage() {
           <div>
             <label htmlFor="skill-type" className="mb-1.5 block text-[0.78rem] font-semibold">Art *</label>
             <select id="skill-type" value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value as Skill['type'] })} className="input" required>
-              <option value="skill-angebot">Skill-Angebot</option>
-              <option value="skill-gesuch">Skill-Gesuch</option>
+              <option value="skill-angebot">Fähigkeit anbieten</option>
+              <option value="skill-gesuch">Unterstützung suchen</option>
             </select>
           </div>
 

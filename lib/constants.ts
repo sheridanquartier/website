@@ -42,6 +42,6 @@ export const POST_TYPES = [
 
 export const TRADE_TYPES = [
   { value: 'tausch', label: 'Tausch' },
-  { value: 'skill-angebot', label: 'Skill-Angebot' },
-  { value: 'skill-gesuch', label: 'Skill-Gesuch' }
+  { value: 'skill-angebot', label: 'Fähigkeit angeboten' },
+  { value: 'skill-gesuch', label: 'Unterstützung gesucht' }
 ] as const

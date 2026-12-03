@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     template: '%s · Sheridan Quartier',
   },
   description:
-    'Sheridan Park & Junia, wagnisSHARE und WOGENAU im Augsburger Sheridanpark: Neuigkeiten, Projektporträts, Quartierskarte und der gemeinsame Bewohnerbereich.',
+    'Gemeinsam wohnen, Ressourcen teilen, Veranstaltungen organisieren und sich gegenseitig unterstützen – mitten im Sheridanpark.',
   applicationName: 'Sheridan Quartier',
   keywords: [
     'Sheridan Quartier',
@@ -60,13 +60,13 @@ export const metadata: Metadata = {
     siteName: 'Sheridan Quartier',
     title: 'Sheridan Quartier – Drei Wohnprojekte. Eine Nachbarschaft.',
     description:
-      'Gemeinsam wohnen, Ressourcen teilen und Nachbarschaft gestalten – mitten im Augsburger Sheridanpark.',
+      'Gemeinsam wohnen, Ressourcen teilen, Veranstaltungen organisieren und sich gegenseitig unterstützen – mitten im Sheridanpark.',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Sheridan Quartier – Drei Wohnprojekte. Eine Nachbarschaft.',
     description:
-      'Gemeinsam wohnen, Ressourcen teilen und Nachbarschaft gestalten – mitten im Augsburger Sheridanpark.',
+      'Gemeinsam wohnen, Ressourcen teilen, Veranstaltungen organisieren und sich gegenseitig unterstützen – mitten im Sheridanpark.',
   },
   robots: {
     index: true,

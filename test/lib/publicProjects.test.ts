@@ -24,9 +24,9 @@ const EXPECTED_FACT_LABELS = ['Umfang', 'Bauweise', 'Gemeinschaft', 'Status'] as
 
 const EXPECTED_PROJECT_FACTS: Record<ProjectKey, readonly ProjectFact[]> = {
   'sheridan-junia': [
-    { label: 'Umfang', value: '3 Häuser' },
+    { label: 'Umfang', value: '3 Häuser · 33 Wohnungen' },
     { label: 'Bauweise', value: 'Holzbau über einer Tiefgarage' },
-    { label: 'Gemeinschaft', value: '5 Gemeinschaftsorte · 1 Praxis' },
+    { label: 'Gemeinschaft', value: '5 Gemeinschaftsorte · 1 Osteopathiepraxis' },
     { label: 'Status', value: 'Realisierung 2021–2024' },
   ],
   wagnisshare: [
@@ -41,6 +41,12 @@ const EXPECTED_PROJECT_FACTS: Record<ProjectKey, readonly ProjectFact[]> = {
     { label: 'Gemeinschaft', value: 'Über 300 m² Gemeinschaftsfläche' },
     { label: 'Status', value: 'Baujahr 2023–2026' },
   ],
+}
+
+const EXPECTED_CARD_FACT_LEADS: Record<ProjectKey, string> = {
+  'sheridan-junia': '33 Wohnungen',
+  wagnisshare: '46 Wohnungen',
+  wogenau: '55 Wohnungen',
 }
 
 const EXPECTED_GALLERY_LENGTHS: Record<ProjectKey, number> = {
@@ -61,8 +67,10 @@ const EXPECTED_WOGENAU_GALLERY_FILES = [
 const OBSOLETE_COMPLETION_CLAIM = 'Fertigstellung voraussichtlich Sommer 2026'
 
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url))
-const PUBLIC_SOURCE_ROOTS = ['app', 'components'] as const
-const DISPUTED_DWELLING_COUNTS = ['32 Wohnungen', '33 Wohnungen'] as const
+const PUBLIC_SOURCE_ROOTS = ['app', 'components', 'lib'] as const
+// The user-approved Sheridan count is 33 Wohnungen. Only the outdated 32 count
+// must never appear on public surfaces.
+const DISALLOWED_DWELLING_COUNT = '32 Wohnungen' as const
 const IGNORED_SOURCE_DIRS = new Set([
   'node_modules',
   '.next',
@@ -177,7 +185,7 @@ describe('public project catalogue', () => {
     }
   )
 
-  it('never publishes a disputed Sheridan dwelling count of 32 or 33', () => {
+  it('publishes the approved Sheridan dwelling count and Osteopathiepraxis in the full object', () => {
     const sheridan = getPublicProject('sheridan-junia')
     // Serialize the complete PublicProject object so newly added public fields
     // (title, eyebrow, address, portraitHeading, website, cta, ...) are covered
@@ -199,20 +207,27 @@ describe('public project catalogue', () => {
       )
     }
 
+    // The user-approved public content states 33 Wohnungen and names the
+    // Osteopathiepraxis; only the outdated 32 count must never surface.
     expect(serialized).not.toContain('32 Wohnungen')
-    expect(serialized).not.toContain('33 Wohnungen')
+    expect(serialized).toContain('33 Wohnungen')
+    expect(serialized).toContain('Osteopathiepraxis')
   })
 
-  it.each(EXPECTED_PROJECT_ORDER)('%s exposes exactly three non-empty card facts', (key) => {
-    const project = getPublicProject(key)
+  it.each(EXPECTED_PROJECT_ORDER)(
+    '%s exposes exactly three distinct card facts led by the approved dwelling count',
+    (key) => {
+      const project = getPublicProject(key)
 
-    expect(project.cardFacts).toHaveLength(3)
-    expect(new Set(project.cardFacts).size).toBe(3)
+      expect(project.cardFacts).toHaveLength(3)
+      expect(new Set(project.cardFacts).size).toBe(3)
+      expect(project.cardFacts[0]).toBe(EXPECTED_CARD_FACT_LEADS[key])
 
-    project.cardFacts.forEach((fact, index) => {
-      expectNonEmptyString(fact, `${key} cardFacts[${index}]`)
-    })
-  })
+      project.cardFacts.forEach((fact, index) => {
+        expectNonEmptyString(fact, `${key} cardFacts[${index}]`)
+      })
+    }
+  )
 
   it('uses one uniform, non-empty website label for every project', () => {
     expect(PROJECT_WEBSITE_LABEL).toBe('Zur Projektwebsite')
@@ -371,7 +386,7 @@ describe('public project catalogue', () => {
 })
 
 describe('public source surfaces', () => {
-  it('never hardcodes a disputed Sheridan dwelling count in app/ or components/ sources', async () => {
+  it('never hardcodes the outdated 32 dwelling count in app/, components/ or lib/ sources', async () => {
     const sourceFiles = (
       await Promise.all(
         PUBLIC_SOURCE_ROOTS.map((root) => collectSourceFiles(path.join(REPO_ROOT, root)))
@@ -384,10 +399,10 @@ describe('public source surfaces', () => {
     for (const file of sourceFiles) {
       const contents = await readFile(file, 'utf8')
 
-      for (const banned of DISPUTED_DWELLING_COUNTS) {
-        if (contents.includes(banned)) {
-          offenders.push(`${path.relative(REPO_ROOT, file)} contains "${banned}"`)
-        }
+      if (contents.includes(DISALLOWED_DWELLING_COUNT)) {
+        offenders.push(
+          `${path.relative(REPO_ROOT, file)} contains "${DISALLOWED_DWELLING_COUNT}"`
+        )
       }
     }
 
@@ -406,8 +421,6 @@ describe('public source surfaces', () => {
 
     // No legacy local project image directories and no stale dwelling counts.
     expect(source).not.toMatch(/\/images\/(?:SheridanParkUndJunia|Wagnis|Wogenau)\//i)
-    for (const banned of DISPUTED_DWELLING_COUNTS) {
-      expect(source).not.toContain(banned)
-    }
+    expect(source).not.toContain(DISALLOWED_DWELLING_COUNT)
   })
 })

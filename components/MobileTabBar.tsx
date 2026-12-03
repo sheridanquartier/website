@@ -62,7 +62,7 @@ export default function MobileTabBar({ isLoggedIn = false }: MobileTabBarProps) 
     { href: '/neuigkeiten', label: 'Aktuell', icon: 'news', match: '/neuigkeiten' },
     {
       href: isLoggedIn ? '/intern/dashboard' : '/login',
-      label: isLoggedIn ? 'Intern' : 'Login',
+      label: isLoggedIn ? 'Mein Quartier' : 'Bewohnerportal',
       icon: isLoggedIn ? 'people' : 'lock',
       match: isLoggedIn ? '/intern' : '/login',
     },
@@ -86,7 +86,7 @@ export default function MobileTabBar({ isLoggedIn = false }: MobileTabBarProps) 
     { href: '/datenschutz', title: 'Datenschutz', icon: 'lock' as const },
   ]
   const internalMenu = [
-    { href: '/intern/skills', title: 'Skillpool', subtitle: 'Wissen anbieten und finden', icon: 'skills' as const },
+    { href: '/intern/skills', title: 'Nachbarschaftshilfe', subtitle: 'Wissen teilen', icon: 'skills' as const },
     { href: '/intern/raumbuchungen', title: 'Gemeinschaftsflächen', subtitle: 'Geteilte Räume und Flächen', icon: 'rooms' as const },
     { href: '/neuigkeiten', title: 'Neuigkeiten', subtitle: 'Öffentliche Beiträge', icon: 'news' as const },
     { href: '/quartier', title: 'Quartierskarte', subtitle: 'Orte und Projekte', icon: 'map' as const },
@@ -106,7 +106,7 @@ export default function MobileTabBar({ isLoggedIn = false }: MobileTabBarProps) 
             <div className="mx-auto mb-5 h-1.5 w-10 rounded-full bg-[#c7c7cc]" />
             <div className="mb-5 flex items-start justify-between">
               <div>
-                <p className="app-kicker">{isInternal ? 'Interner Bereich' : 'Sheridan Quartier'}</p>
+                <p className="app-kicker">{isInternal ? 'Mein Quartier' : 'Sheridan Quartier'}</p>
                 <h2 className="mb-0 font-sans text-[25px] font-bold leading-[1.1] tracking-[-0.035em]">
                   {isInternal ? 'Weitere Bereiche' : 'Entdecken'}
                 </h2>

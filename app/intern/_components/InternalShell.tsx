@@ -27,11 +27,11 @@ function getPageMeta(pathname: string) {
   if (match) {
     return {
       label: match.label,
-      hint: match.href === '/intern/dashboard' ? 'Mein Quartier' : 'Bewohnerbereich',
+      hint: 'Mein Quartier',
     }
   }
 
-  return { label: 'Bewohnerbereich', hint: 'Sheridan Quartier' }
+  return { label: 'Mein Quartier', hint: 'Sheridan Quartier' }
 }
 
 export default function InternalShell({ children }: InternalShellProps) {
@@ -64,13 +64,13 @@ export default function InternalShell({ children }: InternalShellProps) {
                 Sheridan Quartier
               </span>
               <span className="block truncate text-[0.68rem] font-medium leading-tight text-[var(--color-text-muted)]">
-                Bewohnerbereich
+                Mein Quartier
               </span>
             </span>
             <span className="sr-only">Dashboard</span>
           </Link>
 
-          <nav className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 md:flex" aria-label="Hauptnavigation Bewohnerbereich">
+          <nav className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 md:flex" aria-label="Hauptnavigation Mein Quartier">
             {internalNavItems.map((item) => {
               const Icon = item.icon
               const active =

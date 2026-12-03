@@ -89,14 +89,14 @@ const publicProjectByKey = {
     title: 'Sheridan Park & Junia',
     eyebrow: 'Baugemeinschaft · Holzbau · Sheridanpark',
     summary:
-      'Drei Häuser in Holzbauweise über einer Tiefgarage – dazu fünf Gemeinschaftsorte und eine Praxis im Erdgeschoss.',
-    cardFacts: ['3 Häuser', '5 Gemeinschaftsorte · 1 Praxis', 'Realisierung 2021–2024'],
+      'Drei Häuser in Holzbauweise über einer Tiefgarage – mit 33 Wohnungen, fünf Gemeinschaftsorten und einer Osteopathiepraxis im Erdgeschoss.',
+    cardFacts: ['33 Wohnungen', '5 Gemeinschaftsorte · 1 Osteopathiepraxis', 'Realisierung 2021–2024'],
     subtitle:
-      'Drei Häuser, gemeinschaftlich geplant und im Alltag geteilt – mit fünf Gemeinschaftsorten und einer Praxis im Erdgeschoss.',
+      'Drei Häuser mit 33 Wohnungen, gemeinschaftlich geplant und im Alltag geteilt – mit fünf Gemeinschaftsorten und einer Osteopathiepraxis im Erdgeschoss.',
     address: 'Siegfried-Aufhäuser-Str. 15, 17, 19 · 86157 Augsburg',
     intro: [
-      'Sheridan Park & Junia ist eine Baugemeinschaft für nachhaltiges Mehrgenerationenwohnen im Herzen des Sheridanparks. In drei Häusern sind zwischen 2021 und 2024 Wohnungen in Holzbauweise über einer Tiefgarage entstanden, geplant von lattkearchitekten und PLAN-Z Architekten.',
-      'Neben den privaten Wohnungen gehören fünf Gemeinschaftsorte und eine Praxis zum Projekt. Sie machen die Baugemeinschaft auch im Erdgeschoss und im Quartier sichtbar.',
+      'Sheridan Park & Junia ist eine Baugemeinschaft für nachhaltiges Mehrgenerationenwohnen im Herzen des Sheridanparks. In drei Häusern sind zwischen 2021 und 2024 33 Wohnungen in Holzbauweise über einer Tiefgarage entstanden, geplant von lattkearchitekten und PLAN-Z Architekten.',
+      'Neben den privaten Wohnungen gehören fünf Gemeinschaftsorte und eine Osteopathiepraxis zum Projekt. Sie machen die Baugemeinschaft auch im Erdgeschoss und im Quartier sichtbar.',
     ],
     portraitHeading: 'Ein Hof, der allen gehört.',
     highlights: buildHighlights({
@@ -106,17 +106,17 @@ const publicProjectByKey = {
       },
       architektur: {
         label: 'Holzbau über Tiefgarage',
-        text: 'Drei Häuser teilen sich eine Tiefgarage; die Gebäude sind in Holzbauweise realisiert.',
+        text: 'Drei Häuser mit 33 Wohnungen teilen sich eine Tiefgarage; die Gebäude sind in Holzbauweise realisiert.',
       },
       gemeinschaft: {
         label: 'Fünf Gemeinschaftsorte',
-        text: 'Fünf Gemeinschaftsorte und eine Praxis im Erdgeschoss öffnen das Projekt zum Alltag und zum Quartier.',
+        text: 'Fünf Gemeinschaftsorte und eine Osteopathiepraxis im Erdgeschoss öffnen das Projekt zum Alltag und zum Quartier.',
       },
     }),
     facts: buildFacts({
-      umfang: '3 Häuser',
+      umfang: '3 Häuser · 33 Wohnungen',
       bauweise: 'Holzbau über einer Tiefgarage',
-      gemeinschaft: '5 Gemeinschaftsorte · 1 Praxis',
+      gemeinschaft: '5 Gemeinschaftsorte · 1 Osteopathiepraxis',
       status: 'Realisierung 2021–2024',
     }),
     website: {
@@ -137,7 +137,7 @@ const publicProjectByKey = {
     eyebrow: 'Genossenschaft · Teilen · Nachbarschaft',
     summary:
       '46 Wohnungen in drei Häusern, bezogen seit April 2026 – mit Werkstatt, Dachgärten, Gemeinschaftsräumen und Gästeappartement.',
-    cardFacts: ['3 Häuser · 46 Wohnungen', 'Nachhaltige, ökologische Bauweise', 'Bezogen seit April 2026'],
+    cardFacts: ['46 Wohnungen', 'Nachhaltige, ökologische Bauweise', 'Bezogen seit April 2026'],
     subtitle:
       'Ein genossenschaftliches Wohnprojekt, das Räume, Ressourcen und Verantwortung bewusst teilt.',
     address: 'Siegfried-Aufhäuser-Str. 21, 23, 25 · 86157 Augsburg',
@@ -178,7 +178,7 @@ const publicProjectByKey = {
     eyebrow: 'Augsburger Genossenschaft · Holzbau · Gemeinschaftsflächen',
     summary:
       'Zwei Häuser mit je vier Vollgeschossen, 55 Wohnungen und über 300 Quadratmetern Gemeinschaftsfläche in Holzbauweise über einer Tiefgarage.',
-    cardFacts: ['2 Häuser · 55 Wohnungen', 'Holzbau über Tiefgarage', 'Baujahr 2023–2026'],
+    cardFacts: ['55 Wohnungen', 'Holzbau über Tiefgarage', 'Baujahr 2023–2026'],
     subtitle:
       'Eine junge Augsburger Wohnungsbaugenossenschaft mit Fokus auf bezahlbares, gemeinschaftliches Wohnen.',
     address: 'Siegfried-Aufhäuser-Str. 26 · 86157 Augsburg',

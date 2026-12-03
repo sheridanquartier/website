@@ -77,8 +77,8 @@ const typeLabels: Record<BoardPost['type'], string> = {
 }
 
 const skillTypeLabels: Record<SkillItem['type'], string> = {
-  'skill-angebot': 'Skill-Angebot',
-  'skill-gesuch': 'Skill-Gesuch',
+  'skill-angebot': 'Angebot',
+  'skill-gesuch': 'Gesuch',
 }
 
 function toBoardPost(row: PostRow): BoardPost {
@@ -160,8 +160,8 @@ const quickActions = [
   },
   {
     href: '/intern/skills',
-    label: 'Skills',
-    hint: 'Fähigkeiten teilen',
+    label: 'Nachbarschaftshilfe',
+    hint: 'Wissen teilen',
     icon: Lightbulb,
   },
   {
@@ -270,7 +270,7 @@ export default async function InternDashboardPage() {
         <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-6 lg:p-8">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-end">
             <div>
-              <span className="eyebrow mb-3">Bewohnerbereich</span>
+              <span className="eyebrow mb-3">Mein Quartier</span>
               <h1 className="mb-2 max-w-[20ch] text-[2rem] leading-[1.08] sm:text-[2.5rem]">
                 Gut ankommen und direkt loslegen.
               </h1>
@@ -436,7 +436,7 @@ export default async function InternDashboardPage() {
             <div className="mb-4 flex items-end justify-between gap-3">
               <div>
                 <p className="app-kicker">Wissen teilen</p>
-                <h2 className="mb-0 text-[1.2rem] leading-tight">Neu bei Skills</h2>
+                <h2 className="mb-0 text-[1.2rem] leading-tight">Neu in der Nachbarschaftshilfe</h2>
               </div>
               <Link href="/intern/skills" className="subtle-link inline-flex min-h-[44px] items-center">
                 Alle
@@ -444,7 +444,7 @@ export default async function InternDashboardPage() {
             </div>
             {recentSkills.length === 0 ? (
               <p className="mb-0 text-[0.82rem] leading-relaxed text-[var(--color-text-muted)]">
-                Noch keine Skill-Einträge. Der Skillpool wächst mit jedem Beitrag.
+                Noch keine Einträge. Die Nachbarschaftshilfe wächst mit jedem Beitrag.
               </p>
             ) : (
               <ul className="divide-y divide-[var(--color-border)]">

@@ -180,7 +180,11 @@ the current working tree. It does not replace, update, or reinterpret the
 historical Neon migration evidence in sections 1–9; the historical test and
 verification numbers above remain in their original dated context.
 
-### Working-tree command evidence
+### Prior test-correction package command evidence (historical)
+
+The following table is retained unchanged from the earlier revision-bound
+test-correction package. The later homepage/terminology package evidence is
+recorded separately below and does not overwrite these historical numbers.
 
 Test-correction package re-run for `test/lib/publicProjects.test.ts` (the
 production sources and the parallel `MobileHome.tsx` centralization were already
@@ -210,6 +214,37 @@ scans** reported **0 violations**. The same pass found **no horizontal
 overflow**, **all images loaded**, and passing metadata, Steckbrief fact order,
 and navigation checks (`failures: []`).
 
+### Homepage/terminology package command evidence – 2026-12-03
+
+This package only changed `test/lib/publicProjects.test.ts`,
+`test/app/public-pages.test.ts`, and this report. It ran after the parallel
+terminology correction had finished. Exact results:
+
+| Command | Result |
+|---|---|
+| `npx vitest run test/lib/publicProjects.test.ts test/app/public-pages.test.ts` | **2 files / 42 tests passed** (0 failed). |
+| `npm test` | **30 files / 314 tests passed** (0 failed). |
+| `npx tsc --noEmit` | Pass; TypeScript clean (**exit 0**). |
+| `npx eslint test/lib/publicProjects.test.ts test/app/public-pages.test.ts` | Pass; ESLint clean (**exit 0**). |
+| `git diff --check` | Pass; no whitespace errors (**exit 0**). |
+
+The public-project tests now assert the approved Sheridan Steckbrief exactly,
+check that each project exposes exactly three distinct card facts led by
+`33`, `46`, and `55 Wohnungen`, and require the complete serialized Sheridan
+object to contain `33 Wohnungen` and `Osteopathiepraxis` while rejecting
+`32 Wohnungen`. The recursive source scan over `app/`, `components/`, and `lib/`
+now rejects only the outdated `32 Wohnungen`; `33 Wohnungen` is explicitly
+allowed.
+
+The public-page tests render the homepage from its React tree and assert the
+approved hero copy, the `Aktuell im Quartier`, `Was in unserer Nachbarschaft
+passiert.`, `Alles Wichtige für unseren gemeinsamen Alltag.`, and `Drei
+Wohnprojekte – eine Nachbarschaft.` headings, the six everyday labels in order,
+the portal terminology (`Bewohnerportal`, and `Mein Quartier öffnen` when
+logged in), the absence of visible `Skills`/`Skillpool` wording, and a footer
+without `Projekt-Admin`. These checks use rendered text and structure only and
+do not assert Tailwind classes or technical route slugs.
+
 ### Intermittent existing auth tamper-test flake
 
 The full unit suite is **not deterministically green** in this working tree.
@@ -224,26 +259,36 @@ This is an existing auth test-harness flake / security-test-hardening risk that
 is outside the public redesign/UI package. It was not weakened, skipped, or
 hidden, and no product code was changed to mask it. The green suite results above
 must therefore be read together with this observed intermittency, not as a claim
-of a deterministically green suite.
+of a deterministically green suite. The later homepage/terminology package
+completed a single full run with **30 files / 314 tests passed**; that result is
+recorded above and does not retroactively change the historical flake note.
 
 ### Sheridan content decision
 
-The disputed Sheridan dwelling count is no longer published. The exact
-Steckbrief is Umfang `3 Häuser`, Bauweise `Holzbau über einer Tiefgarage`,
-Gemeinschaft `5 Gemeinschaftsorte · 1 Praxis`, Status
-`Realisierung 2021–2024`. The regression test now serializes the complete
-Sheridan `PublicProject` object, so `title`, `eyebrow`, `address`,
-`portraitHeading`, `website`, `cta`, and every other public field are covered
-automatically instead of a hand-picked subset. It asserts that neither
-`32 Wohnungen` nor `33 Wohnungen` appears anywhere in that serialized project.
+**Updated per user approval:** the public Sheridan content now states
+`33 Wohnungen` and names the `Osteopathiepraxis` as the project's practice. This
+explicitly supersedes the earlier neutralization decision that withheld both
+`32` and `33`; `33 Wohnungen` is approved public content, not a forbidden value.
+
+The exact Steckbrief is Umfang `3 Häuser · 33 Wohnungen`, Bauweise `Holzbau über
+einer Tiefgarage`, Gemeinschaft `5 Gemeinschaftsorte · 1 Osteopathiepraxis`,
+Status `Realisierung 2021–2024`. The project cards lead with `33 Wohnungen`
+(Sheridan Park & Junia), `46 Wohnungen` (wagnisSHARE), and `55 Wohnungen`
+(WOGENAU), each with exactly three distinct card facts.
+
+The regression test serializes the complete Sheridan `PublicProject` object, so
+`title`, `eyebrow`, `address`, `portraitHeading`, `website`, `cta`, and every
+other public field are covered automatically instead of a hand-picked subset.
+It asserts that `33 Wohnungen` and `Osteopathiepraxis` are present and that
+`32 Wohnungen` is absent anywhere in that serialized project.
 
 A separate recursive source-surface test scans every `.ts`/`.tsx` file under
-`app/` and `components/` (ignoring test and build directories) for the same two
-exact strings, which also covers `components/MobileHome.tsx`. An additional
-check verifies that `MobileHome` consumes the central `@/lib/publicProjects` and
-`@/lib/projectAssets` modules and contains no legacy local project image
-directories (`/images/SheridanParkUndJunia/`, `/images/Wagnis/`,
-`/images/Wogenau/`) or stale dwelling counts.
+`app/`, `components/`, and `lib/` (ignoring test and build directories) and
+rejects only the exact outdated string `32 Wohnungen`. It does not ban
+`33 Wohnungen`. An additional check verifies that `MobileHome` consumes the
+central `@/lib/publicProjects` and `@/lib/projectAssets` modules and contains no
+legacy local project image directories (`/images/SheridanParkUndJunia/`,
+`/images/Wagnis/`, `/images/Wogenau/`) or the outdated `32 Wohnungen` count.
 
 Full console output was captured in the execution context. This report records
 the reproducible commands and results; no sensitive logs are committed.

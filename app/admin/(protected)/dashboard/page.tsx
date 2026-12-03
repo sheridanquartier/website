@@ -71,8 +71,8 @@ export default async function AdminDashboardPage() {
           Hallo, {roleName}
         </h1>
         <p className="mb-0 max-w-[56ch] text-[0.85rem] leading-relaxed text-[var(--color-text-muted)]">
-          Verwalten Sie die Bereiche Ihrer Gemeinschaft. Alle Änderungen wirken sich direkt auf den
-          Bewohnerbereich aus.
+          Verwalten Sie die Bereiche Ihrer Gemeinschaft. Alle Änderungen wirken sich direkt im
+          Bewohnerportal aus.
         </p>
       </section>
 

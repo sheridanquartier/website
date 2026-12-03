@@ -21,7 +21,7 @@ interface InternalNavItem {
 export const internalNavItems: InternalNavItem[] = [
   { href: '/intern/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/intern/schwarzes-brett', label: 'Schwarzes Brett', icon: ClipboardList },
-  { href: '/intern/skills', label: 'Skills', icon: Lightbulb },
+  { href: '/intern/skills', label: 'Nachbarschaftshilfe', icon: Lightbulb },
   { href: '/intern/verleihpool', label: 'Verleihpool', icon: Package },
   { href: '/intern/kalender', label: 'Kalender', icon: CalendarDays },
   { href: '/intern/raumbuchungen', label: 'Räume', icon: DoorOpen },
@@ -41,7 +41,7 @@ export default function InternalBottomNav() {
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-[70] border-t border-[var(--color-border)] bg-[var(--color-bg)]/96 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
-      aria-label="Bereiche im Bewohnerbereich"
+      aria-label="Mein Quartier – Bereiche"
     >
       <ul className="mx-auto grid max-w-[34rem] grid-cols-6">
         {internalNavItems.map((item) => {

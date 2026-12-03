@@ -3,8 +3,8 @@ import InternalShell from './_components/InternalShell'
 
 export const metadata: Metadata = {
   title: {
-    default: 'Bewohnerbereich',
-    template: '%s · Bewohnerbereich · Sheridan Quartier',
+    default: 'Mein Quartier',
+    template: '%s · Mein Quartier · Sheridan Quartier',
   },
   robots: {
     index: false,

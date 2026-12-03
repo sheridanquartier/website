@@ -23,10 +23,10 @@ interface MobileHomeProps {
 }
 
 const quickLinks = [
-  { href: '/quartier', label: 'Karte', icon: 'map' as const, tone: 'sage' },
-  { href: '/neuigkeiten', label: 'Aktuell', icon: 'news' as const, tone: 'clay' },
-  { href: '#projekte', label: 'Projekte', icon: 'projects' as const, tone: 'sand' },
-  { href: '/login', label: 'Intern', icon: 'lock' as const, tone: 'forest' },
+  { href: '/quartier', label: 'Karte', icon: 'map' as const, tone: 'sage', internal: false },
+  { href: '/neuigkeiten', label: 'Aktuell', icon: 'news' as const, tone: 'clay', internal: false },
+  { href: '#projekte', label: 'Projekte', icon: 'projects' as const, tone: 'sand', internal: false },
+  { href: '/login', label: 'Portal', icon: 'lock' as const, tone: 'forest', internal: true },
 ]
 
 export default function MobileHome({ posts, isLoggedIn }: MobileHomeProps) {
@@ -49,7 +49,7 @@ export default function MobileHome({ posts, isLoggedIn }: MobileHomeProps) {
           </div>
           <span className="mb-1 inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium text-[var(--app-ios-muted)]">
             <span className="h-2 w-2 rounded-full bg-[#34c759]" />
-            3 Häuser
+            3 Wohnprojekte
           </span>
         </div>
 
@@ -85,7 +85,7 @@ export default function MobileHome({ posts, isLoggedIn }: MobileHomeProps) {
           {quickLinks.map((item) => (
             <Link
               key={item.label}
-              href={item.label === 'Intern' ? internalHref : item.href}
+              href={item.internal ? internalHref : item.href}
               className={`app-quick-action app-quick-${item.tone}`}
             >
               <span className="app-quick-icon">
@@ -224,10 +224,10 @@ export default function MobileHome({ posts, isLoggedIn }: MobileHomeProps) {
           Organisieren, teilen, füreinander da sein.
         </h2>
         <p className="mb-5 text-[14px] leading-[1.65] text-[var(--app-ios-muted)]">
-          Gemeinschaftsflächen, Termine, Schwarzes Brett, Verleihpool und Skillpool liegen im internen Bereich direkt beieinander.
+          Gemeinschaftsflächen, Termine, Schwarzes Brett, Verleihpool und Nachbarschaftshilfe liegen im internen Bereich direkt beieinander.
         </p>
         <Link href={internalHref} className="flex min-h-[50px] items-center justify-between rounded-[14px] bg-[var(--app-ios-accent)] px-4 text-[14px] font-semibold text-white">
-          <span>{isLoggedIn ? 'Mein Quartier öffnen' : 'Intern anmelden'}</span>
+          <span>{isLoggedIn ? 'Mein Quartier öffnen' : 'Zum Bewohnerportal'}</span>
           <AppIcon name="arrow" className="h-5 w-5" />
         </Link>
       </section>
@@ -236,8 +236,6 @@ export default function MobileHome({ posts, isLoggedIn }: MobileHomeProps) {
         <Link href="/impressum">Impressum</Link>
         <span className="h-1 w-1 rounded-full bg-[#aab2ad]" />
         <Link href="/datenschutz">Datenschutz</Link>
-        <span className="h-1 w-1 rounded-full bg-[#aab2ad]" />
-        <Link href="/admin/login">Admin</Link>
       </div>
     </div>
   )

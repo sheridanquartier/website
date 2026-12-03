@@ -24,7 +24,7 @@ export default function LoginPage() {
 
       if (!response.ok) {
         const data = await response.json()
-        setError(data.error || 'Login fehlgeschlagen')
+        setError(data.error || 'Anmeldung fehlgeschlagen')
         setLoading(false)
         return
       }
@@ -32,7 +32,7 @@ export default function LoginPage() {
       // Vollständiger Reload, damit die serverseitige Navigation aktualisiert wird.
       window.location.href = '/intern/dashboard'
     } catch {
-      setError('Verbindungsfehler. Bitte versuchen Sie es erneut.')
+      setError('Verbindungsfehler. Bitte versuche es erneut.')
       setLoading(false)
     }
   }
@@ -44,7 +44,7 @@ export default function LoginPage() {
           <Eyebrow className="mb-5">Bewohnerportal</Eyebrow>
           <h1 className="max-w-[12ch]">Willkommen zurück.</h1>
           <p className="mt-4 max-w-[46ch] text-[1rem] leading-relaxed text-[var(--color-text-muted)]">
-            Mit dem gemeinsamen Passwort gelangst du zu Schwarzem Brett, Skills, Verleihpool,
+            Mit dem gemeinsamen Passwort gelangst du zu Schwarzem Brett, Nachbarschaftshilfe, Verleihpool,
             Kalender und Raumbuchungen.
           </p>
           <p className="mb-0 mt-4 max-w-[46ch] text-[0.9rem] leading-relaxed text-[var(--color-text-muted)]">

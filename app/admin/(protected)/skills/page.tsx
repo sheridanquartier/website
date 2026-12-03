@@ -169,8 +169,8 @@ export default function AdminSkillsPage() {
   }
 
   const typeLabels: Record<string, string> = {
-    'skill-angebot': 'Skill-Angebot',
-    'skill-gesuch': 'Skill-Gesuch',
+    'skill-angebot': 'Angebot',
+    'skill-gesuch': 'Gesuch',
   }
 
   const typeStyles: Record<string, string> = {
@@ -183,14 +183,14 @@ export default function AdminSkillsPage() {
       <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5">
         <p className="app-kicker">Moderation</p>
         <h1 className="mb-1.5 text-[1.5rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.8rem]">
-          Skills verwalten
+          Nachbarschaftshilfe verwalten
         </h1>
         <p className="mb-0 max-w-[52rem] text-[0.85rem] leading-relaxed text-[var(--color-text-muted)]">
-          Skill-Einträge Ihrer Community bearbeiten und löschen.
+          Einträge der Nachbarschaftshilfe Ihrer Community bearbeiten und löschen.
         </p>
       </section>
 
-      <section className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5 sm:p-4" aria-label="Skills filtern">
+      <section className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5 sm:p-4" aria-label="Nachbarschaftshilfe filtern">
         <div className={`grid grid-cols-1 gap-3 ${isSuperadmin ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
           <div>
             <label htmlFor="admin-skill-type-filter" className="mb-1.5 block text-[0.75rem] font-semibold">
@@ -198,8 +198,8 @@ export default function AdminSkillsPage() {
             </label>
             <select id="admin-skill-type-filter" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="input">
               <option value="alle">Alle</option>
-              <option value="skill-angebot">Skill-Angebote</option>
-              <option value="skill-gesuch">Skill-Gesuche</option>
+              <option value="skill-angebot">Angebote</option>
+              <option value="skill-gesuch">Gesuche</option>
             </select>
           </div>
           {isSuperadmin && (
@@ -233,7 +233,7 @@ export default function AdminSkillsPage() {
           </span>
           <h2 className="mb-1.5 text-[1.15rem] leading-tight">Keine Einträge gefunden</h2>
           <p className="mb-0 text-[0.82rem] text-[var(--color-text-muted)]">
-            Für diese Auswahl gibt es aktuell keine Skill-Einträge.
+            Für diese Auswahl gibt es aktuell keine Einträge der Nachbarschaftshilfe.
           </p>
         </div>
       ) : (
@@ -283,7 +283,7 @@ export default function AdminSkillsPage() {
         </ul>
       )}
 
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Skill bearbeiten" size="lg">
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Eintrag bearbeiten" size="lg">
         <form onSubmit={handleSave} className="space-y-4">
           <div>
             <label htmlFor="admin-skill-title" className="mb-1.5 block text-[0.78rem] font-semibold">Titel *</label>
@@ -296,8 +296,8 @@ export default function AdminSkillsPage() {
           <div>
             <label htmlFor="admin-skill-type" className="mb-1.5 block text-[0.78rem] font-semibold">Art *</label>
             <select id="admin-skill-type" value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value as Skill['type'] })} className="input">
-              <option value="skill-angebot">Skill-Angebot</option>
-              <option value="skill-gesuch">Skill-Gesuch</option>
+              <option value="skill-angebot">Angebot</option>
+              <option value="skill-gesuch">Gesuch</option>
             </select>
           </div>
           {formData.type === 'skill-angebot' && (
