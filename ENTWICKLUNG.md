@@ -319,7 +319,7 @@ npm run test:e2e
 `db:migrate`, `test:neon-db` und `test:e2e` immer gegen den isolierten Branch
 `migration-test` ausführen. Der DB-Smoke-Test ist opt-in und darf niemals gegen
 die Produktion laufen. Aktueller Stand der unabhängigen Lead-Checks: `npm test`
-mit **28 Dateien / 270 Tests**, TypeScript und Lint sauber,
+mit **29 Dateien / 281 Tests**, TypeScript und Lint sauber,
 Produktionsabhängigkeiten ohne bekannte Schwachstellen, Build mit Next.js 16.4.6
 und **38 Seiten**, Playwright **48 bestanden / 1 bewusster Skip** für persistente
 Admin-Zugangsdaten, separater autorisierter Admin-Lauf **3/3** und Axe ohne

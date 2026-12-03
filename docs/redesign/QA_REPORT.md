@@ -80,7 +80,7 @@ Latest independent lead checks:
 
 | Command | Result |
 |---|---|
-| `npm test` | **28 files / 270 tests passed**. |
+| `npm test` | **29 files / 281 tests passed**. |
 | `npx tsc --noEmit` | Pass; TypeScript clean. |
 | `npm run lint` | Pass; ESLint clean. |
 | `npm audit --omit=dev` | Production dependencies: **0 vulnerabilities**. |

@@ -358,8 +358,8 @@ npm run test:e2e
 
 Verifizierter Projektstand zum Zeitpunkt dieser Anleitung:
 
-- 28 Testdateien
-- 270 Unit- und Regressionstests
+- 29 Testdateien
+- 281 Unit- und Regressionstests
 - 38 Build-Routen
 - 0 bekannte Produktionsabhängigkeits-Schwachstellen
 - 0 Axe-Verstöße auf Startseite, Login und Dashboard

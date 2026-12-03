@@ -193,14 +193,23 @@ npm run test:e2e                 # Playwright-End-to-End-Tests
 die Produktion laufen.
 
 Aktueller integrierter Stand der unabhängigen Lead-Checks: `npm test` mit
-**28 Dateien / 270 Tests**, TypeScript und Lint sauber, Produktionsabhängigkeiten
+**29 Dateien / 281 Tests**, TypeScript und Lint sauber, Produktionsabhängigkeiten
 ohne bekannte Schwachstellen, Build mit **38 Seiten**, Playwright **48 bestanden /
 1 bewusster Skip** für persistente Admin-Zugangsdaten, separater autorisierter
 Admin-Lauf **3/3** und Axe ohne Verstöße.
 
 Der Build ist ohne echte Remote-Dienste möglich, weil Servermodule ihre
-Umgebung erst zur Laufzeit validieren. Für echte Upload-, Auth- und DB-Flows
-werden die Neon-Werte in `.env.local` benötigt.
+Umgebung erst zur Laufzeit validieren. Der PostgreSQL-Pool wird erst beim ersten
+tatsächlichen `query()`/`withTransaction()`-Aufruf erzeugt; der Import einer API-
+Route oder eines Repositories benötigt kein `DATABASE_URL`. Für echte Upload-,
+Auth- und DB-Flows werden die Neon-Werte in `.env.local` benötigt.
+
+> **Wichtig:** Ein erfolgreicher Build ohne `DATABASE_URL` ist **kein**
+> funktionierendes Deployment. In Vercel müssen `DATABASE_URL` und die übrigen
+> Neon-Variablen für die Umgebungen **Preview und Production** getrennt gesetzt
+> und geprüft werden. Fehlt `DATABASE_URL` zur Laufzeit, schlagen
+> datenbankgestützte Routen bewusst mit der generischen Meldung
+> `DATABASE_URL ist nicht konfiguriert.` fehl.
 
 ## Deployment auf Vercel
 

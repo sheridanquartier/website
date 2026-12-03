@@ -47,6 +47,19 @@ Required by the application:
 
 No Supabase variables are part of the runtime configuration.
 
+### Build-time versus runtime environment scope
+
+The PostgreSQL pool is created lazily on the first actual `query()` or
+`withTransaction()` call. Importing routes or repositories therefore does not
+require `DATABASE_URL`, and a Vercel build can succeed without it.
+
+That build success is **not** a functioning deployment. Set `DATABASE_URL` and
+the related Neon server variables (`DATABASE_URL_UNPOOLED` where migrations are
+run, plus the Neon Auth and storage values) separately for the Vercel **Preview**
+and **Production** environments. Without `DATABASE_URL` at runtime, database
+operations fail closed with the generic `DATABASE_URL ist nicht konfiguriert.`
+error; Preview and Production must each be configured and smoke-tested.
+
 ### Client-IP trust for rate limiting
 
 Vercel overwrites `x-forwarded-for` at its edge, so rate limiting uses
@@ -121,7 +134,7 @@ npm run build
 npm audit --omit=dev
 ```
 
-Latest independent lead checks: `npm test` passes with **28 files / 270 tests**,
+Latest independent lead checks: `npm test` passes with **29 files / 281 tests**,
 TypeScript and lint are clean, production dependencies report **0
 vulnerabilities**, and the Next.js **16.4.6** build succeeds with **38 pages**. The
 build emits a `pg` future SSL-mode configuration warning; current behavior is

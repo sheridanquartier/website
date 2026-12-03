@@ -16,7 +16,18 @@ const globalForDb = globalThis as typeof globalThis & {
   __quartierDbPool?: Pool
 }
 
-function createPool(): Pool {
+/**
+ * Resolve the shared pool, constructing and attaching it only on the first
+ * actual database operation. Importing this module must never require
+ * `DATABASE_URL` or open a connection, so server routes can be collected during
+ * builds without runtime secrets.
+ */
+function getPool(): Pool {
+  const existingPool = globalForDb.__quartierDbPool
+  if (existingPool) {
+    return existingPool
+  }
+
   const connectionString = process.env.DATABASE_URL
 
   if (!connectionString) {
@@ -54,8 +65,6 @@ function createPool(): Pool {
   return pool
 }
 
-const pool = globalForDb.__quartierDbPool ?? createPool()
-
 /**
  * Run a parameterized query against the pooled server connection.
  */
@@ -63,7 +72,7 @@ export async function query<T extends QueryResultRow = QueryResultRow>(
   text: string,
   params: unknown[] = [],
 ): Promise<QueryResult<T>> {
-  return pool.query<T>(text, params)
+  return getPool().query<T>(text, params)
 }
 
 /**
@@ -73,7 +82,7 @@ export async function query<T extends QueryResultRow = QueryResultRow>(
 export async function withTransaction<T>(
   callback: (client: PoolClient) => Promise<T>,
 ): Promise<T> {
-  const client = await pool.connect()
+  const client = await getPool().connect()
 
   try {
     await client.query('BEGIN')
