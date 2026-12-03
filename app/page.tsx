@@ -12,6 +12,7 @@ import Eyebrow from '@/components/ui/Eyebrow'
 import ButtonLink from '@/components/ui/ButtonLink'
 import ProjectTag from '@/components/ui/ProjectTag'
 import QuartierMap from '@/components/QuartierMap'
+import AssetLabel from '@/components/ui/AssetLabel'
 import { projectAssets } from '@/lib/projectAssets'
 import { publicProjects } from '@/lib/publicProjects'
 import { formatDate } from '@/lib/utils/dateFormat'
@@ -120,6 +121,7 @@ export default async function HomePage() {
                     className="object-cover"
                     loading="eager"
                   />
+                  <AssetLabel label={hero.label} compact />
                 </div>
               )
             })}
@@ -319,6 +321,7 @@ export default async function HomePage() {
                         sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                         className="object-cover"
                       />
+                      <AssetLabel label={assets.card.label} />
                     </div>
                     <div className="flex flex-1 flex-col p-6">
                       <ProjectTag community={project.key} />

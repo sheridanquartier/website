@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import Container from '@/components/ui/Container'
 import Eyebrow from '@/components/ui/Eyebrow'
+import AssetLabel from '@/components/ui/AssetLabel'
 import { projectAssets } from '@/lib/projectAssets'
 import { publicProjects } from '@/lib/publicProjects'
 
@@ -45,6 +46,7 @@ export default function ProjektePage() {
                       className="object-cover"
                       loading="eager"
                     />
+                    <AssetLabel label={assets.card.label} />
                   </div>
                   <div className="flex flex-1 flex-col p-6">
                     <h2 className="mb-3 text-[1.35rem]">{project.title}</h2>

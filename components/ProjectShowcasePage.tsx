@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Container from '@/components/ui/Container'
 import Eyebrow from '@/components/ui/Eyebrow'
 import ButtonLink from '@/components/ui/ButtonLink'
+import AssetLabel from '@/components/ui/AssetLabel'
 import type { ProjectImage } from '@/lib/projectAssets'
 import type { PublicProject } from '@/lib/publicProjects'
 
@@ -68,6 +69,7 @@ export default function ProjectShowcasePage({
               className="object-cover"
               priority
             />
+            <AssetLabel label={heroImage.label} />
           </div>
         </Container>
       </section>

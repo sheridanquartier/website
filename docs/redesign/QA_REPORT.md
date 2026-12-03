@@ -292,3 +292,120 @@ legacy local project image directories (`/images/SheridanParkUndJunia/`,
 
 Full console output was captured in the execution context. This report records
 the reproducible commands and results; no sensitive logs are committed.
+
+## 11. WOGENAU visualisation verification – 2026-12-03
+
+This section is a separate, revision-bound verification of the approved WOGENAU
+visualisation asset and its delivered file fingerprint. It does not replace or
+reinterpret the evidence in sections 1–10; those historical numbers remain in
+their original dated context.
+
+### Scope and dependency change
+
+- Only the test-layer and dependency-metadata files were touched for this
+  verification: `test/lib/projectAssets.test.ts`, `package.json`,
+  `package-lock.json`, and this report. No product code, asset manifest, or
+  binary/asset file was modified.
+- A later badge-visibility package touched only
+  `test/app/public-pages.test.ts`,
+  `test/components/image-render-contract.test.ts`, and this report. No product,
+  asset-manifest, package, or binary/asset file was modified for that package.
+- `sharp` is now an explicit dev dependency (`"sharp": "^0.35.6"`). It resolves
+  to the already-present, compatible `sharp@0.35.6` that Next.js previously
+  pulled in transitively. No other package version was changed. The lockfile
+  diff only adds the root devDependency entry and marks the existing `sharp`
+  and `@img/colour` entries `devOptional` instead of `optional`.
+
+### Sharp decoder test
+
+`test/lib/projectAssets.test.ts` now decodes exactly
+`/images/redesign/wogenau/wogenau-visualisierung-ansicht.avif` with `sharp` and
+asserts the delivered fingerprint:
+
+- SHA-256 exactly
+  `25ef8b12214ffa64eaa267b3beb21520555be0e2dac2339a251e4ba1274501b1`.
+- File size exactly **441182 bytes**, additionally checked to stay within
+  **500 KiB** (`<= 512000` bytes).
+- `sharp().metadata()` format matches the AVIF/HEIF container the library
+  actually reports (robust regex `^(heif|avif)$`; this build reports `heif`).
+- Width **1920**, height **1280**, colour space **`srgb`**, `hasAlpha` **false**.
+- `sharp().stats().isOpaque` is **true** (fully opaque).
+
+The general asset-manifest tests were **not** left unchanged. They were
+updated for mixed image types, for the hero/gallery separation (the WOGENAU
+rendered hero is labelled but excluded from the photo-only gallery), and for
+the exact WOGENAU asset rules (one unique rendered visualisation plus the six
+approved gallery photos). They were also extended with the `sharp` decoding
+invariants above.
+
+### Command evidence (WOGENAU visualisation package, prior revision)
+
+These counts were recorded before the badge-visibility tests below were added.
+They remain the evidence for the sharp decoder package only.
+
+| Command | Result |
+|---|---|
+| `npx vitest run test/lib/projectAssets.test.ts test/lib/publicProjects.test.ts test/app/public-pages.test.ts test/components/image-render-contract.test.ts` | **4 files / 65 tests passed** (0 failed). The pre-package targeted baseline was **64/64**; the new sharp decoder test adds the **+1** to 65. |
+| `npm test` | **30 files / 319 tests passed** (0 failed). |
+| `npx tsc --noEmit` | Pass; TypeScript clean (**exit 0**). |
+| `npx eslint test/lib/projectAssets.test.ts` | Pass; ESLint clean (**exit 0**). |
+| `npm run lint` | Pass; ESLint clean across the repository (**exit 0**). |
+| `git diff --check` | Pass; no whitespace errors (**exit 0**). |
+| `npx playwright test e2e/screenshots.spec.ts --grep "homepage @ 390px\|homepage @ 1440px\|/projekte/wogenau @ 390px\|/projekte/wogenau @ 1440px"` | **4 passed (10.4 s)** — homepage and `/projekte/wogenau`, each at 390 px and 1440 px. |
+
+The Playwright run captured these local QA artifacts:
+
+- `Bilder/qa-screenshots/home-390.png`
+- `Bilder/qa-screenshots/home-1440.png`
+- `Bilder/qa-screenshots/projekt-wogenau-390.png`
+- `Bilder/qa-screenshots/projekt-wogenau-1440.png`
+
+These screenshots are **gitignored QA artifacts and are not committed**.
+`Bilder/` is ignored via `.gitignore:41:Bilder/`, confirmed with
+`git check-ignore -v`.
+
+### Visual review
+
+The Lead's visual review confirmed correct framing/layout for the homepage and
+WOGENAU views at both 390 px and 1440 px.
+
+### Visible badge render tests and badge-package command evidence – 2026-12-03
+
+The badge package renders the actual page/component trees (with the existing
+`cookies`/blog-repository mocks) and additionally renders the collected
+`AssetLabel` elements with `renderToStaticMarkup`. It does not rely on
+source-string grep for the visible label.
+
+- Homepage: exactly two visible `Visualisierung` badges, one compact badge in
+  the hero triptych and one regular badge on the WOGENAU project card. The
+  other four `AssetLabel` slots (Sheridan/wagnis hero and card) stay unlabelled.
+- `/projekte`: exactly one regular `Visualisierung` badge on the WOGENAU card.
+- WOGENAU detail: exactly one `Visualisierung` badge on the hero. The gallery
+  renders no `AssetLabel`, contains no `asset.label`, and none of its six photos
+  is the rendered visualisation asset.
+- `MobileHome`: exactly one regular `Visualisierung` badge on the WOGENAU card.
+- `AssetLabel` emits no markup at all for unlabelled assets, so Sheridan and
+  wagnis never show an empty badge shell.
+
+The asserted badge text is tied to `projectAssets.wogenau.hero.label` and
+`projectAssets.wogenau.card.label` (both exactly `Visualisierung`). The tests
+expand the detail pages' returned `ProjectShowcasePage` element so the shared
+showcase component is rendered instead of only inspecting the page shell.
+
+| Command | Result |
+|---|---|
+| `npx vitest run test/app/public-pages.test.ts test/components/image-render-contract.test.ts` | **2 files / 25 tests passed** (0 failed). |
+| `npx vitest run test/lib/projectAssets.test.ts test/lib/publicProjects.test.ts test/app/public-pages.test.ts test/components/image-render-contract.test.ts` | **4 files / 72 tests passed** (0 failed). |
+| `npm test` | **30 files / 326 tests passed** (0 failed). |
+| `npx tsc --noEmit` | Pass; TypeScript clean (**exit 0**). |
+| `npx eslint test/app/public-pages.test.ts test/components/image-render-contract.test.ts` | Pass; ESLint clean (**exit 0**). |
+| `npm run lint` | Pass; ESLint clean across the repository (**exit 0**). |
+| `git diff --check` | Pass; no whitespace errors (**exit 0**). |
+| `npx playwright test e2e/screenshots.spec.ts --grep "homepage @ 390px\|homepage @ 1440px\|/projekte/wogenau @ 390px\|/projekte/wogenau @ 1440px"` | **4 passed (10.2 s)** — homepage and `/projekte/wogenau`, each at 390 px and 1440 px. Optional screenshot subset only; not a new badge-specific assertion. |
+
+No product, asset-manifest, package, or binary file was changed by this badge
+package; the full unit count increases from **319** to **326** through the new
+render/contract tests.
+
+No sensitive logs are committed; only the reproducible commands and results
+above are recorded.

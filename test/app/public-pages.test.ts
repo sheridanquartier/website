@@ -1,12 +1,21 @@
 import { isValidElement, type ReactElement, type ReactNode } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import Image from 'next/image'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import HomePage from '@/app/page'
+import ProjektePage from '@/app/projekte/page'
+import WogenauPage from '@/app/projekte/wogenau/page'
+import SheridanJuniaPage from '@/app/projekte/sheridan-junia/page'
+import WagnissharePage from '@/app/projekte/wagnisshare/page'
 import Footer from '@/components/Footer'
+import ProjectShowcasePage from '@/components/ProjectShowcasePage'
+import AssetLabel from '@/components/ui/AssetLabel'
 import NeuigkeitenPage from '@/app/neuigkeiten/page'
 import BlogPostPage, {
   generateMetadata,
 } from '@/app/neuigkeiten/[slug]/page'
+import { projectAssets, type ProjectImage, type ProjectKey } from '@/lib/projectAssets'
+import type { PublicProject } from '@/lib/publicProjects'
 import type { BlogPostRow } from '@/lib/db/types'
 
 const blogRepo = vi.hoisted(() => ({
@@ -56,6 +65,13 @@ function collectText(node: ReactNode): string {
 }
 
 type ImageElement = ReactElement<{ src?: string; unoptimized?: boolean }>
+type AssetLabelElement = ReactElement<{ label?: string; compact?: boolean }>
+
+interface ShowcasePageProps {
+  project: PublicProject
+  heroImage: ProjectImage
+  gallery: readonly ProjectImage[]
+}
 
 function collectImageElements(node: ReactNode, found: ImageElement[] = []): ImageElement[] {
   if (node === null || node === undefined || typeof node === 'boolean') {
@@ -81,6 +97,52 @@ function collectImageElements(node: ReactNode, found: ImageElement[] = []): Imag
   collectImageElements((node.props as { children?: ReactNode }).children, found)
 
   return found
+}
+
+function collectAssetLabelElements(
+  node: ReactNode,
+  found: AssetLabelElement[] = []
+): AssetLabelElement[] {
+  if (node === null || node === undefined || typeof node === 'boolean') {
+    return found
+  }
+
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      collectAssetLabelElements(child, found)
+    }
+
+    return found
+  }
+
+  if (!isValidElement(node)) {
+    return found
+  }
+
+  if (node.type === AssetLabel) {
+    found.push(node as AssetLabelElement)
+  }
+
+  collectAssetLabelElements((node.props as { children?: ReactNode }).children, found)
+
+  return found
+}
+
+function visibleAssetLabels(node: ReactNode): AssetLabelElement[] {
+  return collectAssetLabelElements(node).filter((element) => element.props.label)
+}
+
+/**
+ * Expands the `ProjectShowcasePage` element returned by a detail page so the
+ * shared showcase component is actually rendered in the test tree. The detail
+ * pages themselves only return the element with their project/assets props.
+ */
+function renderShowcasePage(pageElement: ReactElement): ReactNode {
+  if (!isValidElement(pageElement) || pageElement.type !== ProjectShowcasePage) {
+    throw new Error('expected the detail page to return a ProjectShowcasePage element')
+  }
+
+  return ProjectShowcasePage(pageElement.props as ShowcasePageProps)
 }
 
 function makeBlogRow(overrides: Partial<BlogPostRow> = {}): BlogPostRow {
@@ -304,4 +366,123 @@ describe('public content pages', () => {
     expect(images).toHaveLength(1)
     expect(images[0].props.unoptimized).toBe(true)
   })
+})
+
+describe('WOGENAU visualisation badge', () => {
+  afterEach(() => {
+    blogRepo.listPublishedBlogPosts.mockReset()
+    authCookies.verifyCookie.mockReset()
+    authCookies.verifyCookie.mockImplementation(async () => null)
+    nextHeaders.cookies.mockReset()
+    nextHeaders.cookies.mockImplementation(async () => ({
+      get: vi.fn((): unknown => undefined),
+    }))
+  })
+
+  it('renders the Visualisierung badge twice on the homepage: hero triptych and WOGENAU card', async () => {
+    blogRepo.listPublishedBlogPosts.mockResolvedValue([])
+
+    const tree = await HomePage()
+    const allLabels = collectAssetLabelElements(tree)
+    const visibleLabels = visibleAssetLabels(tree)
+
+    // The hero triptych and the project-card grid each mount one AssetLabel per
+    // project, so six slots exist but only the WOGENAU asset carries a label.
+    expect(allLabels).toHaveLength(6)
+    expect(allLabels.map((element) => element.props.label ?? null)).toEqual([
+      null,
+      null,
+      'Visualisierung',
+      null,
+      null,
+      'Visualisierung',
+    ])
+    expect(visibleLabels).toHaveLength(2)
+    expect(visibleLabels.map((element) => element.props.label)).toEqual([
+      'Visualisierung',
+      'Visualisierung',
+    ])
+
+    // Hero triptych uses the compact badge, the project card the regular badge.
+    expect(visibleLabels[0].props.compact).toBe(true)
+    expect(visibleLabels[1].props.compact).toBeFalsy()
+
+    // The visible text comes from the asset label, not from ad-hoc copy.
+    expect(projectAssets.wogenau.hero.label).toBe('Visualisierung')
+    expect(projectAssets.wogenau.card.label).toBe('Visualisierung')
+
+    const rendered = visibleLabels.map((element) => renderToStaticMarkup(element)).join('')
+    expect(rendered.match(/Visualisierung/g)).toHaveLength(2)
+  })
+
+  it('renders exactly one Visualisierung badge on the /projekte WOGENAU card', () => {
+    const tree = ProjektePage()
+    const allLabels = collectAssetLabelElements(tree)
+    const visibleLabels = visibleAssetLabels(tree)
+
+    expect(allLabels).toHaveLength(3)
+    expect(visibleLabels).toHaveLength(1)
+    expect(visibleLabels[0].props.label).toBe(projectAssets.wogenau.card.label)
+    expect(visibleLabels[0].props.compact).toBeFalsy()
+
+    // Sheridan and wagnis keep their unlabelled badge slots.
+    expect(
+      allLabels.filter((element) => element !== visibleLabels[0]).every(
+        (element) => element.props.label === undefined
+      )
+    ).toBe(true)
+
+    expect(renderToStaticMarkup(visibleLabels[0])).toContain('Visualisierung')
+  })
+
+  it('renders one Visualisierung badge on the WOGENAU detail hero and keeps the gallery photo-only', () => {
+    const tree = renderShowcasePage(WogenauPage())
+    const visibleLabels = visibleAssetLabels(tree)
+    const images = collectImageElements(tree)
+    const gallerySources = projectAssets.wogenau.gallery.map((image) => image.src)
+
+    expect(collectAssetLabelElements(tree)).toHaveLength(1)
+    expect(visibleLabels).toHaveLength(1)
+    expect(visibleLabels[0].props.label).toBe(projectAssets.wogenau.hero.label)
+    expect(renderToStaticMarkup(visibleLabels[0])).toContain('Visualisierung')
+
+    // The first image is the labelled hero; all remaining images are gallery
+    // photos and none of them is the rendered visualisation.
+    expect(images.slice(1).map((element) => element.props.src)).toEqual(gallerySources)
+    expect(images.slice(1).map((element) => element.props.src)).not.toContain(
+      projectAssets.wogenau.hero.src
+    )
+    expect(projectAssets.wogenau.gallery.every((image) => image.label === undefined)).toBe(true)
+    expect(
+      gallerySources.every(
+        (src) => !/visualisierung|rendering|prototyp/i.test(src)
+      )
+    ).toBe(true)
+  })
+
+  const unlabeledDetailPages: Array<[ProjectKey, () => ReactElement]> = [
+    ['sheridan-junia', SheridanJuniaPage],
+    ['wagnisshare', WagnissharePage],
+  ]
+
+  it.each(unlabeledDetailPages)(
+    '%s detail page renders no visualisation badge and keeps the gallery photo-only',
+    (key, Page) => {
+      const tree = renderShowcasePage(Page())
+      const visibleLabels = visibleAssetLabels(tree)
+      const images = collectImageElements(tree)
+      const gallerySources = projectAssets[key].gallery.map((image) => image.src)
+
+      expect(visibleLabels).toHaveLength(0)
+      expect(collectAssetLabelElements(tree).every((element) => !element.props.label)).toBe(true)
+      expect(projectAssets[key].hero.label).toBeUndefined()
+      expect(projectAssets[key].card.label).toBeUndefined()
+
+      expect(images.slice(1).map((element) => element.props.src)).toEqual(gallerySources)
+      expect(images.slice(1).map((element) => element.props.src)).not.toContain(
+        projectAssets.wogenau.hero.src
+      )
+      expect(projectAssets[key].gallery.every((image) => image.label === undefined)).toBe(true)
+    }
+  )
 })

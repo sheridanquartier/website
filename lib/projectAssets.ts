@@ -15,6 +15,8 @@ export type ProjectKey = 'sheridan-junia' | 'wagnisshare' | 'wogenau'
 export interface ProjectImage {
   src: string
   alt: string
+  /** Sichtbare Kennzeichnung, z. B. für Architekturvisualisierungen. */
+  label?: string
 }
 
 export interface ProjectAssetSet {
@@ -106,12 +108,14 @@ export const projectAssets: Record<ProjectKey, ProjectAssetSet> = {
   },
   wogenau: {
     hero: {
-      src: '/images/redesign/wogenau/wogenau-herbstansicht.avif',
-      alt: 'WOGENAU im Herbst: Wohngebäude mit rot-weiß gestreifter Fassade hinter Bäumen und einer Betonmauer',
+      src: '/images/redesign/wogenau/wogenau-visualisierung-ansicht.avif',
+      alt: 'Architekturvisualisierung von WOGENAU: viergeschossiger Holzbau mit begrüntem Vorplatz und gemeinschaftlichem Salon',
+      label: 'Visualisierung',
     },
     card: {
-      src: '/images/redesign/wogenau/wogenau-herbstansicht.avif',
-      alt: 'WOGENAU im Herbst: Wohngebäude mit rot-weiß gestreifter Fassade hinter Bäumen und einer Betonmauer',
+      src: '/images/redesign/wogenau/wogenau-visualisierung-ansicht.avif',
+      alt: 'Architekturvisualisierung von WOGENAU: viergeschossiger Holzbau mit begrüntem Vorplatz und gemeinschaftlichem Salon',
+      label: 'Visualisierung',
     },
     gallery: [
       {

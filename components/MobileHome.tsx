@@ -3,6 +3,7 @@ import Link from 'next/link'
 import AppIcon from '@/components/AppIcon'
 import CommunityBadge from '@/components/CommunityBadge'
 import { formatDate } from '@/lib/utils/dateFormat'
+import AssetLabel from '@/components/ui/AssetLabel'
 import type { CommunityId } from '@/lib/constants'
 import { projectAssets } from '@/lib/projectAssets'
 import { publicProjects } from '@/lib/publicProjects'
@@ -198,6 +199,7 @@ export default function MobileHome({ posts, isLoggedIn }: MobileHomeProps) {
               >
                 <Image src={card.src} alt={card.alt} fill sizes="78vw" className="object-cover" />
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(14,34,28,0.85)_100%)]" />
+                <AssetLabel label={card.label} />
                 <div className="absolute inset-x-0 bottom-0 p-5 text-white">
                   <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/[0.68]">
                     {project.cardFacts[0]}

@@ -64,6 +64,9 @@ const EXPECTED_WOGENAU_GALLERY_FILES = [
   'wogenau-balkon.avif',
 ] as const
 
+const WOGENAU_VISUALISATION_SRC =
+  '/images/redesign/wogenau/wogenau-visualisierung-ansicht.avif'
+
 const OBSOLETE_COMPLETION_CLAIM = 'Fertigstellung voraussichtlich Sommer 2026'
 
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url))
@@ -328,11 +331,17 @@ describe('public project catalogue', () => {
       const allSources = [assetSet.hero.src, assetSet.card.src, ...gallerySources]
 
       expect(assetSet.gallery).toHaveLength(EXPECTED_GALLERY_LENGTHS[key])
-      // Hero and card intentionally reuse one another, so the gallery must
-      // already contain that shared hero source exactly once.
+      // Hero and card intentionally reuse one another.
       expect(assetSet.card.src).toBe(assetSet.hero.src)
       expect(new Set(gallerySources).size).toBe(gallerySources.length)
-      expect(gallerySources).toContain(assetSet.hero.src)
+
+      // Sheridan and wagnis may reuse the hero inside the gallery. WOGENAU's
+      // gallery is current photography only and must not repeat the rendered hero.
+      if (key === 'wogenau') {
+        expect(gallerySources).not.toContain(assetSet.hero.src)
+      } else {
+        expect(gallerySources).toContain(assetSet.hero.src)
+      }
 
       for (const src of allSources) {
         expect(src.startsWith('/images/redesign/'), `${key} asset ${src}`).toBe(true)
@@ -341,7 +350,7 @@ describe('public project catalogue', () => {
     }
   )
 
-  it('gives WOGENAU exactly the six approved gallery files, counting hero and card only once', () => {
+  it('gives WOGENAU the six approved gallery photos plus the labelled visualisation, counting hero and card once', () => {
     const assetSet = projectAssets.wogenau
     const gallerySources = assetSet.gallery.map((image) => image.src)
     const expectedSources = EXPECTED_WOGENAU_GALLERY_FILES.map(
@@ -353,11 +362,23 @@ describe('public project catalogue', () => {
       ...gallerySources,
     ])
 
+    expect(assetSet.hero.src).toBe(WOGENAU_VISUALISATION_SRC)
+    expect(assetSet.card.src).toBe(WOGENAU_VISUALISATION_SRC)
+    expect(assetSet.card.alt).toBe(assetSet.hero.alt)
+    expect(assetSet.hero.alt).toContain('Architekturvisualisierung')
+    expect(assetSet.hero.alt).toContain('WOGENAU')
+
     expect(gallerySources).toHaveLength(expectedSources.length)
     expect(new Set(gallerySources).size).toBe(expectedSources.length)
     expect([...new Set(gallerySources)].sort()).toEqual([...expectedSources].sort())
-    expect(uniqueSetSources.size).toBe(expectedSources.length)
-    expect([...uniqueSetSources].sort()).toEqual([...expectedSources].sort())
+    expect(gallerySources).not.toContain(WOGENAU_VISUALISATION_SRC)
+
+    // Hero and card are the same visualisation, so the whole published set is
+    // the six current photos plus exactly one unique rendered asset.
+    expect(uniqueSetSources.size).toBe(expectedSources.length + 1)
+    expect([...uniqueSetSources].sort()).toEqual(
+      [WOGENAU_VISUALISATION_SRC, ...expectedSources].sort()
+    )
   })
 
   it('keeps every project fully populated for the shared showcase page', () => {

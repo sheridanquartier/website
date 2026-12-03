@@ -34,8 +34,10 @@ and delivered publicly.
 - Preserve the original aspect ratio.
 - Keep the legacy `public/images/` tree outside this manifest; it is not used by
   the public project pages.
-- WOGENAU current photography dominates; construction and visualisation files
-  remain local and are not mislabelled as current photography.
+- For WOGENAU, the published architectural visualisation is the primary hero and
+  card motif; the current BGG building photos remain the gallery. The
+  visualisation is labelled as architectural visualisation and is never presented
+  as current photography. Construction photos and drawings remain local.
 
 ## 3. Published derivatives
 
@@ -106,24 +108,44 @@ Group notes:
 
 ### 3.3 WOGENAU
 
-Source context: current photos derived from the BGG project page
-<https://www.bgg-arch.com/pages/projects_detail.php?pid=35>. The page lists six
-current photos numbered 41–46 and credits **Markus Lanz** for them. Each published
-local derivative has been individually matched to its BGG original in the
-`Wogenau` upload directory; the verified mapping is recorded per row below.
-Original URL base:
-`https://www.bgg-arch.com/includes/img/uploads_db/Wogenau/`
-(spaces in the filenames are URL-encoded as `%20`).
+WOGENAU combines two separately sourced and separately credited asset sets:
 
-Only current real building photography is published. Individual photos include
-move-in scenes (for example moving boxes), but the photography is not presented as
-evidence of actual occupancy. Construction photos and the architectural
-visualisation remain local. No drawing or plan was added: the six approved current
-photos already provide stronger, more accurate motifs than a drawing would.
+- **Architectural visualisation (primary hero, card and homepage):** the exact
+  Lattke Architekten visualisation published as
+  `wogenau/wogenau-visualisierung-ansicht.avif`. It is the WOGENAU hero and card
+  image and appears in the homepage triptych. It is always labelled as an
+  architectural visualisation.
+- **Current BGG building photography (gallery only):** six current photos from
+  the BGG project page <https://www.bgg-arch.com/pages/projects_detail.php?pid=35>.
+  The page lists them numbered 41–46 and credits **Markus Lanz** for them. Each
+  published local derivative has been individually matched to its BGG original in
+  the `Wogenau` upload directory; the verified mapping is recorded per row below.
+  Original URL base:
+  `https://www.bgg-arch.com/includes/img/uploads_db/Wogenau/`
+  (spaces in the filenames are URL-encoded as `%20`).
+
+#### 3.3.1 Published architectural visualisation (primary hero)
+
+The visualisation is a rendered image, not current photography. It was selected
+and expressly approved by the client on 2026-12-03 as the primary WOGENAU image.
+
+| Published derivative | Exact source URL | Creator / credit | Motif | Original dimensions | Derivative dimensions | File size | Intended use | Rights / approval |
+|---|---|---|---|---|---|---|---|---|
+| `wogenau/wogenau-visualisierung-ansicht.avif` | `https://www.lattkearchitekten.de/images/content/projects/baugenossenschaft-wogenau-augsburg/visualisierung-ansicht@3600x2400.jpg` | **BAYR GLATT GUIMARAES** (credit listed under `Visualisierungen` on the official Lattke project page) | Architectural visualisation: four-storey timber building with a planted forecourt and communal salon | 3600 × 2400 | 1920 × 1280 | 441,182 bytes (≈431 KiB) | Hero, card, homepage triptych | Vom Auftraggeber am 2026-12-03 ausdrücklich zur Verwendung freigegeben / Approved |
+
+Official project page:
+<https://www.lattkearchitekten.de/projekte/baugenossenschaft-wogenau-augsburg.php>
+The page lists the credit **BAYR GLATT GUIMARAES** under `Visualisierungen`.
+
+#### 3.3.2 Current BGG building photography (gallery only)
+
+Individual photos include move-in scenes (for example moving boxes), but the
+photography is not presented as evidence of actual occupancy. The six photos below
+form the complete WOGENAU gallery; the visualisation is not repeated there.
 
 | Published derivative | BGG original file (verified) | Photographer | Motif | Original dimensions | Derivative dimensions | Intended use | Rights / approval |
 |---|---|---|---|---|---|---|---|
-| `wogenau/wogenau-herbstansicht.avif` | `WOGENAU_7194-Pano_261101(C)ML Kopie.jpg` | Markus Lanz | Residential building with red-and-white striped facade behind autumn trees and a concrete wall | 2953 × 2362 | 1920 × 1535 | Hero, card, gallery | Vom Auftraggeber am 2026-12-03 zur Verwendung freigegeben / Approved |
+| `wogenau/wogenau-herbstansicht.avif` | `WOGENAU_7194-Pano_261101(C)ML Kopie.jpg` | Markus Lanz | Residential building with red-and-white striped facade behind autumn trees and a concrete wall | 2953 × 2362 | 1920 × 1535 | Gallery | Vom Auftraggeber am 2026-12-03 zur Verwendung freigegeben / Approved |
 | `wogenau/wogenau-fassade-eingang.avif` | `WOGENAU_6820-Pano_261101(C)ML Kopie.jpg` | Markus Lanz | Entrance area with red-and-white striped facade and moving boxes on the forecourt | 2362 × 2953 | 1279 × 1600 | Gallery | Vom Auftraggeber am 2026-12-03 zur Verwendung freigegeben / Approved |
 | `wogenau/wogenau-innenhof-treppen.avif` | `WOGENAU_6901-6886-98-94-97_Pano_261101(C)ML Kopie.jpg` | Markus Lanz | Courtyard with open stairs, metal railings and red apartment doors | 2953 × 2531 | 1600 × 1371 | Gallery | Vom Auftraggeber am 2026-12-03 zur Verwendung freigegeben / Approved |
 | `wogenau/wogenau-treppenhaus.avif` | `WOGENAU_7004-Pano_261101(C)ML Kopie.jpg` | Markus Lanz | Stairwell with pale walls, timber flooring and white railings | 2362 × 2953 | 1279 × 1600 | Gallery | Vom Auftraggeber am 2026-12-03 zur Verwendung freigegeben / Approved |
@@ -153,13 +175,16 @@ Group notes:
   published local derivatives are individually matched to those BGG originals and
   credited to Markus Lanz; see the verified mapping in the table above.
 - Current photos are recent building photography, partly with move-in scenes. They
-  are not evidence of actual occupancy, not presented as the visualisation, and
-  the visualisation is not presented as the current state.
-  No drawing was added because the six approved current photos already deliver
-  better motifs.
+  are not evidence of actual occupancy. They are clearly separated from the
+  architectural visualisation: the visualisation is the primary hero and card
+  motif, while the six current photos form the gallery. The visualisation is never
+  presented as the current built state.
+- The visualisation is no longer withheld. It is published as
+  `wogenau/wogenau-visualisierung-ansicht.avif` with the credit
+  **BAYR GLATT GUIMARAES** and is the new WOGENAU hero and card image.
 - `wogenau/wogenau-herbstansicht.avif` (BGG original
-  `WOGENAU_7194-Pano_261101(C)ML Kopie.jpg`) is the strongest horizontal current
-  photo and is used as the WOGENAU hero and card image.
+  `WOGENAU_7194-Pano_261101(C)ML Kopie.jpg`) remains one of the six current
+  gallery photos but is no longer used as the WOGENAU hero or card image.
 
 ## 4. Local-only originals (not published)
 
@@ -172,7 +197,10 @@ derivative:
 | `wagnisshare/dsc3592-b.jpg` | Lower-resolution variant of `dsc3592-a`; the better original is published. |
 | `wogenau/baustelle-14.jpeg` | Construction-progress photo; not needed while current photography dominates. |
 | `wogenau/baustelle-17.jpeg` | Construction-progress photo; not needed while current photography dominates. |
-| `wogenau/visualisierung.jpg` | Architectural visualisation; not published to avoid any risk of mislabelling it as current photography. |
+
+`wogenau/visualisierung.jpg` is an older local visualisation source (4500 × 3000)
+and is not itself published. The published derivative in section 3.3.1 is
+generated from the exact Lattke source URL, not from this older local file.
 
 ## 5. Known WOGENAU source URLs
 
@@ -188,8 +216,9 @@ The BGG project page lists six current photos numbered 41–46 and credits
 **Markus Lanz** for all of them. Each published local derivative is individually
 mapped to its BGG original below. The base URL is
 `https://www.bgg-arch.com/includes/img/uploads_db/Wogenau/`; spaces in the
-filenames are URL-encoded as `%20`. No checksum is asserted because none was
-collected.
+filenames are URL-encoded as `%20`. No checksum is asserted for the BGG photos
+because none was collected for them. The SHA-256 checksums of the published
+visualisation source and derivative are recorded below.
 
 ```text
 wogenau-fassade-eingang.avif    <- WOGENAU_6820-Pano_261101(C)ML%20Kopie.jpg
@@ -206,12 +235,34 @@ For example, the verified URL for the first row is:
 https://www.bgg-arch.com/includes/img/uploads_db/Wogenau/WOGENAU_6820-Pano_261101(C)ML%20Kopie.jpg
 ```
 
-No drawing or plan is added to the published set. The six approved current
-photos already provide better, more accurate motifs than a drawing would.
+### 5.1 WOGENAU architectural visualisation
+
+Exact source URL:
+`https://www.lattkearchitekten.de/images/content/projects/baugenossenschaft-wogenau-augsburg/visualisierung-ansicht@3600x2400.jpg`
+
+Official project page:
+<https://www.lattkearchitekten.de/projekte/baugenossenschaft-wogenau-augsburg.php>
+
+- Creator / credit: **BAYR GLATT GUIMARAES** (listed under `Visualisierungen`)
+- Original dimensions: 3600 × 2400
+- Source MIME type: `image/jpeg`
+- Source SHA-256:
+  `9e112aa122bbca85d25d0cea85d68b28903537b1dda1d9da776038ecfacb5d91`
+- Published derivative: `wogenau/wogenau-visualisierung-ansicht.avif`
+- Derivative dimensions: 1920 × 1280
+- Derivative file size: 441,182 bytes (≈431 KiB)
+- Derivative SHA-256:
+  `25ef8b12214ffa64eaa267b3beb21520555be0e2dac2339a251e4ba1274501b1`
+- Client approval: 2026-12-03, express approval to use this image as the primary
+  WOGENAU visualisation.
+
+Unlike the six current BGG photos, the visualisation is a rendered image and is
+always labelled as such. It is used for the hero, card and homepage triptych; the
+six current photos remain the gallery. No drawing or plan is published.
 
 ## 6. Derivative generation
 
-Derivatives were generated locally with `sips` from the local originals:
+Most derivatives were generated locally with `sips` from the local originals:
 
 ```bash
 # Hero / large horizontal image
@@ -221,12 +272,28 @@ sips -s format avif -s formatOptions 65 -Z 1920 <source> --out <derivative>
 sips -s format avif -s formatOptions 65 -Z 1600 <source> --out <derivative>
 ```
 
+The WOGENAU visualisation derivative was generated with `sharp` from the exact
+downloaded source, with automatic EXIF orientation, sRGB conversion and a
+1920 × 1280 bounding box without enlargement:
+
+```js
+sharp(source)
+  .rotate()
+  .toColorspace('srgb')
+  .resize({ width: 1920, height: 1280, fit: 'inside', withoutEnlargement: true })
+  .avif({ quality: 65, effort: 6, chromaSubsampling: '4:4:4' })
+  .toFile(derivative)
+```
+
 Rules applied:
 
-- `-Z` preserves the aspect ratio.
+- `-Z`/`fit: inside` preserve the aspect ratio.
 - Images whose largest dimension is already below the target are converted
   without resizing; they are never upscaled.
-- AVIF quality 65 is used, inside the agreed target range of about 65–75.
+- AVIF quality 65 is used for the `sips` derivatives, inside the agreed target
+  range of about 65–75. The visualisation derivative uses `sharp` AVIF quality 65,
+  inside its requested range of about 62–68.
 - Every generated file was verified with `file` (ISO Media, AVIF Image) and
-  `sips` (pixel dimensions).
-- Source originals were only read; none was moved, renamed, or deleted.
+  `sharp` metadata (pixel dimensions, colour space).
+- Source originals were only read; none was moved, renamed, or deleted. The exact
+  source JPEG is not committed to the repository.
