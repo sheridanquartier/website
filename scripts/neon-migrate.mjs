@@ -15,7 +15,10 @@ import { createHash } from 'node:crypto'
 import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import nextEnv from '@next/env'
 import pg from 'pg'
+
+nextEnv.loadEnvConfig(process.cwd())
 
 const { Client } = pg
 

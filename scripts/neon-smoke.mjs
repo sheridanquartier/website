@@ -11,7 +11,10 @@
  */
 
 import { randomUUID } from 'node:crypto'
+import nextEnv from '@next/env'
 import pg from 'pg'
+
+nextEnv.loadEnvConfig(process.cwd())
 
 const { Client } = pg
 
