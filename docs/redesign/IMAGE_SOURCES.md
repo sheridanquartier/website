@@ -64,6 +64,8 @@ Group notes:
   source record if it becomes available.
 - The Lattke page states 32 apartments; the official project site states 33. This
   manifest makes no claim about the unit count.
+- The operator confirmed `Einzug im Mai 2025` on 2026-12-04. The 2021–2024 period
+  remains in the public copy as construction and planning time.
 
 ### 3.2 wagnisSHARE
 
@@ -96,11 +98,11 @@ published.
 
 Group notes:
 
-- wagnis official material states 46 apartments and three houses, and that
-  wagnisSHARE has been occupied since April 2026 (`Im April 2026 ist wagnisSHARE
-  bezogen worden.`, <https://www.wagnis.org/projekte/realisierte-projekte/wagnisshare-augsburg.html>).
-  This website retains those project facts only where already documented in the
-  project copy.
+- wagnis official material states 46 apartments and three houses
+  (`Im April 2026 ist wagnisSHARE bezogen worden.`, <https://www.wagnis.org/projekte/realisierte-projekte/wagnisshare-augsburg.html>).
+  The operator confirmed `Einzug im April 2026` on 2026-12-04, and public copy uses
+  that consistent status. This website retains those project facts only where
+  already documented in the project copy.
 - `drone-0015` is used as a wagnisSHARE gallery image, not as a neutral
   all-three-project title image.
 - Low-resolution source files (`888 × 666`, `896 × 598`, `896 × 672`) are
@@ -161,11 +163,10 @@ Group notes:
 
 - WOGENAU official material states 55 apartments, two houses with four full
   storeys each, timber construction over an underground garage, more than 300 m²
-  of community space, and a construction period of 2023–2026. The project site
-  announced a move-in timeframe from May 2026 and reported the assignment of the
-  last apartment in June 2026. Public copy therefore uses the neutral
-  `Baujahr 2023–2026` and the announced move-in timeframe instead of an
-  unconfirmed completion claim.
+  of community space, and a construction period of 2023–2026. The operator
+  confirmed `Einzug im November 2026` on 2026-12-04. Public copy therefore uses the
+  confirmed status `Einzug im November 2026`; the 2023–2026 construction period
+  remains as context in the project text.
 - Verified official source pages:
   - BGG: <https://www.bgg-arch.com/pages/projects_detail.php?pid=35>
   - Lattke Architekten:

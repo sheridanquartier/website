@@ -293,6 +293,13 @@ legacy local project image directories (`/images/SheridanParkUndJunia/`,
 Full console output was captured in the execution context. This report records
 the reproducible commands and results; no sensitive logs are committed.
 
+> **Superseded status note (2026-12-04):** The project status wording quoted in
+> this historical section, in particular the Sheridan Status
+> `Realisierung 2021–2024` and the previously published WOGENAU
+> `Baujahr 2023–2026` / announced-move-in wording, is superseded by the
+> operator-confirmed move-in dates recorded in section 12. The historical text
+> above is retained unchanged as a record of its dated verification context.
+
 ## 11. WOGENAU visualisation verification – 2026-12-03
 
 This section is a separate, revision-bound verification of the approved WOGENAU
@@ -409,3 +416,117 @@ render/contract tests.
 
 No sensitive logs are committed; only the reproducible commands and results
 above are recorded.
+
+## Project move-in dates – operator confirmation 2026-12-04
+
+The operator explicitly confirmed the public project move-in dates on
+**2026-12-04**. These are approved public facts, not estimates, and they replace
+the earlier status wording quoted elsewhere in this report. The earlier dated
+sections are retained unchanged as historical records; where their status text
+conflicts, this section controls.
+
+| Project | Status fact | Third project-card fact |
+|---|---|---|
+| Sheridan Park & Junia (`sheridan-junia`) | `Einzug im Mai 2025` | `Einzug im Mai 2025` |
+| wagnisSHARE (`wagnisshare`) | `Einzug im April 2026` | `Einzug im April 2026` |
+| WOGENAU (`wogenau`) | `Einzug im November 2026` | `Einzug im November 2026` |
+
+The WOGENAU project no longer contains any of the obsolete formulations
+`Bezug war ab Mai 2026 angekündigt`, the `letzte Wohnung … Juni 2026`
+assignment claim, or `Fertigstellung voraussichtlich Sommer 2026`. Its complete
+serialized `PublicProject` contains `Einzug im November 2026`.
+
+Regression coverage in this package is limited to
+`test/lib/publicProjects.test.ts`, `test/app/public-pages.test.ts`, and this
+report. No product file was changed by this test/documentation package.
+
+- `test/lib/publicProjects.test.ts` asserts the exact four Steckbrief facts per
+  project (including the confirmed Status) and the exact three card facts per
+  project, and requires the third card fact to equal that project's Status. It
+  serializes the complete WOGENAU project and rejects the obsolete
+  announced-move-in, last-unit, June-2026, and Sommer-2026 wording.
+- `test/app/public-pages.test.ts` renders the homepage React tree and inspects
+  each project card's own `<article>` subtree. Every card must contain its own
+  confirmed move-in month and must not contain either other project's move-in
+  month, so a swapped date mapping fails without any CSS-class assertion.
+
+### Reproducible command evidence
+
+Commands were run after the parallel product content update was present in the
+working tree:
+
+| Command | Result |
+|---|---|
+| `npx vitest run test/lib/publicProjects.test.ts test/app/public-pages.test.ts` | **2 files / 48 tests passed** (0 failed). |
+| `npm test` | **30 files / 327 tests passed** (0 failed). |
+| `npx tsc --noEmit` | Pass; TypeScript clean (**exit 0**). |
+| `npx eslint test/lib/publicProjects.test.ts test/app/public-pages.test.ts` | Pass; ESLint clean (**exit 0**). |
+| `npm run lint` | Pass; ESLint clean across the repository (**exit 0**). |
+| `git diff --check` | Pass; no whitespace errors (**exit 0**). |
+
+## Public homepage privacy reduction – 2026-12-04
+
+### User decision
+
+The operator decided that the public homepage must not surface internal
+resident content. The sections `Aktuell im Quartier` / `Was in unserer
+Nachbarschaft passiert.` (news preview and its empty state) and `Unser
+gemeinsamer Alltag` / `Alles Wichtige für unseren gemeinsamen Alltag.`
+(everyday function grid and its resident-portal CTA) were removed from the
+public homepage. The generic hero link `Bewohnerportal` remains.
+
+### Resulting public homepage order
+
+The public homepage contract is now exactly:
+
+1. **Hero** — H1 `Drei Wohnprojekte. Eine Nachbarschaft.`
+2. **Wohnprojekte** — H2 `Drei Wohnprojekte – eine Nachbarschaft.`
+3. **Orientierung / Quartierskarte** — H2 `Das Quartier auf einen Blick.`
+
+The removed headings and eyebrows (`Aktuell im Quartier`, `Was in unserer
+Nachbarschaft passiert.`, `Unser gemeinsamer Alltag`, `Alles Wichtige für
+unseren gemeinsamen Alltag.`) must not render. The homepage no longer performs
+any blog repository query and therefore has no news preview or news empty state.
+
+### Scope clarification
+
+This change is limited to the public homepage. `/neuigkeiten`, the single-article
+route, and the internal routes (`/intern/...`, admin areas) were **not deleted
+and not changed** in this task. The public `/neuigkeiten` list and article pages
+retain their existing repository-driven behavior and image handling.
+
+### Test coverage and evidence
+
+This package changed only `test/app/public-pages.test.ts` and this report. No
+product file was changed by this test/documentation package; the product change
+was already present in the working tree.
+
+- The former homepage blog empty-state test was replaced by a negative test that
+  renders `HomePage`, asserts that neither `listPublishedBlogPosts` nor
+  `getPublishedBlogPostBySlug` is called (with no blog mock configured), and
+  asserts that the removed news/alltag copy is not rendered.
+- The homepage copy/order test now inspects the real heading elements and
+  requires exactly Hero-H1 → Wohnprojekte-H2 → Orientierung-H2, and rejects the
+  removed headings and eyebrows.
+- The former six-everyday-functions test was replaced by a negative test over the
+  `HomePage` render tree only, so `Kalender`, `Raumbuchung`, `Schwarzes Brett`,
+  `Verleihpool`, and `Nachbarschaftshilfe` cannot pass as public homepage
+  function cards; inspecting only `HomePage` avoids false positives from
+  `Navigation`, `MobileHome`, and other internal components.
+- The portal-terminology test now checks only the `Bewohnerportal` CTA (and no
+  longer expects `Nachbarschaftshilfe`); the logged-in `Mein Quartier öffnen`
+  CTA test remains.
+- The homepage news-image test was removed. The equivalent public `/neuigkeiten`
+  list image test was already present and is not duplicated.
+
+The operator-confirmed move-in date / project card assertions were retained
+unchanged.
+
+| Command | Result |
+|---|---|
+| `npx vitest run test/app/public-pages.test.ts test/lib/publicProjects.test.ts` | **2 files / 47 tests passed** (0 failed). |
+| `npm test` | **30 files / 326 tests passed** (0 failed). |
+| `npx tsc --noEmit` | Pass; TypeScript clean (**exit 0**). |
+| `npx eslint test/app/public-pages.test.ts test/lib/publicProjects.test.ts` | Pass; ESLint clean (**exit 0**). |
+| `npm run lint` | Pass; ESLint clean across the repository (**exit 0**). |
+| `git diff --check` | Pass; no whitespace errors (**exit 0**). |

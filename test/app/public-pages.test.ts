@@ -67,6 +67,81 @@ function collectText(node: ReactNode): string {
 type ImageElement = ReactElement<{ src?: string; unoptimized?: boolean }>
 type AssetLabelElement = ReactElement<{ label?: string; compact?: boolean }>
 
+interface HeadingElement {
+  tag: 'h1' | 'h2' | 'h3'
+  text: string
+}
+
+/**
+ * Collects real heading elements in document order so the public homepage
+ * section order can be verified structurally instead of by loose substring
+ * positions in the flattened text.
+ */
+function collectHeadingElements(
+  node: ReactNode,
+  found: HeadingElement[] = []
+): HeadingElement[] {
+  if (node === null || node === undefined || typeof node === 'boolean') {
+    return found
+  }
+
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      collectHeadingElements(child, found)
+    }
+
+    return found
+  }
+
+  if (!isValidElement(node)) {
+    return found
+  }
+
+  if (node.type === 'h1' || node.type === 'h2' || node.type === 'h3') {
+    found.push({ tag: node.type, text: collectText(node).trim() })
+  }
+
+  collectHeadingElements((node.props as { children?: ReactNode }).children, found)
+
+  return found
+}
+
+// Independent, operator-confirmed homepage card expectations (2026-12-04).
+const EXPECTED_HOME_CARD_MOVE_INS: ReadonlyArray<{ title: string; moveIn: string }> = [
+  { title: 'Sheridan Park & Junia', moveIn: 'Einzug im Mai 2025' },
+  { title: 'wagnisSHARE', moveIn: 'Einzug im April 2026' },
+  { title: 'WOGENAU', moveIn: 'Einzug im November 2026' },
+]
+
+function collectArticleElements(
+  node: ReactNode,
+  found: ReactElement[] = []
+): ReactElement[] {
+  if (node === null || node === undefined || typeof node === 'boolean') {
+    return found
+  }
+
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      collectArticleElements(child, found)
+    }
+
+    return found
+  }
+
+  if (!isValidElement(node)) {
+    return found
+  }
+
+  if (node.type === 'article') {
+    found.push(node)
+  }
+
+  collectArticleElements((node.props as { children?: ReactNode }).children, found)
+
+  return found
+}
+
 interface ShowcasePageProps {
   project: PublicProject
   heroImage: ProjectImage
@@ -175,88 +250,123 @@ describe('public content pages', () => {
     }))
   })
 
-  it('renders the homepage empty state when the blog repository fails', async () => {
-    blogRepo.listPublishedBlogPosts.mockRejectedValue(new Error('db unavailable'))
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-
+  it('does not query the blog repository or render the removed internal-only sections', async () => {
+    // No blog mock is configured for this test: the public homepage must not
+    // need any blog data query at all.
     const tree = await HomePage()
+    const text = collectText(tree)
 
-    expect(collectText(tree)).toContain('Aktuell sind keine Beiträge veröffentlicht.')
-    expect(blogRepo.listPublishedBlogPosts).toHaveBeenCalledWith({ limit: 3 })
+    expect(blogRepo.listPublishedBlogPosts).not.toHaveBeenCalled()
+    expect(blogRepo.getPublishedBlogPostBySlug).not.toHaveBeenCalled()
+
+    // The former repository-driven news preview/empty state must be gone.
+    expect(text).not.toContain('Aktuell sind keine Beiträge veröffentlicht.')
+    expect(text).not.toContain('Aktuell im Quartier')
+    expect(text).not.toContain('Was in unserer Nachbarschaft passiert.')
+    expect(text).not.toContain('Unser gemeinsamer Alltag')
+    expect(text).not.toContain('Alles Wichtige für unseren gemeinsamen Alltag.')
   })
 
-  it('renders the approved homepage copy and section order', async () => {
-    blogRepo.listPublishedBlogPosts.mockResolvedValue([])
+  it('renders the homepage in hero → Wohnprojekte → Orientierung order', async () => {
+    const tree = await HomePage()
+    const headings = collectHeadingElements(tree).filter(
+      (heading) => heading.tag !== 'h3'
+    )
 
-    const text = collectText(await HomePage())
-    const orderedCopy = [
+    // Exactly the three public homepage headings, in contract order:
+    // Hero-H1 → Wohnprojekte-H2 → Orientierung-H2.
+    expect(headings.map((heading) => heading.tag)).toEqual(['h1', 'h2', 'h2'])
+    expect(headings.map((heading) => heading.text)).toEqual([
       'Drei Wohnprojekte. Eine Nachbarschaft.',
-      'Gemeinsam wohnen, Ressourcen teilen, Veranstaltungen organisieren und sich gegenseitig unterstützen – mitten im Sheridanpark.',
+      'Drei Wohnprojekte – eine Nachbarschaft.',
+      'Das Quartier auf einen Blick.',
+    ])
+
+    // The removed news/alltag headings and their eyebrows must not render.
+    const text = collectText(tree)
+    for (const removedCopy of [
       'Aktuell im Quartier',
       'Was in unserer Nachbarschaft passiert.',
+      'Unser gemeinsamer Alltag',
       'Alles Wichtige für unseren gemeinsamen Alltag.',
-      'Drei Wohnprojekte – eine Nachbarschaft.',
-    ]
-
-    const positions = orderedCopy.map((copy) => text.indexOf(copy))
-
-    positions.forEach((position, index) => {
-      expect(
-        position,
-        `homepage must render "${orderedCopy[index]}"`
-      ).toBeGreaterThanOrEqual(0)
-    })
-
-    for (let index = 1; index < positions.length; index += 1) {
-      expect(
-        positions[index],
-        `"${orderedCopy[index]}" must follow "${orderedCopy[index - 1]}"`
-      ).toBeGreaterThan(positions[index - 1])
+    ]) {
+      expect(text, `homepage must not render "${removedCopy}"`).not.toContain(
+        removedCopy
+      )
     }
   })
 
-  it('renders the six everyday functions in the approved order', async () => {
-    blogRepo.listPublishedBlogPosts.mockResolvedValue([])
+  it('renders each homepage project card with its own confirmed move-in month', async () => {
+    const tree = await HomePage()
+    const articles = collectArticleElements(tree)
 
+    // The public homepage renders exactly the three project cards, so each
+    // article can be matched to its project title.
+    expect(articles).toHaveLength(EXPECTED_HOME_CARD_MOVE_INS.length)
+
+    const allMoveIns = EXPECTED_HOME_CARD_MOVE_INS.map((card) => card.moveIn)
+    const matchedArticles: ReactElement[] = []
+
+    for (const { title, moveIn } of EXPECTED_HOME_CARD_MOVE_INS) {
+      const cardArticles = articles.filter((article) =>
+        collectText(article).includes(title)
+      )
+
+      expect(
+        cardArticles,
+        `homepage must render exactly one project card for ${title}`
+      ).toHaveLength(1)
+
+      const card = cardArticles[0]
+      const cardText = collectText(card)
+      matchedArticles.push(card)
+
+      expect(cardText, `${title} card must show "${moveIn}"`).toContain(moveIn)
+
+      for (const otherMoveIn of allMoveIns.filter(
+        (candidate) => candidate !== moveIn
+      )) {
+        expect(
+          cardText,
+          `${title} card must not show another project's "${otherMoveIn}"`
+        ).not.toContain(otherMoveIn)
+      }
+    }
+
+    // Guard against two project titles accidentally matching the same article.
+    expect(new Set(matchedArticles).size).toBe(EXPECTED_HOME_CARD_MOVE_INS.length)
+  })
+
+  it('renders none of the internal everyday tools as public homepage function cards', async () => {
+    // Inspect only the HomePage render tree, so labels from Navigation,
+    // MobileHome, or other internal components cannot produce false positives.
     const text = collectText(await HomePage())
-    const labels = [
+    const internalOnlyTools = [
       'Kalender',
       'Raumbuchung',
       'Schwarzes Brett',
       'Verleihpool',
       'Nachbarschaftshilfe',
-      'Quartierskarte',
     ]
-    const positions = labels.map((label) => text.indexOf(label))
 
-    positions.forEach((position, index) => {
+    for (const tool of internalOnlyTools) {
       expect(
-        position,
-        `homepage must render the everyday label "${labels[index]}"`
-      ).toBeGreaterThanOrEqual(0)
-    })
-
-    for (let index = 1; index < positions.length; index += 1) {
-      expect(
-        positions[index],
-        `"${labels[index]}" must follow "${labels[index - 1]}"`
-      ).toBeGreaterThan(positions[index - 1])
+        text,
+        `public homepage must not render the internal tool "${tool}"`
+      ).not.toContain(tool)
     }
   })
 
-  it('uses the approved portal terminology and no legacy skill wording on the homepage', async () => {
-    blogRepo.listPublishedBlogPosts.mockResolvedValue([])
-
+  it('uses the approved Bewohnerportal CTA and no legacy skill wording on the homepage', async () => {
     const text = collectText(await HomePage())
 
     expect(text).toContain('Bewohnerportal')
-    expect(text).toContain('Nachbarschaftshilfe')
+    expect(text).not.toContain('Nachbarschaftshilfe')
     expect(text).not.toContain('Skillpool')
     expect(text).not.toMatch(/\bSkills\b/)
   })
 
   it('renders the logged-in portal entry point as "Mein Quartier"', async () => {
-    blogRepo.listPublishedBlogPosts.mockResolvedValue([])
     authCookies.verifyCookie.mockResolvedValueOnce({ id: 'resident-1' })
     nextHeaders.cookies.mockResolvedValueOnce({
       get: vi.fn((): unknown => ({ value: 'session-token' })),
@@ -331,17 +441,6 @@ describe('public content pages', () => {
     expect(blogRepo.getPublishedBlogPostBySlug).toHaveBeenCalledWith(row.slug)
   })
 
-  it('renders uploaded homepage news images directly without the optimizer', async () => {
-    const imageUrl = '/api/files/internal/owner-1/1700000000000-bild.png'
-    blogRepo.listPublishedBlogPosts.mockResolvedValue([makeBlogRow({ image_url: imageUrl })])
-
-    const tree = await HomePage()
-    const images = collectImageElements(tree).filter((element) => element.props.src === imageUrl)
-
-    expect(images).toHaveLength(1)
-    expect(images[0].props.unoptimized).toBe(true)
-  })
-
   it('renders uploaded news list images directly without the optimizer', async () => {
     const imageUrl = '/api/files/internal/owner-1/1700000000000-bild.png'
     blogRepo.listPublishedBlogPosts.mockResolvedValue([makeBlogRow({ image_url: imageUrl })])
@@ -380,8 +479,6 @@ describe('WOGENAU visualisation badge', () => {
   })
 
   it('renders the Visualisierung badge twice on the homepage: hero triptych and WOGENAU card', async () => {
-    blogRepo.listPublishedBlogPosts.mockResolvedValue([])
-
     const tree = await HomePage()
     const allLabels = collectAssetLabelElements(tree)
     const visibleLabels = visibleAssetLabels(tree)

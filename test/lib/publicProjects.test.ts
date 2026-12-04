@@ -22,26 +22,49 @@ const EXPECTED_PROJECT_ORDER: readonly ProjectKey[] = [
 
 const EXPECTED_FACT_LABELS = ['Umfang', 'Bauweise', 'Gemeinschaft', 'Status'] as const
 
+// Operator-confirmed move-in dates as of 2026-12-04. These status values are
+// intentionally independent of the production constants so a wrong product
+// value cannot silently satisfy the assertions.
+const CONFIRMED_MOVE_INS: Record<ProjectKey, string> = {
+  'sheridan-junia': 'Einzug im Mai 2025',
+  wagnisshare: 'Einzug im April 2026',
+  wogenau: 'Einzug im November 2026',
+}
+
 const EXPECTED_PROJECT_FACTS: Record<ProjectKey, readonly ProjectFact[]> = {
   'sheridan-junia': [
     { label: 'Umfang', value: '3 Häuser · 33 Wohnungen' },
     { label: 'Bauweise', value: 'Holzbau über einer Tiefgarage' },
     { label: 'Gemeinschaft', value: '5 Gemeinschaftsorte · 1 Osteopathiepraxis' },
-    { label: 'Status', value: 'Realisierung 2021–2024' },
+    { label: 'Status', value: 'Einzug im Mai 2025' },
   ],
   wagnisshare: [
     { label: 'Umfang', value: '3 Häuser · 46 Wohnungen' },
     { label: 'Bauweise', value: 'Nachhaltige, ökologische Bauweise' },
     { label: 'Gemeinschaft', value: 'Werkstatt, Dachgärten, Gemeinschaftsräume und Gästeappartement' },
-    { label: 'Status', value: 'Bezogen seit April 2026' },
+    { label: 'Status', value: 'Einzug im April 2026' },
   ],
   wogenau: [
     { label: 'Umfang', value: '2 Häuser mit je 4 Vollgeschossen · 55 Wohnungen' },
     { label: 'Bauweise', value: 'Holzbau über einer Tiefgarage' },
     { label: 'Gemeinschaft', value: 'Über 300 m² Gemeinschaftsfläche' },
-    { label: 'Status', value: 'Baujahr 2023–2026' },
+    { label: 'Status', value: 'Einzug im November 2026' },
   ],
 }
+
+const EXPECTED_CARD_FACTS: Record<ProjectKey, readonly string[]> = {
+  'sheridan-junia': [
+    '33 Wohnungen',
+    '5 Gemeinschaftsorte · 1 Osteopathiepraxis',
+    'Einzug im Mai 2025',
+  ],
+  wagnisshare: ['46 Wohnungen', 'Nachhaltige, ökologische Bauweise', 'Einzug im April 2026'],
+  wogenau: ['55 Wohnungen', 'Holzbau über Tiefgarage', 'Einzug im November 2026'],
+}
+
+const OBSOLETE_WOGENAU_ANNOUNCED_MOVE_IN = 'Bezug war ab Mai 2026 angekündigt'
+const OBSOLETE_WOGENAU_LAST_UNIT_CLAIM = 'letzte Wohnung'
+const OBSOLETE_WOGENAU_JUNE_CLAIM = 'Juni 2026'
 
 const EXPECTED_CARD_FACT_LEADS: Record<ProjectKey, string> = {
   'sheridan-junia': '33 Wohnungen',
@@ -218,13 +241,20 @@ describe('public project catalogue', () => {
   })
 
   it.each(EXPECTED_PROJECT_ORDER)(
-    '%s exposes exactly three distinct card facts led by the approved dwelling count',
+    '%s exposes exactly the approved card facts including its confirmed move-in date',
     (key) => {
       const project = getPublicProject(key)
 
       expect(project.cardFacts).toHaveLength(3)
       expect(new Set(project.cardFacts).size).toBe(3)
       expect(project.cardFacts[0]).toBe(EXPECTED_CARD_FACT_LEADS[key])
+      expect(project.cardFacts).toEqual(EXPECTED_CARD_FACTS[key])
+
+      // The third card fact is the operator-confirmed move-in month and must
+      // match the Status fact of the same project, never another project's.
+      expect(project.cardFacts[2]).toBe(CONFIRMED_MOVE_INS[key])
+      const status = project.facts.find((fact) => fact.label === 'Status')
+      expect(status?.value).toBe(CONFIRMED_MOVE_INS[key])
 
       project.cardFacts.forEach((fact, index) => {
         expectNonEmptyString(fact, `${key} cardFacts[${index}]`)
@@ -262,19 +292,24 @@ describe('public project catalogue', () => {
     }
   })
 
-  it('does not publish an unconfirmed WOGENAU completion or claim actual occupancy', () => {
+  it('publishes the confirmed WOGENAU move-in and drops every obsolete WOGENAU timeframe', () => {
     const wogenau = getPublicProject('wogenau')
     const status = wogenau.facts.find((fact) => fact.label === 'Status')
-    const prose = `${wogenau.summary} ${wogenau.subtitle} ${wogenau.intro.join(' ')}`
+    // Serialize the complete project so the move-in requirement covers the
+    // Status fact, the card fact, the summary, and the running prose at once.
+    const serialized = JSON.stringify(wogenau)
 
     expect(status, 'WOGENAU must publish a Status fact').toBeDefined()
-    expect(status?.value).toBe('Baujahr 2023–2026')
-    expect(status?.value).not.toMatch(/voraussichtlich|geplant|soll(?:te)?\b|Fertigstellung|bezogen|Bezug/i)
+    expect(status?.value).toBe('Einzug im November 2026')
+    expect(wogenau.cardFacts[2]).toBe('Einzug im November 2026')
+    expect(serialized).toContain('Einzug im November 2026')
 
-    // An announced move-in in the running text is allowed; only an obsolete
-    // completion forecast or a claimed actual occupancy is rejected here.
-    expect(prose).not.toContain(OBSOLETE_COMPLETION_CLAIM)
-    expect(prose).not.toMatch(/bereits bezogen|ist bezogen|Bezug seit/i)
+    // The obsolete announced/completion/assignment wording must not survive
+    // anywhere in the full WOGENAU project.
+    expect(serialized).not.toContain(OBSOLETE_WOGENAU_ANNOUNCED_MOVE_IN)
+    expect(serialized).not.toContain(OBSOLETE_WOGENAU_LAST_UNIT_CLAIM)
+    expect(serialized).not.toContain(OBSOLETE_WOGENAU_JUNE_CLAIM)
+    expect(serialized).not.toContain(OBSOLETE_COMPLETION_CLAIM)
   })
 
   it.each(EXPECTED_PROJECT_ORDER)(

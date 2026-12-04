@@ -90,12 +90,12 @@ const publicProjectByKey = {
     eyebrow: 'Baugemeinschaft · Holzbau · Sheridanpark',
     summary:
       'Drei Häuser in Holzbauweise über einer Tiefgarage – mit 33 Wohnungen, fünf Gemeinschaftsorten und einer Osteopathiepraxis im Erdgeschoss.',
-    cardFacts: ['33 Wohnungen', '5 Gemeinschaftsorte · 1 Osteopathiepraxis', 'Realisierung 2021–2024'],
+    cardFacts: ['33 Wohnungen', '5 Gemeinschaftsorte · 1 Osteopathiepraxis', 'Einzug im Mai 2025'],
     subtitle:
       'Drei Häuser mit 33 Wohnungen, gemeinschaftlich geplant und im Alltag geteilt – mit fünf Gemeinschaftsorten und einer Osteopathiepraxis im Erdgeschoss.',
     address: 'Siegfried-Aufhäuser-Str. 15, 17, 19 · 86157 Augsburg',
     intro: [
-      'Sheridan Park & Junia ist eine Baugemeinschaft für nachhaltiges Mehrgenerationenwohnen im Herzen des Sheridanparks. In drei Häusern sind zwischen 2021 und 2024 33 Wohnungen in Holzbauweise über einer Tiefgarage entstanden, geplant von lattkearchitekten und PLAN-Z Architekten.',
+      'Sheridan Park & Junia ist eine Baugemeinschaft für nachhaltiges Mehrgenerationenwohnen im Herzen des Sheridanparks. In drei Häusern sind zwischen 2021 und 2024 33 Wohnungen in Holzbauweise über einer Tiefgarage entstanden, geplant von lattkearchitekten und PLAN-Z Architekten. Im Mai 2025 zogen die Bewohnerinnen und Bewohner ein.',
       'Neben den privaten Wohnungen gehören fünf Gemeinschaftsorte und eine Osteopathiepraxis zum Projekt. Sie machen die Baugemeinschaft auch im Erdgeschoss und im Quartier sichtbar.',
     ],
     portraitHeading: 'Ein Hof, der allen gehört.',
@@ -117,7 +117,7 @@ const publicProjectByKey = {
       umfang: '3 Häuser · 33 Wohnungen',
       bauweise: 'Holzbau über einer Tiefgarage',
       gemeinschaft: '5 Gemeinschaftsorte · 1 Osteopathiepraxis',
-      status: 'Realisierung 2021–2024',
+      status: 'Einzug im Mai 2025',
     }),
     website: {
       href: 'https://www.sheridanparkundjunia.de',
@@ -136,13 +136,13 @@ const publicProjectByKey = {
     title: 'wagnisSHARE',
     eyebrow: 'Genossenschaft · Teilen · Nachbarschaft',
     summary:
-      '46 Wohnungen in drei Häusern, bezogen seit April 2026 – mit Werkstatt, Dachgärten, Gemeinschaftsräumen und Gästeappartement.',
-    cardFacts: ['46 Wohnungen', 'Nachhaltige, ökologische Bauweise', 'Bezogen seit April 2026'],
+      '46 Wohnungen in drei Häusern, Einzug im April 2026 – mit Werkstatt, Dachgärten, Gemeinschaftsräumen und Gästeappartement.',
+    cardFacts: ['46 Wohnungen', 'Nachhaltige, ökologische Bauweise', 'Einzug im April 2026'],
     subtitle:
       'Ein genossenschaftliches Wohnprojekt, das Räume, Ressourcen und Verantwortung bewusst teilt.',
     address: 'Siegfried-Aufhäuser-Str. 21, 23, 25 · 86157 Augsburg',
     intro: [
-      'wagnisSHARE ist das neunte Projekt der Münchner Wohnbaugenossenschaft wagnis eG und ihr erstes außerhalb Münchens. Im Sheridanpark sind drei Häuser mit 46 Wohnungen in nachhaltiger, ökologischer Bauweise entstanden, geplant von N-V-O Nuyken von Oefele Architekten. Seit April 2026 sind die Wohnungen bezogen.',
+      'wagnisSHARE ist das neunte Projekt der Münchner Wohnbaugenossenschaft wagnis eG und ihr erstes außerhalb Münchens. Im Sheridanpark sind drei Häuser mit 46 Wohnungen in nachhaltiger, ökologischer Bauweise entstanden, geplant von N-V-O Nuyken von Oefele Architekten. Im April 2026 zogen die Bewohnerinnen und Bewohner ein.',
       'Der Name ist Programm: SHARE steht für den Sheridanpark und für die Idee, durch solidarisches Teilen bewusster mit Ressourcen umzugehen. Eine Werkstatt, Dachgärten, Gemeinschaftsräume und ein Gästeappartement schaffen Räume für Nachbarschaft und Begegnung.',
     ],
     portraitHeading: 'Teilen ist hier Programm.',
@@ -164,7 +164,7 @@ const publicProjectByKey = {
       umfang: '3 Häuser · 46 Wohnungen',
       bauweise: 'Nachhaltige, ökologische Bauweise',
       gemeinschaft: 'Werkstatt, Dachgärten, Gemeinschaftsräume und Gästeappartement',
-      status: 'Bezogen seit April 2026',
+      status: 'Einzug im April 2026',
     }),
     website: {
       href: 'https://www.wagnis.org/projekte/realisierte-projekte/wagnisshare-augsburg.html',
@@ -178,13 +178,13 @@ const publicProjectByKey = {
     eyebrow: 'Augsburger Genossenschaft · Holzbau · Gemeinschaftsflächen',
     summary:
       'Zwei Häuser mit je vier Vollgeschossen, 55 Wohnungen und über 300 Quadratmetern Gemeinschaftsfläche in Holzbauweise über einer Tiefgarage.',
-    cardFacts: ['55 Wohnungen', 'Holzbau über Tiefgarage', 'Baujahr 2023–2026'],
+    cardFacts: ['55 Wohnungen', 'Holzbau über Tiefgarage', 'Einzug im November 2026'],
     subtitle:
       'Eine junge Augsburger Wohnungsbaugenossenschaft mit Fokus auf bezahlbares, gemeinschaftliches Wohnen.',
     address: 'Siegfried-Aufhäuser-Str. 26 · 86157 Augsburg',
     intro: [
       'WOGENAU eG wurde 2019 gegründet, um die Tradition der Augsburger Wohnungsbaugenossenschaften in sozialer Verantwortung weiterzuführen. Nach einem Konzeptvergabeverfahren erhielt die Genossenschaft den Zuschlag für ein Grundstück im Sheridanpark.',
-      'Das Projekt umfasst zwei Häuser mit je vier Vollgeschossen und 55 Wohnungen in Holzbauweise über einer Tiefgarage. Mehr als 300 Quadratmeter Gemeinschaftsfläche schaffen Platz für Begegnung im Haus und im Quartier. Der Bezug war ab Mai 2026 angekündigt; im Juni 2026 meldete die Genossenschaft die letzte Wohnung als vergeben.',
+      'Das Projekt umfasst zwei Häuser mit je vier Vollgeschossen und 55 Wohnungen in Holzbauweise über einer Tiefgarage. Mehr als 300 Quadratmeter Gemeinschaftsfläche schaffen Platz für Begegnung im Haus und im Quartier. Gebaut wurde von 2023 bis 2026; im November 2026 zogen die Bewohnerinnen und Bewohner ein.',
     ],
     portraitHeading: 'Eine Genossenschaft aus Augsburg.',
     highlights: buildHighlights({
@@ -205,7 +205,7 @@ const publicProjectByKey = {
       umfang: '2 Häuser mit je 4 Vollgeschossen · 55 Wohnungen',
       bauweise: 'Holzbau über einer Tiefgarage',
       gemeinschaft: 'Über 300 m² Gemeinschaftsfläche',
-      status: 'Baujahr 2023–2026',
+      status: 'Einzug im November 2026',
     }),
     website: {
       href: 'https://wogenau.haus',
