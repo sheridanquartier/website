@@ -29,6 +29,9 @@ const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
   { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' },
+  // TEMPORARY: Global search-engine block for all responses, including
+  // non-HTML resources that metadata and robots.txt cannot cover.
+  { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive, nosnippet' },
 ]
 
 const nextConfig = {

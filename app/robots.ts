@@ -1,28 +1,20 @@
 import type { MetadataRoute } from 'next'
 
-const FALLBACK_SITE_URL = 'https://sheridanquartier.vercel.app'
-
-function getSiteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? FALLBACK_SITE_URL).replace(/\/+$/, '')
-}
-
 /**
- * IMPORTANT: robots.txt is advisory metadata for well-behaved crawlers.
- * It is NOT access control. The internal, admin and API areas are protected by
- * server-side authentication/authorization and must never rely on this file.
- * The disallow rules only keep those areas out of search indexes.
+ * TEMPORARY: Global crawl/indexing block.
+ *
+ * Every user agent is disallowed from the entire site, so no sitemap is
+ * advertised. This is not access control: protected areas still rely on
+ * server-side authentication/authorization. The X-Robots-Tag header and the
+ * root metadata provide defense in depth for non-HTML resources and pages.
  */
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl = getSiteUrl()
-
   return {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
-        disallow: ['/intern/', '/admin/', '/api/', '/login'],
+        disallow: '/',
       },
     ],
-    sitemap: `${siteUrl}/sitemap.xml`,
   }
 }

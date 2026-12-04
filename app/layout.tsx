@@ -68,14 +68,14 @@ export const metadata: Metadata = {
     description:
       'Gemeinsam wohnen, Ressourcen teilen, Veranstaltungen organisieren und sich gegenseitig unterstützen – mitten im Sheridanpark.',
   },
+  // TEMPORARY: Global search-engine block (defense in depth with robots.txt
+  // and the X-Robots-Tag header set in next.config.js).
   robots: {
-    index: true,
-    follow: true,
+    index: false,
+    follow: false,
     googleBot: {
-      index: true,
-      follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
+      index: false,
+      follow: false,
     },
   },
   appleWebApp: {
